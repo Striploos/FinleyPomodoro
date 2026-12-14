@@ -525,7 +525,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-5 right-5 z-50 glass px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 glass px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
 
   <!-- Year-End Wrapped Modal -->
   <div id="wrappedModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -551,7 +551,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+      getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
       signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
@@ -663,7 +663,8 @@
     }
 
     function todayKey() {
-      return new Date().toISOString().slice(0, 10);
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function showToast(msg) {
@@ -1720,10 +1721,15 @@
     // Auth buttons
     document.getElementById("googleSignInBtn").addEventListener("click", async () => {
       if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
+      const provider = new GoogleAuthProvider();
       try {
-        await signInWithPopup(fb.auth, new GoogleAuthProvider());
+        await signInWithPopup(fb.auth, provider);
       } catch (e) {
-        showToast("Erreur Google Sign-In : " + e.message);
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(fb.auth, provider);
+        } else {
+          showToast("Erreur Google Sign-In : " + e.message);
+        }
       }
     });
     document.getElementById("emailSignInBtn").addEventListener("click", async () => {
