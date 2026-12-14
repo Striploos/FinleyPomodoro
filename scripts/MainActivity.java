@@ -95,7 +95,7 @@ public class MainActivity extends BridgeActivity {
                         end,
                         offset,
                         MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION,
-                        Metadata.manualEntry(),
+                        new Metadata(),
                         "FlowPomodoro — Pleine conscience",
                         "Session de concentration et respiration FlowPomodoro"
                     );
