@@ -1,0 +1,72 @@
+{
+  "name": "flowpomodoro-desktop",
+  "productName": "FlowPomodoro",
+  "version": "1.0.0",
+  "description": "FlowPomodoro — Pomodoro Aquarium & Pleine Conscience (Linux, macOS, Windows)",
+  "homepage": "https://github.com/Striploos/FlowPomodoro",
+  "private": true,
+  "main": "main.js",
+  "author": "Striploos",
+  "license": "MIT",
+  "scripts": {
+    "sync-www": "node ../scripts/sync-web.mjs desktop",
+    "start": "npm run sync-www && electron .",
+    "build:linux": "npm run sync-www && electron-builder --linux",
+    "build:mac": "npm run sync-www && electron-builder --mac",
+    "build:win": "npm run sync-www && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.flowpomodoro.desktop",
+    "productName": "FlowPomodoro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "pacman"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "maintainer": "Striploos",
+      "artifactName": "FlowPomodoro-Linux-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity",
+      "artifactName": "FlowPomodoro-macOS-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "FlowPomodoro-Windows-${arch}.${ext}"
+    }
+  }
+}

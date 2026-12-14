@@ -1,0 +1,188 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (FlowPomodoro)
+// ===============================================================
+//
+// 1. Collection: artifacts/{appId}/users/{userId}/profile/{docId}
+//    Document ID: 'main'
+//    Access: Owner-only read, create, update, delete
+//    Fields:
+//      - stats: map (required)
+//          - focusMinutesToday: number (0..10000)
+//          - totalFocusMinutes: number (0..10000000)
+//          - completedPomodoros: number (0..1000000)
+//          - abandonedPomodoros: number (0..1000000)
+//          - mindfulMinutes: number (0..10000000)
+//          - streak: number (0..100000)
+//          - bestStreak: number (0..100000)
+//          - streakFreezes: number (0..100)
+//          - lastFocusDate: string (<=20 chars) | null
+//          - activeDays: list (<=2000 entries) | null
+//      - profile: map (optional)
+//          - name: string (0..100 chars)
+//          - bio: string (0..300 chars)
+//          - dailyGoalMinutes: number (5..1440)
+//          - sharkName: string (0..40 chars)
+//      - settings: map (optional)
+//          - soundPack: string (<=32 chars)
+//          - ambientSound: string (<=32 chars)
+//          - muted: bool
+//          - theme: string (enum: 'ocean' | 'abyss' | 'coral' | 'light')
+//          - calendarProvider: string (enum: 'none' | 'google' | 'apple')
+//          - healthSyncEnabled: bool
+//          - notificationsEnabled: bool
+//          - rgpdConsentAt: number | null
+//      - initialized: bool (required)
+//      - createdAt: number (optional, >=0, immutable once set)
+//      - updatedAt: number (required, >=0)
+//
+// 2. Collection: artifacts/{appId}/users/{userId}/aquarium/{fishId}
+//    Document ID: fishId (must match `id` field)
+//    Access: Owner-only read, create, update, delete
+//    Fields:
+//      - id: string (required, == fishId, 1..128 chars, immutable)
+//      - species: string (required, 1..64 chars)
+//      - name: string (required, 1..64 chars)
+//      - rarity: string (required, enum: 'common' | 'rare' | 'epic' | 'legendary')
+//      - status: string (required, enum: 'alive' | 'dead')
+//      - earnedAt: number (required, >=0)
+//      - durationMinutes: number (required, 1..480)
+//
+// 3. Collection: artifacts/{appId}/users/{userId}/sessions/{sessionId}
+//    Document ID: sessionId (must match `id` field)
+//    Access: Owner-only read, create, update, delete
+//    Fields:
+//      - id: string (required, == sessionId, 1..128 chars, immutable)
+//      - mode: string (required, enum: 'focus' | 'break' | 'mindfulness')
+//      - plannedMinutes: number (required, 1..480)
+//      - actualMinutes: number (required, 0..480)
+//      - status: string (required, enum: 'completed' | 'abandoned')
+//      - startedAt: number (required, >=0)
+//      - endedAt: number (required, >=0)
+//      - calendarSynced: bool (optional)
+//      - healthSynced: bool (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function validNumber(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validOptString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || validString(data[key], 0, maxLen);
+    }
+
+    function validOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function validProfileStats(stats) {
+      return stats is map
+        && validNumber(stats.focusMinutesToday, 0, 10000)
+        && validNumber(stats.totalFocusMinutes, 0, 10000000)
+        && validNumber(stats.completedPomodoros, 0, 1000000)
+        && validNumber(stats.abandonedPomodoros, 0, 1000000)
+        && (!('mindfulMinutes' in stats) || validNumber(stats.mindfulMinutes, 0, 10000000))
+        && validNumber(stats.streak, 0, 100000)
+        && (!('bestStreak' in stats) || validNumber(stats.bestStreak, 0, 100000))
+        && (!('streakFreezes' in stats) || validNumber(stats.streakFreezes, 0, 100))
+        && validOptString(stats, 'lastFocusDate', 20)
+        && (!('activeDays' in stats) || stats.activeDays == null || (stats.activeDays is list && stats.activeDays.size() <= 2000));
+    }
+
+    function validProfileDoc(data) {
+      return data.keys().hasAll(['stats', 'initialized', 'updatedAt'])
+        && validProfileStats(data.stats)
+        && data.initialized is bool
+        && validNumber(data.updatedAt, 0, 9999999999999)
+        && (!('createdAt' in data) || validNumber(data.createdAt, 0, 9999999999999))
+        && (!('profile' in data) || (
+          data.profile is map
+          && validOptString(data.profile, 'name', 100)
+          && validOptString(data.profile, 'bio', 300)
+          && validOptString(data.profile, 'sharkName', 40)
+          && (!('dailyGoalMinutes' in data.profile) || validNumber(data.profile.dailyGoalMinutes, 5, 1440))
+        ))
+        && (!('settings' in data) || (
+          data.settings is map
+          && validOptString(data.settings, 'soundPack', 32)
+          && validOptString(data.settings, 'ambientSound', 32)
+          && validOptBool(data.settings, 'muted')
+          && validOptBool(data.settings, 'healthSyncEnabled')
+          && validOptBool(data.settings, 'notificationsEnabled')
+          && (!('theme' in data.settings) || data.settings.theme in ['ocean', 'abyss', 'coral', 'light'])
+          && (!('calendarProvider' in data.settings) || data.settings.calendarProvider in ['none', 'google', 'apple'])
+        ));
+    }
+
+    function validFishDoc(data, fishId) {
+      return data.keys().hasAll(['id', 'species', 'name', 'rarity', 'status', 'earnedAt', 'durationMinutes'])
+        && data.id == fishId
+        && validString(data.id, 1, 128)
+        && validString(data.species, 1, 64)
+        && validString(data.name, 1, 64)
+        && data.rarity in ['common', 'rare', 'epic', 'legendary']
+        && data.status in ['alive', 'dead']
+        && validNumber(data.earnedAt, 0, 9999999999999)
+        && validNumber(data.durationMinutes, 1, 480);
+    }
+
+    function validSessionDoc(data, sessionId) {
+      return data.keys().hasAll(['id', 'mode', 'plannedMinutes', 'actualMinutes', 'status', 'startedAt', 'endedAt'])
+        && data.id == sessionId
+        && validString(data.id, 1, 128)
+        && data.mode in ['focus', 'break', 'mindfulness']
+        && validNumber(data.plannedMinutes, 1, 480)
+        && validNumber(data.actualMinutes, 0, 480)
+        && data.status in ['completed', 'abandoned']
+        && validNumber(data.startedAt, 0, 9999999999999)
+        && validNumber(data.endedAt, 0, 9999999999999)
+        && validOptBool(data, 'calendarSynced')
+        && validOptBool(data, 'healthSynced');
+    }
+
+    match /artifacts/{appId}/users/{userId}/profile/{docId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && docId == 'main' && validProfileDoc(request.resource.data);
+      allow update: if isOwner(userId) && docId == 'main'
+        && validProfileDoc(request.resource.data)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    match /artifacts/{appId}/users/{userId}/aquarium/{fishId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && validFishDoc(request.resource.data, fishId);
+      allow update: if isOwner(userId)
+        && validFishDoc(request.resource.data, fishId)
+        && request.resource.data.id == resource.data.id;
+    }
+
+    match /artifacts/{appId}/users/{userId}/sessions/{sessionId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && validSessionDoc(request.resource.data, sessionId);
+      allow update: if isOwner(userId)
+        && validSessionDoc(request.resource.data, sessionId)
+        && request.resource.data.id == resource.data.id;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

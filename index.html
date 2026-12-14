@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FlowPomodoro — Focus, Aquarium &amp; Requin Mascotte</title>
+  <meta name="description" content="Application Pomodoro avec aquarium évolutif, mascotte requin façon Duolingo, pleine conscience iOS, calendriers Google/Apple et conformité RGPD." />
+  <meta name="theme-color" content="#0EA5E9" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="i18n.js"></script>
+  <style>
+    :root {
+      --bg-primary: #061826;
+      --bg-card: rgba(12, 36, 56, 0.85);
+      --accent: #38bdf8;
+      --text-main: #f0f9ff;
+    }
+    body[data-theme="abyss"] { --bg-primary: #020617; --bg-card: rgba(15, 23, 42, 0.9); --accent: #818cf8; }
+    body[data-theme="coral"] { --bg-primary: #1a1025; --bg-card: rgba(38, 20, 56, 0.85); --accent: #fb7185; }
+    body[data-theme="light"] { --bg-primary: #e0f2fe; --bg-card: rgba(255, 255, 255, 0.92); --accent: #0284c7; --text-main: #0f172a; }
+    body {
+      background: radial-gradient(circle at top, #0c3554 0%, var(--bg-primary) 70%);
+      color: var(--text-main);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    body[data-theme="light"] {
+      background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 100%);
+    }
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.4s ease-in-out infinite; }
+    @keyframes breatheCircle {
+      0%, 100% { transform: scale(0.72); opacity: 0.75; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    .breathe-active { animation: breatheCircle 10s ease-in-out infinite; }
+  </style>
+</head>
+<body data-theme="ocean" class="pb-24 md:pb-10">
+
+  <!-- RGPD Consent Modal -->
+  <div id="rgpdBanner" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🦈</span>
+        <div>
+          <h2 class="text-xl font-bold text-sky-400">Bienvenue sur FlowPomodoro</h2>
+          <p class="text-xs opacity-75">Confidentialité &amp; Conformité RGPD</p>
+        </div>
+      </div>
+      <p class="text-sm leading-relaxed opacity-90">
+        FlowPomodoro stocke vos sessions, votre aquarium et vos préférences localement sur cet appareil, et sur votre espace Firebase privé uniquement si vous vous connectez. Aucun traceur publicitaire n'est utilisé.
+      </p>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <a href="privacy.html" class="text-xs text-sky-400 underline">Lire la politique RGPD</a>
+        <button id="acceptRgpdBtn" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
+          Accepter &amp; Continuer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="max-w-6xl mx-auto px-4 pt-4 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <img src="icons/icon-192.png" alt="FlowPomodoro" class="w-10 h-10 rounded-xl shadow" />
+      <div>
+        <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+          FlowPomodoro
+          <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-medium">Local</span>
+        </h1>
+        <p class="text-xs opacity-70">Aquarium • Requin Finley • Pleine conscience</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="muteBtn" title="Couper/activer le son" class="glass px-3 py-2 rounded-xl text-sm hover:border-sky-400 transition">
+        🔊
+      </button>
+      <button id="miniWidgetBtn" title="Mini-widget flottant" class="glass px-3 py-2 rounded-xl text-xs font-medium hover:border-sky-400 transition hidden sm:inline-flex items-center gap-1">
+        🪟 Widget
+      </button>
+      <button id="streakPill" class="glass px-3 py-2 rounded-xl text-sm font-bold text-amber-400 flex items-center gap-1.5">
+        🔥 <span id="headerStreak">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop / Tablet Navigation -->
+  <nav class="max-w-6xl mx-auto px-4 mb-5 hidden md:flex items-center gap-2">
+    <button data-tab="focus" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-sky-500 text-slate-950">⏱️ Focus</button>
+    <button data-tab="aquarium" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">🐠 Aquarium</button>
+    <button data-tab="mindfulness" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">🧘 Santé &amp; Pleine conscience</button>
+    <button data-tab="stats" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">📊 Statistiques &amp; Calendrier</button>
+    <button data-tab="profile" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">👤 Profil &amp; RGPD</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 space-y-6">
+
+    <!-- TAB: FOCUS -->
+    <section id="tab-focus" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Timer Card -->
+      <div class="lg:col-span-7 glass rounded-3xl p-6 flex flex-col items-center justify-between space-y-6">
+        <!-- Mode Switcher -->
+        <div class="flex items-center gap-2 bg-slate-900/50 p-1.5 rounded-2xl">
+          <button data-mode="focus" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950">Focus</button>
+          <button data-mode="break" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80">Pause</button>
+          <button data-mode="mindfulness" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80">Pleine conscience</button>
+        </div>
+
+        <!-- Circular Progress Timer -->
+        <div class="relative w-64 h-64 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="88" stroke="rgba(148,163,184,0.2)" stroke-width="10" fill="none" />
+            <circle id="timerRing" cx="100" cy="100" r="88" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"
+              fill="none" stroke-dasharray="552.92" stroke-dashoffset="0" class="transition-all duration-500" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="text-5xl font-extrabold tracking-tight tabular-nums">25:00</span>
+            <span id="timerStatusText" class="text-xs uppercase tracking-widest opacity-70 mt-2">Prêt à plonger</span>
+          </div>
+        </div>
+
+        <!-- Custom Duration Controls -->
+        <div class="w-full max-w-md space-y-3">
+          <div class="flex items-center justify-between text-xs opacity-80">
+            <span>Durée personnalisée</span>
+            <span id="customMinutesLabel" class="font-bold text-sky-400">25 min</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input id="durationSlider" type="range" min="1" max="180" value="25" class="w-full accent-sky-400" />
+            <input id="durationInput" type="number" min="1" max="180" value="25" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-900/60 border border-slate-700 text-center text-sm font-bold" />
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button data-preset="15" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">15m</button>
+            <button data-preset="25" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">25m</button>
+            <button data-preset="45" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">45m</button>
+            <button data-preset="60" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">60m</button>
+            <button data-preset="90" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">90m</button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+          <button id="startPauseBtn" class="px-7 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-base shadow-lg shadow-sky-500/25 transition">
+            ▶ Lancer le focus
+          </button>
+          <button id="abandonBtn" class="hidden px-5 py-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 font-semibold text-sm transition">
+            💀 Abandonner
+          </button>
+          <button id="finishNowBtn" class="hidden px-4 py-3.5 rounded-2xl glass hover:border-emerald-400 text-emerald-300 font-semibold text-sm transition">
+            ✓ Terminer maintenant
+          </button>
+        </div>
+
+        <!-- Sound Design Bar -->
+        <div class="w-full pt-3 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="opacity-75">Ambiance :</span>
+            <select id="ambientSelect" class="bg-slate-900/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="none">Silence</option>
+              <option value="ocean">🌊 Vagues de l'océan</option>
+              <option value="bubbles">🫧 Bulles d'aquarium</option>
+              <option value="rain">🌧️ Pluie douce</option>
+              <option value="abyss">🌌 Abysses profondes</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="opacity-75">Pack SFX :</span>
+            <select id="sfxPackSelect" class="bg-slate-900/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="aqua">Aqua</option>
+              <option value="minimal">Minimal</option>
+              <option value="zen">Zen</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Shark Mascot + Mini Aquarium Preview -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Duolingo-style Shark Mascot -->
+        <div class="glass rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-sky-400 font-bold">Mascotte Requin</span>
+              <h2 id="sharkNameTitle" class="text-xl font-bold">Finley</h2>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-semibold">🔥 <span id="sharkStreakCount">0</span>j</span>
+              <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold">🛡️ <span id="sharkFreezeCount">1</span></span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div id="sharkAvatar" class="w-24 h-24 shrink-0 rounded-2xl bg-sky-950/70 border border-sky-500/30 flex items-center justify-center float-slow">
+              <!-- Dynamic SVG Shark injected by JS -->
+            </div>
+            <div class="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-2xl p-3.5 text-sm leading-relaxed">
+              <p id="sharkSpeech">« Prêt pour un Pomodoro ? Complète une session pour faire apparaître un nouveau poisson ! »</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs opacity-80 pt-1">
+            <span>Objectif du jour : <strong id="todayGoalLabel">0 / 50 min</strong></span>
+            <button id="buyFreezeBtn" class="text-cyan-300 hover:underline font-medium">Activer un gel de série</button>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900/80 overflow-hidden">
+            <div id="todayGoalBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Quick Aquarium Summary -->
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">🐠 Aperçu de l'Aquarium</h3>
+            <button onclick="switchTab('aquarium')" class="text-xs text-sky-400 hover:underline">Ouvrir en grand →</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-slate-900/50 rounded-2xl p-3">
+              <div id="miniAliveCount" class="text-2xl font-extrabold text-emerald-400">0</div>
+              <div class="text-[11px] opacity-75">Vivants</div>
+            </div>
+            <div class="bg-slate-900/50 rounded-2xl p-3">
+              <div id="miniDeadCount" class="text-2xl font-extrabold text-rose-400">0</div>
+              <div class="text-[11px] opacity-75">Perdus</div>
+            </div>
+            <div class="bg-slate-900/50 rounded-2xl p-3">
+              <div id="miniRareCount" class="text-2xl font-extrabold text-amber-400">0</div>
+              <div class="text-[11px] opacity-75">Rares+</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: AQUARIUM -->
+    <section id="tab-aquarium" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-sky-300">🐠 Mon Aquarium</h2>
+            <p class="text-xs opacity-75">Chaque Pomodoro complété ajoute un poisson aléatoire. Chaque abandon laisse un poisson mort.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clearDeadFishBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold transition">
+              🧹 Nettoyer les poissons morts
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-sky-500/30 bg-gradient-to-b from-sky-900/60 via-cyan-950/80 to-slate-950">
+          <canvas id="aquariumCanvas" class="w-full h-full block"></canvas>
+          <div id="aquariumEmptyHint" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+            <span class="text-4xl mb-2">🫧</span>
+            <p class="text-sm font-semibold opacity-90">Ton aquarium est encore vide !</p>
+            <p class="text-xs opacity-70 mt-1">Complète ton premier Pomodoro pour accueillir ton premier poisson.</p>
+          </div>
+        </div>
+
+        <div id="fishCollectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: MINDFULNESS / HEALTH -->
+    <section id="tab-mindfulness" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass rounded-3xl p-6 flex flex-col items-center justify-between space-y-6">
+        <div class="text-center">
+          <h2 class="text-2xl font-bold text-emerald-300">🧘 Pleine conscience &amp; Santé</h2>
+          <p class="text-xs opacity-75 mt-1">Respiration guidée &amp; synchronisation Apple Santé (MindfulMinutes sur iOS)</p>
+        </div>
+
+        <div class="relative w-48 h-48 flex items-center justify-center">
+          <div id="breathCircle" class="w-36 h-36 rounded-full bg-gradient-to-br from-emerald-400/40 to-sky-400/40 border-2 border-emerald-300 flex items-center justify-center">
+            <span id="breathText" class="text-sm font-bold text-emerald-100">Prêt</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center">
+          <button id="toggleBreathBtn" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+            🌬️ Démarrer respiration (5 min)
+          </button>
+          <button id="logMindfulBtn" class="px-4 py-3 rounded-2xl glass hover:border-emerald-400 text-xs font-semibold">
+            +5 min Pleine conscience
+          </button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <h3 class="text-lg font-bold">🍏 Apple Santé &amp; Bien-être</h3>
+        <p class="text-sm opacity-85 leading-relaxed">
+          Sur iPhone / iPad, FlowPomodoro enregistre automatiquement vos sessions de pleine conscience et pauses respiratoires dans l'application <strong>Santé (HealthKit — Pleine conscience)</strong>.
+        </p>
+
+        <div class="bg-slate-900/50 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold">Synchronisation Apple Santé (iOS)</span>
+            <input id="healthSyncToggle" type="checkbox" class="w-5 h-5 accent-emerald-400" checked />
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="opacity-75">Total minutes de pleine conscience</span>
+            <strong id="totalMindfulDisplay" class="text-emerald-400">0 min</strong>
+          </div>
+          <button id="requestHealthKitBtn" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
+            Autoriser Apple Santé (iOS) / Tester le pont
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: STATS & CALENDARS -->
+    <section id="tab-stats" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs opacity-70">Focus total</div>
+          <div id="statTotalFocus" class="text-2xl font-extrabold text-sky-400 mt-1">0 min</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs opacity-70">Pomodoros réussis</div>
+          <div id="statCompleted" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs opacity-70">Abandons</div>
+          <div id="statAbandoned" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs opacity-70">Meilleure série</div>
+          <div id="statBestStreak" class="text-2xl font-extrabold text-amber-400 mt-1">0 j</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 7-day chart -->
+        <div class="glass rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-bold">📈 Activité des 7 derniers jours</h3>
+          <div id="weeklyChart" class="h-44 flex items-end justify-between gap-2 pt-4"></div>
+        </div>
+
+        <!-- Calendar Integration -->
+        <div class="glass rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-bold">📅 Calendrier Google &amp; Apple</h3>
+          <p class="text-xs opacity-80">
+            Planifiez vos blocs de focus ou exportez vos sessions terminées vers votre agenda Google Calendar ou Apple Calendrier.
+          </p>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-slate-900/50 rounded-2xl p-3">
+              <span class="text-sm font-medium">Fournisseur préféré</span>
+              <select id="calendarProviderSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                <option value="none">Manuel</option>
+                <option value="google">Google Calendar</option>
+                <option value="apple">Apple Calendar (.ics / EventKit)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="addGoogleCalBtn" class="py-2.5 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
+                📆 Ajouter à Google Calendar
+              </button>
+              <button id="addAppleCalBtn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold transition">
+                🍎 Ajouter à Apple Calendar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent sessions -->
+      <div class="glass rounded-3xl p-6 space-y-3">
+        <h3 class="text-lg font-bold">🕒 Historique récent</h3>
+        <div id="sessionHistoryList" class="space-y-2 text-sm max-h-64 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB: PROFILE, AUTH & RGPD -->
+    <section id="tab-profile" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Auth & Account -->
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold">🔐 Compte &amp; Synchronisation Firebase</h2>
+          <span id="authStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Hors ligne</span>
+        </div>
+
+        <div id="authLoggedOutBox" class="space-y-4">
+          <button id="googleSignInBtn" class="w-full py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <span>G</span> Continuer avec Google
+          </button>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-slate-700"></div>
+            <span class="flex-shrink mx-3 text-xs opacity-60">ou par e-mail</span>
+            <div class="flex-grow border-t border-slate-700"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <input id="authEmailInput" type="email" placeholder="Adresse e-mail" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+            <input id="authPasswordInput" type="password" placeholder="Mot de passe (6+ caractères)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="emailSignInBtn" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">Connexion</button>
+              <button id="emailSignUpBtn" class="py-2.5 rounded-xl glass hover:border-sky-400 font-semibold text-sm transition">Créer un compte</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="authLoggedInBox" class="hidden space-y-4">
+          <div class="bg-slate-900/50 rounded-2xl p-4 space-y-1">
+            <div id="userDisplayEmail" class="font-semibold text-sky-300 text-sm"></div>
+            <div id="userDisplayUid" class="text-[11px] opacity-60 font-mono"></div>
+          </div>
+          <button id="signOutBtn" class="w-full py-2.5 rounded-xl glass hover:border-rose-400 text-rose-300 font-semibold text-sm transition">
+            Se déconnecter
+          </button>
+        </div>
+
+        <!-- Dedicated Firebase Config -->
+        <div class="pt-4 border-t border-slate-700/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold opacity-80">Projet Firebase dédié</span>
+            <span id="fbConfigState" class="text-[11px] text-amber-300">Mode local (config à coller)</span>
+          </div>
+          <textarea id="firebaseConfigInput" rows="3" placeholder='Collez votre firebaseConfig JSON ici (apiKey, authDomain, projectId...)' class="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-xs font-mono"></textarea>
+          <button id="saveFirebaseConfigBtn" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold">
+            Enregistrer la config Firebase
+          </button>
+        </div>
+      </div>
+
+      <!-- Preferences, Notifications & RGPD -->
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <h2 class="text-xl font-bold">⚙️ Préférences, Widgets &amp; RGPD</h2>
+
+        <div class="space-y-3 text-sm">
+          <label class="block">
+            <span class="text-xs opacity-75">Nom du requin mascotte</span>
+            <input id="sharkNameInput" type="text" maxlength="40" value="Finley" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+          </label>
+          <label class="block">
+            <span class="text-xs opacity-75">Objectif quotidien (minutes)</span>
+            <input id="dailyGoalInput" type="number" min="5" max="1440" value="50" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+          </label>
+          <label class="block">
+            <span class="text-xs opacity-75">Thème visuel</span>
+            <select id="themeSelect" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm">
+              <option value="ocean">🌊 Océan Profond</option>
+              <option value="abyss">🌌 Abysses Sombres</option>
+              <option value="coral">🪸 Récif Corail</option>
+              <option value="light">☀️ Lagon Clair</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="enableNotifBtn" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold">
+            🔔 Activer notifications
+          </button>
+          <button id="testNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
+            Tester rappel requin
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-slate-700/50 space-y-3">
+          <h3 class="text-sm font-bold text-sky-300">🛡️ Confidentialité &amp; RGPD</h3>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportDataBtn" class="px-4 py-2 rounded-xl glass hover:border-sky-400 text-xs font-semibold">
+              📥 Exporter mes données (JSON)
+            </button>
+            <a href="privacy.html" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
+              📄 Politique RGPD
+            </a>
+          </div>
+          <button id="deleteAccountBtn" class="w-full py-2.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 text-rose-200 text-xs font-bold transition">
+            🗑️ Supprimer définitivement mon compte et toutes mes données
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 glass border-t border-slate-700/50 flex justify-around py-2 px-1 z-40">
+    <button data-tab="focus" class="tab-btn-mob flex flex-col items-center text-[11px] text-sky-400 font-bold"><span>⏱️</span>Focus</button>
+    <button data-tab="aquarium" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>🐠</span>Aquarium</button>
+    <button data-tab="mindfulness" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>🧘</span>Santé</button>
+    <button data-tab="stats" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>📊</span>Stats</button>
+    <button data-tab="profile" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>👤</span>Profil</button>
+  </nav>
+
+  <!-- Floating Mini-Widget (Web / Desktop) -->
+  <div id="floatingWidget" class="hidden fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 glass rounded-2xl p-3.5 shadow-2xl w-56 space-y-2 border border-sky-400/40">
+    <div class="flex items-center justify-between text-xs">
+      <span class="font-bold text-sky-300">🦈 FlowPomodoro</span>
+      <button id="closeFloatingWidgetBtn" class="opacity-70 hover:opacity-100">✕</button>
+    </div>
+    <div id="widgetTimerText" class="text-2xl font-extrabold tabular-nums text-center">25:00</div>
+    <button id="widgetToggleBtn" class="w-full py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs">▶ Lancer</button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 glass px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
+
+  <!-- Firebase SDK (Compat / Modular ESM) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const APP_ID = "flowpomodoro-v1";
+    const STORAGE_KEY = "flowpomodoro_state_v1";
+    const FB_CONFIG_KEY = "flowpomodoro_fb_config_v1";
+
+    // Placeholder config: remplacez par votre projet Firebase dédié ou collez-le dans Profil
+    const DEFAULT_FIREBASE_CONFIG = null;
+
+    const FISH_CATALOG = [
+      { species: "Poisson-clown", emoji: "🐠", color: "#fb923c", rarity: "common" },
+      { species: "Chirurgien bleu", emoji: "🐟", color: "#38bdf8", rarity: "common" },
+      { species: "Poisson-ange", emoji: "🐡", color: "#facc15", rarity: "common" },
+      { species: "Guppy néon", emoji: "🐟", color: "#34d399", rarity: "common" },
+      { species: "Hippocampe doré", emoji: "🦄", color: "#fbbf24", rarity: "rare" },
+      { species: "Poisson-lune", emoji: "🌕", color: "#a78bfa", rarity: "rare" },
+      { species: "Raie Manta", emoji: "🦈", color: "#818cf8", rarity: "epic" },
+      { species: "Koï Impérial", emoji: "🎏", color: "#f43f5e", rarity: "epic" },
+      { species: "Narval Céleste", emoji: "🐳", color: "#2dd4bf", rarity: "legendary" }
+    ];
+
+    function defaultState() {
+      return {
+        stats: {
+          focusMinutesToday: 0,
+          totalFocusMinutes: 0,
+          completedPomodoros: 0,
+          abandonedPomodoros: 0,
+          mindfulMinutes: 0,
+          streak: 0,
+          bestStreak: 0,
+          streakFreezes: 1,
+          lastFocusDate: null,
+          activeDays: [],
+          dailyLog: {}
+        },
+        profile: {
+          name: "Explorateur",
+          sharkName: "Finley",
+          dailyGoalMinutes: 50
+        },
+        settings: {
+          soundPack: "aqua",
+          ambientSound: "none",
+          muted: false,
+          theme: "ocean",
+          calendarProvider: "none",
+          healthSyncEnabled: true,
+          notificationsEnabled: false,
+          rgpdConsentAt: null
+        },
+        fish: [],
+        sessions: []
+      };
+    }
+
+    let state = loadState();
+    let timer = {
+      mode: "focus",
+      plannedMinutes: 25,
+      remainingSeconds: 25 * 60,
+      running: false,
+      startedAt: null,
+      intervalId: null
+    };
+    let fb = { app: null, auth: null, db: null, user: null };
+    let audioCtx = null;
+    let ambientNode = null;
+    let breathInterval = null;
+    let breathActive = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          stats: { ...defaultState().stats, ...(parsed.stats || {}) },
+          profile: { ...defaultState().profile, ...(parsed.profile || {}) },
+          settings: { ...defaultState().settings, ...(parsed.settings || {}) },
+          fish: Array.isArray(parsed.fish) ? parsed.fish : [],
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncWidgetBridge();
+      if (fb.user && fb.db) {
+        syncProfileToFirestore().catch(() => {});
+      }
+    }
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3800);
+    }
+
+    // ---- SOUND DESIGN ----
+    function playSfx(kind) {
+      if (state.settings.muted) return;
+      const map = {
+        chime: "sfx/chime.wav",
+        bubble: "sfx/bubble.wav",
+        fail: "sfx/fail.wav",
+        click: "sfx/click.wav"
+      };
+      const src = map[kind];
+      if (!src) return;
+      try {
+        const a = new Audio(src);
+        a.volume = 0.55;
+        a.play().catch(() => {});
+      } catch {}
+    }
+
+    function updateAmbientSound() {
+      if (ambientNode) {
+        try { ambientNode.stop(); } catch {}
+        ambientNode = null;
+      }
+      if (state.settings.muted || state.settings.ambientSound === "none") return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          data[i] = lastOut * 1.8;
+        }
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = state.settings.ambientSound === "abyss" ? 220 : state.settings.ambientSound === "rain" ? 950 : 480;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.14;
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+        ambientNode = source;
+      } catch {}
+    }
+
+    // ---- DUOLINGO-STYLE SHARK MASCOT ----
+    function getSharkMood() {
+      const today = todayKey();
+      const last = state.stats.lastFocusDate;
+      if (state.sessions[0]?.status === "abandoned" && (Date.now() - state.sessions[0].endedAt) < 120000) {
+        return {
+          mood: "sad",
+          color: "#fb7185",
+          text: "Oh non... Un poisson n'a pas survécu à l'abandon. Relance un court Pomodoro pour te rattraper !"
+        };
+      }
+      if (last === today && state.stats.streak >= 7) {
+        return {
+          mood: "ecstatic",
+          color: "#fbbf24",
+          text: `Incroyable ! ${state.stats.streak} jours de série ! Ton récif est en pleine effervescence 🦈🔥`
+        };
+      }
+      if (last === today) {
+        return {
+          mood: "happy",
+          color: "#38bdf8",
+          text: "Super nage aujourd'hui ! Continue comme ça pour remplir ton aquarium."
+        };
+      }
+      const hour = new Date().getHours();
+      if (state.stats.streak > 0 && hour >= 19) {
+        return {
+          mood: "worried",
+          color: "#f59e0b",
+          text: `Attention ! Ta série de ${state.stats.streak} jours est en danger ce soir. Un petit Pomodoro de 15 min ?`
+        };
+      }
+      return {
+        mood: "waiting",
+        color: "#7dd3fc",
+        text: "Prêt à plonger ? Lance un Pomodoro pour faire apparaître un poisson aléatoire !"
+      };
+    }
+
+    function renderSharkSvg(mood, color) {
+      const eye = mood === "sad" ? "M34 40 L40 46 M40 40 L34 46" : mood === "ecstatic" ? "M33 43 Q37 38 41 43" : "";
+      return `
+        <svg viewBox="0 0 80 80" class="w-16 h-16">
+          <path d="M12 46 Q25 22 45 20 L52 8 L58 23 Q70 28 72 44 Q68 58 46 60 Q24 60 12 46 Z" fill="${color}" />
+          <path d="M22 48 Q42 58 64 46 Q56 58 38 58 Z" fill="#e0f2fe" />
+          ${eye
+            ? `<path d="${eye}" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+            : `<circle cx="52" cy="37" r="3.5" fill="#0f172a"/><circle cx="53" cy="36" r="1.2" fill="#fff"/>`
+          }
+          <path d="M48 48 Q56 52 62 47" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    // ---- AQUARIUM CANVAS ----
+    const bubbles = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2 + Math.random() * 4,
+      s: 0.001 + Math.random() * 0.0025
+    }));
+    const swimState = new Map();
+
+    function drawAquarium() {
+      const canvas = document.getElementById("aquariumCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && (canvas.width !== rect.width || canvas.height !== rect.height)) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Seabed sand
+      ctx.fillStyle = "rgba(217, 179, 130, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h - 26);
+      ctx.quadraticCurveTo(w * 0.5, h - 42, w, h - 24);
+      ctx.lineTo(w, h);
+      ctx.fill();
+
+      // Seaweed
+      const t = Date.now() * 0.002;
+      for (let i = 0; i < 6; i++) {
+        const sx = (w / 7) * (i + 1);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx, h - 20);
+        ctx.quadraticCurveTo(sx + Math.sin(t + i) * 14, h - 55, sx + Math.cos(t + i) * 10, h - 90);
+        ctx.stroke();
+      }
+
+      // Bubbles
+      ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
+      for (const b of bubbles) {
+        b.y -= b.s;
+        if (b.y < 0) { b.y = 1; b.x = Math.random(); }
+        ctx.beginPath();
+        ctx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Fish
+      for (const f of state.fish) {
+        if (!swimState.has(f.id)) {
+          swimState.set(f.id, {
+            x: Math.random() * (w - 60) + 30,
+            y: f.status === "dead" ? 26 + Math.random() * 25 : 55 + Math.random() * Math.max(40, h - 110),
+            vx: (f.status === "dead" ? 0.15 : (0.6 + Math.random() * 0.9)) * (Math.random() < 0.5 ? 1 : -1)
+          });
+        }
+        const s = swimState.get(f.id);
+        s.x += s.vx;
+        if (s.x < 30 || s.x > w - 30) s.vx *= -1;
+        const bob = f.status === "dead" ? Math.sin(t + s.x * 0.02) * 2 : Math.sin(t * 1.5 + s.x * 0.02) * 4;
+
+        ctx.save();
+        ctx.translate(s.x, s.y + bob);
+        if (s.vx < 0) ctx.scale(-1, 1);
+        if (f.status === "dead") ctx.scale(1, -1);
+
+        // Fish body
+        const spec = FISH_CATALOG.find((c) => c.species === f.species) || FISH_CATALOG[0];
+        ctx.fillStyle = f.status === "dead" ? "#94a3b8" : spec.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tail
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(-27, -9);
+        ctx.lineTo(-27, 9);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = "#0f172a";
+        if (f.status === "dead") {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.moveTo(6, -3); ctx.lineTo(11, 2);
+          ctx.moveTo(11, -3); ctx.lineTo(6, 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(9, -2, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(drawAquarium);
+    }
+
+    // ---- TIMER LOGIC ----
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const txt = formatSec(timer.remainingSeconds);
+      document.getElementById("timerDisplay").textContent = txt;
+      document.getElementById("widgetTimerText").textContent = txt;
+      document.title = timer.running ? `${txt} — FlowPomodoro` : "FlowPomodoro — Focus & Aquarium";
+
+      const total = timer.plannedMinutes * 60;
+      const ratio = total > 0 ? (total - timer.remainingSeconds) / total : 0;
+      document.getElementById("timerRing").style.strokeDashoffset = (552.92 * (1 - ratio)).toFixed(2);
+
+      const startBtn = document.getElementById("startPauseBtn");
+      const widgetBtn = document.getElementById("widgetToggleBtn");
+      const abandonBtn = document.getElementById("abandonBtn");
+      const finishBtn = document.getElementById("finishNowBtn");
+
+      if (timer.running) {
+        startBtn.textContent = "⏸ Pause";
+        widgetBtn.textContent = "⏸ Pause";
+        abandonBtn.classList.remove("hidden");
+        finishBtn.classList.remove("hidden");
+        document.getElementById("timerStatusText").textContent = timer.mode === "focus" ? "Focus en cours..." : timer.mode === "mindfulness" ? "Pleine conscience..." : "Pause...";
+      } else {
+        startBtn.textContent = timer.startedAt ? "▶ Reprendre" : "▶ Lancer le focus";
+        widgetBtn.textContent = "▶ Lancer";
+        if (!timer.startedAt) {
+          abandonBtn.classList.add("hidden");
+          finishBtn.classList.add("hidden");
+          document.getElementById("timerStatusText").textContent = "Prêt à plonger";
+        }
+      }
+    }
+
+    function spawnRandomFish(status, durationMinutes) {
+      const roll = Math.random();
+      let pool = FISH_CATALOG.filter((f) => f.rarity === "common");
+      if (roll > 0.94) pool = FISH_CATALOG.filter((f) => f.rarity === "legendary");
+      else if (roll > 0.80) pool = FISH_CATALOG.filter((f) => f.rarity === "epic");
+      else if (roll > 0.55) pool = FISH_CATALOG.filter((f) => f.rarity === "rare");
+
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const fishObj = {
+        id: `fish_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        species: picked.species,
+        name: picked.species,
+        rarity: picked.rarity,
+        status,
+        earnedAt: Date.now(),
+        durationMinutes
+      };
+      state.fish.unshift(fishObj);
+      if (fb.user && fb.db) {
+        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/aquarium/${fishObj.id}`), fishObj).catch(() => {});
+      }
+      return fishObj;
+    }
+
+    function updateStreakOnComplete() {
+      const today = todayKey();
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (state.stats.lastFocusDate === today) {
+        // already counted today
+      } else if (state.stats.lastFocusDate === yesterday) {
+        state.stats.streak += 1;
+      } else {
+        state.stats.streak = 1;
+      }
+      state.stats.lastFocusDate = today;
+      if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
+      if (!state.stats.activeDays.includes(today)) state.stats.activeDays.push(today);
+    }
+
+    function completeSession(early = false) {
+      clearInterval(timer.intervalId);
+      timer.running = false;
+      const actualMin = early
+        ? Math.max(1, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60))
+        : timer.plannedMinutes;
+
+      const session = {
+        id: `sess_${Date.now()}`,
+        mode: timer.mode,
+        plannedMinutes: timer.plannedMinutes,
+        actualMinutes: actualMin,
+        status: "completed",
+        startedAt: timer.startedAt || Date.now(),
+        endedAt: Date.now(),
+        calendarSynced: false,
+        healthSynced: false
+      };
+      state.sessions.unshift(session);
+
+      const today = todayKey();
+      state.stats.dailyLog[today] = (state.stats.dailyLog[today] || 0) + actualMin;
+
+      if (timer.mode === "focus") {
+        state.stats.completedPomodoros += 1;
+        state.stats.focusMinutesToday += actualMin;
+        state.stats.totalFocusMinutes += actualMin;
+        updateStreakOnComplete();
+        const fish = spawnRandomFish("alive", actualMin);
+        playSfx("chime");
+        notifyUser("Pomodoro terminé ! 🐠", `Bravo ! Un ${fish.species} (${fish.rarity}) a rejoint ton aquarium.`);
+        showToast(`🐠 Bravo ! ${fish.species} ajouté à l'aquarium !`);
+      } else if (timer.mode === "mindfulness") {
+        state.stats.mindfulMinutes += actualMin;
+        syncAppleHealthMindful(actualMin);
+        playSfx("chime");
+        showToast(`🧘 +${actualMin} min de pleine conscience enregistrées.`);
+      } else {
+        playSfx("bubble");
+        showToast("☕ Pause terminée !");
+      }
+
+      if (fb.user && fb.db) {
+        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
+      }
+
+      timer.startedAt = null;
+      timer.remainingSeconds = timer.plannedMinutes * 60;
+      saveState();
+      renderAll();
+    }
+
+    function abandonSession() {
+      clearInterval(timer.intervalId);
+      timer.running = false;
+      const actualMin = Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60));
+
+      const session = {
+        id: `sess_${Date.now()}`,
+        mode: timer.mode,
+        plannedMinutes: timer.plannedMinutes,
+        actualMinutes: actualMin,
+        status: "abandoned",
+        startedAt: timer.startedAt || Date.now(),
+        endedAt: Date.now()
+      };
+      state.sessions.unshift(session);
+
+      if (timer.mode === "focus") {
+        state.stats.abandonedPomodoros += 1;
+        spawnRandomFish("dead", timer.plannedMinutes);
+        if (state.stats.streak > 0) {
+          if (state.stats.streakFreezes > 0) {
+            state.stats.streakFreezes -= 1;
+            showToast("💀 Session abandonnée : 1 poisson mort... Mais ton gel de série a protégé ton streak !");
+          } else {
+            state.stats.streak = 0;
+            showToast("💀 Session abandonnée : 1 poisson mort et série réinitialisée !");
+          }
+        } else {
+          showToast("💀 Session abandonnée : un poisson mort flotte dans l'aquarium.");
+        }
+        playSfx("fail");
+      }
+
+      if (fb.user && fb.db) {
+        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
+      }
+
+      timer.startedAt = null;
+      timer.remainingSeconds = timer.plannedMinutes * 60;
+      saveState();
+      renderAll();
+    }
+
+    function toggleStartPause() {
+      playSfx("click");
+      if (timer.running) {
+        clearInterval(timer.intervalId);
+        timer.running = false;
+      } else {
+        if (!timer.startedAt) timer.startedAt = Date.now();
+        timer.running = true;
+        timer.intervalId = setInterval(() => {
+          timer.remainingSeconds -= 1;
+          if (timer.remainingSeconds <= 0) {
+            completeSession(false);
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    // ---- HEALTHKIT & CALENDARS ----
+    function syncAppleHealthMindful(minutes) {
+      if (!state.settings.healthSyncEnabled) return;
+      try {
+        if (window.webkit?.messageHandlers?.FlowHealthBridge) {
+          window.webkit.messageHandlers.FlowHealthBridge.postMessage({
+            action: "logMindfulMinutes",
+            minutes,
+            startDate: new Date(Date.now() - minutes * 60000).toISOString(),
+            endDate: new Date().toISOString()
+          });
+        }
+      } catch {}
+    }
+
+    function openGoogleCalendar() {
+      const now = new Date();
+      const end = new Date(now.getTime() + timer.plannedMinutes * 60000);
+      const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🦈 FlowPomodoro — Focus")}&dates=${fmt(now)}/${fmt(end)}&details=${encodeURIComponent("Session Pomodoro avec FlowPomodoro")}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function exportAppleCalendarIcs() {
+      const now = new Date();
+      const end = new Date(now.getTime() + timer.plannedMinutes * 60000);
+      const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      if (window.webkit?.messageHandlers?.FlowCalendarBridge) {
+        window.webkit.messageHandlers.FlowCalendarBridge.postMessage({
+          title: "FlowPomodoro — Focus",
+          startDate: now.toISOString(),
+          endDate: end.toISOString()
+        });
+        showToast("🍎 Événement envoyé à Apple Calendrier (iOS).");
+        return;
+      }
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//FlowPomodoro//FR",
+        "BEGIN:VEVENT",
+        `UID:${Date.now()}@flowpomodoro.app`,
+        `DTSTAMP:${fmt(now)}`,
+        `DTSTART:${fmt(now)}`,
+        `DTEND:${fmt(end)}`,
+        "SUMMARY:FlowPomodoro — Focus",
+        "DESCRIPTION:Session de concentration FlowPomodoro",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "flowpomodoro-focus.ics";
+      a.click();
+      showToast("📅 Fichier .ics téléchargé pour Apple / Outlook Calendar.");
+    }
+
+    // ---- NOTIFICATIONS & NATIVE WIDGET BRIDGE ----
+    async function notifyUser(title, body) {
+      if (!state.settings.notificationsEnabled) return;
+      try {
+        if (window.Capacitor?.Plugins?.LocalNotifications) {
+          await window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{ title, body, id: Date.now() % 100000, schedule: { at: new Date(Date.now() + 200) } }]
+          });
+          return;
+        }
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body, icon: "icons/icon-192.png" });
+        }
+      } catch {}
+    }
+
+    function syncWidgetBridge() {
+      const payload = {
+        streak: state.stats.streak,
+        focusMinutesToday: state.stats.focusMinutesToday,
+        dailyGoalMinutes: state.profile.dailyGoalMinutes,
+        fishAlive: state.fish.filter((f) => f.status === "alive").length,
+        fishDead: state.fish.filter((f) => f.status === "dead").length,
+        sharkName: state.profile.sharkName
+      };
+      try {
+        if (window.webkit?.messageHandlers?.FlowWidgetBridge) {
+          window.webkit.messageHandlers.FlowWidgetBridge.postMessage(payload);
+        }
+        if (window.FlowAndroidWidget?.updateWidget) {
+          window.FlowAndroidWidget.updateWidget(JSON.stringify(payload));
+        }
+      } catch {}
+    }
+
+    // ---- FIREBASE AUTH & FIRESTORE ----
+    function initFirebaseFromConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) return;
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fb.app = app;
+        fb.auth = getAuth(app);
+        fb.db = getFirestore(app);
+        document.getElementById("fbConfigState").textContent = `Connecté à ${cfg.projectId}`;
+        document.getElementById("fbConfigState").className = "text-[11px] text-emerald-400";
+
+        onAuthStateChanged(fb.auth, async (user) => {
+          fb.user = user;
+          updateAuthUI();
+          if (user) {
+            await loadFromFirestore(user.uid);
+          }
+        });
+      } catch (e) {
+        showToast("Erreur de configuration Firebase : " + e.message);
+      }
+    }
+
+    async function syncProfileToFirestore() {
+      if (!fb.user || !fb.db) return;
+      const ref = doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/profile/main`);
+      await setDoc(ref, {
+        stats: {
+          focusMinutesToday: state.stats.focusMinutesToday,
+          totalFocusMinutes: state.stats.totalFocusMinutes,
+          completedPomodoros: state.stats.completedPomodoros,
+          abandonedPomodoros: state.stats.abandonedPomodoros,
+          mindfulMinutes: state.stats.mindfulMinutes,
+          streak: state.stats.streak,
+          bestStreak: state.stats.bestStreak,
+          streakFreezes: state.stats.streakFreezes,
+          lastFocusDate: state.stats.lastFocusDate,
+          activeDays: state.stats.activeDays.slice(-1000)
+        },
+        profile: state.profile,
+        settings: state.settings,
+        initialized: true,
+        updatedAt: Date.now()
+      }, { merge: true });
+    }
+
+    async function loadFromFirestore(uid) {
+      try {
+        const ref = doc(fb.db, `artifacts/${APP_ID}/users/${uid}/profile/main`);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.stats) state.stats = { ...state.stats, ...data.stats };
+          if (data.profile) state.profile = { ...state.profile, ...data.profile };
+          if (data.settings) state.settings = { ...state.settings, ...data.settings };
+        }
+        const fishSnap = await getDocs(collection(fb.db, `artifacts/${APP_ID}/users/${uid}/aquarium`));
+        if (!fishSnap.empty) {
+          state.fish = fishSnap.docs.map((d) => d.data()).sort((a, b) => b.earnedAt - a.earnedAt);
+        }
+        saveState();
+        renderAll();
+      } catch {}
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById("authStatusBadge");
+      const syncBadge = document.getElementById("syncBadge");
+      const outBox = document.getElementById("authLoggedOutBox");
+      const inBox = document.getElementById("authLoggedInBox");
+      if (fb.user) {
+        badge.textContent = "Connecté";
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
+        syncBadge.textContent = "Cloud Sync";
+        outBox.classList.add("hidden");
+        inBox.classList.remove("hidden");
+        document.getElementById("userDisplayEmail").textContent = fb.user.email || "Compte Google";
+        document.getElementById("userDisplayUid").textContent = `UID: ${fb.user.uid}`;
+      } else {
+        badge.textContent = "Hors ligne";
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300";
+        syncBadge.textContent = "Local";
+        outBox.classList.remove("hidden");
+        inBox.classList.add("hidden");
+      }
+    }
+
+    // ---- RENDER ALL ----
+    function renderAll() {
+      document.body.setAttribute("data-theme", state.settings.theme || "ocean");
+      document.getElementById("muteBtn").textContent = state.settings.muted ? "🔇" : "🔊";
+      document.getElementById("headerStreak").textContent = state.stats.streak;
+      document.getElementById("sharkStreakCount").textContent = state.stats.streak;
+      document.getElementById("sharkFreezeCount").textContent = state.stats.streakFreezes;
+      document.getElementById("sharkNameTitle").textContent = state.profile.sharkName || "Finley";
+      document.getElementById("sharkNameInput").value = state.profile.sharkName || "Finley";
+      document.getElementById("dailyGoalInput").value = state.profile.dailyGoalMinutes || 50;
+      document.getElementById("themeSelect").value = state.settings.theme || "ocean";
+      document.getElementById("ambientSelect").value = state.settings.ambientSound || "none";
+      document.getElementById("sfxPackSelect").value = state.settings.soundPack || "aqua";
+      document.getElementById("healthSyncToggle").checked = !!state.settings.healthSyncEnabled;
+      document.getElementById("calendarProviderSelect").value = state.settings.calendarProvider || "none";
+
+      const shark = getSharkMood();
+      document.getElementById("sharkAvatar").innerHTML = renderSharkSvg(shark.mood, shark.color);
+      document.getElementById("sharkSpeech").textContent = `« ${shark.text} »`;
+
+      const goal = state.profile.dailyGoalMinutes || 50;
+      const pct = Math.min(100, Math.round((state.stats.focusMinutesToday / goal) * 100));
+      document.getElementById("todayGoalLabel").textContent = `${state.stats.focusMinutesToday} / ${goal} min`;
+      document.getElementById("todayGoalBar").style.width = `${pct}%`;
+
+      const alive = state.fish.filter((f) => f.status === "alive");
+      const dead = state.fish.filter((f) => f.status === "dead");
+      const rares = alive.filter((f) => f.rarity !== "common");
+      document.getElementById("miniAliveCount").textContent = alive.length;
+      document.getElementById("miniDeadCount").textContent = dead.length;
+      document.getElementById("miniRareCount").textContent = rares.length;
+
+      document.getElementById("aquariumEmptyHint").classList.toggle("hidden", state.fish.length > 0);
+      const grid = document.getElementById("fishCollectionGrid");
+      grid.innerHTML = state.fish.slice(0, 40).map((f) => {
+        const spec = FISH_CATALOG.find((c) => c.species === f.species) || FISH_CATALOG[0];
+        return `
+          <div class="bg-slate-900/60 border ${f.status === "dead" ? "border-rose-500/40 opacity-75" : "border-sky-500/30"} rounded-2xl p-3 text-center space-y-1">
+            <div class="text-2xl">${f.status === "dead" ? "💀" : spec.emoji}</div>
+            <div class="text-xs font-bold truncate">${f.species}</div>
+            <div class="text-[10px] uppercase tracking-wider ${f.status === "dead" ? "text-rose-400" : "text-sky-300"}">${f.status === "dead" ? "Perdu" : f.rarity}</div>
+          </div>`;
+      }).join("");
+
+      // Stats
+      document.getElementById("statTotalFocus").textContent = `${state.stats.totalFocusMinutes} min`;
+      document.getElementById("statCompleted").textContent = state.stats.completedPomodoros;
+      document.getElementById("statAbandoned").textContent = state.stats.abandonedPomodoros;
+      document.getElementById("statBestStreak").textContent = `${state.stats.bestStreak} j`;
+      document.getElementById("totalMindfulDisplay").textContent = `${state.stats.mindfulMinutes} min`;
+
+      // Weekly chart
+      const chart = document.getElementById("weeklyChart");
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const k = d.toISOString().slice(0, 10);
+        days.push({ label: d.toLocaleDateString("fr-FR", { weekday: "short" }), val: state.stats.dailyLog[k] || 0 });
+      }
+      const maxVal = Math.max(30, ...days.map((d) => d.val));
+      chart.innerHTML = days.map((d) => `
+        <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+          <span class="text-[10px] opacity-70">${d.val}m</span>
+          <div class="w-full max-w-[34px] rounded-t-xl bg-gradient-to-t from-sky-500 to-cyan-300 transition-all" style="height: ${Math.max(6, Math.round((d.val / maxVal) * 100))}%"></div>
+          <span class="text-[11px] opacity-80">${d.label}</span>
+        </div>`).join("");
+
+      // History
+      const hist = document.getElementById("sessionHistoryList");
+      hist.innerHTML = state.sessions.slice(0, 20).map((s) => `
+        <div class="flex items-center justify-between bg-slate-900/50 rounded-xl px-3.5 py-2">
+          <span>${s.status === "completed" ? "✅" : "💀"} <strong>${s.mode}</strong> (${s.actualMinutes} min)</span>
+          <span class="text-xs opacity-60">${new Date(s.endedAt).toLocaleString("fr-FR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span>
+        </div>`).join("") || `<p class="opacity-60 text-xs">Aucune session enregistrée pour l'instant.</p>`;
+
+      updateTimerUI();
+    }
+
+    // ---- TABS & EVENTS ----
+    window.switchTab = function (tabName) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? "tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-sky-500 text-slate-950"
+          : "tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass";
+      });
+      document.querySelectorAll(".tab-btn-mob").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? "tab-btn-mob flex flex-col items-center text-[11px] text-sky-400 font-bold"
+          : "tab-btn-mob flex flex-col items-center text-[11px] opacity-75";
+      });
+    };
+
+    document.querySelectorAll(".tab-btn, .tab-btn-mob").forEach((btn) => {
+      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
+        timer.mode = btn.dataset.mode;
+        const defaultMin = timer.mode === "break" ? 5 : timer.mode === "mindfulness" ? 10 : 25;
+        setDuration(defaultMin);
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.className = b === btn
+            ? "mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950"
+            : "mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80";
+        });
+      });
+    });
+
+    function setDuration(min) {
+      const clamped = Math.max(1, Math.min(180, Number(min) || 25));
+      timer.plannedMinutes = clamped;
+      timer.remainingSeconds = clamped * 60;
+      document.getElementById("durationSlider").value = clamped;
+      document.getElementById("durationInput").value = clamped;
+      document.getElementById("customMinutesLabel").textContent = `${clamped} min`;
+      updateTimerUI();
+    }
+
+    document.getElementById("durationSlider").addEventListener("input", (e) => {
+      if (!timer.running && !timer.startedAt) setDuration(e.target.value);
+    });
+    document.getElementById("durationInput").addEventListener("change", (e) => {
+      if (!timer.running && !timer.startedAt) setDuration(e.target.value);
+    });
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (!timer.running && !timer.startedAt) setDuration(b.dataset.preset);
+      });
+    });
+
+    document.getElementById("startPauseBtn").addEventListener("click", toggleStartPause);
+    document.getElementById("widgetToggleBtn").addEventListener("click", toggleStartPause);
+    document.getElementById("abandonBtn").addEventListener("click", () => {
+      if (confirm("Abandonner cette session tuera un poisson dans ton aquarium. Continuer ?")) {
+        abandonSession();
+      }
+    });
+    document.getElementById("finishNowBtn").addEventListener("click", () => completeSession(true));
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      state.settings.muted = !state.settings.muted;
+      updateAmbientSound();
+      saveState();
+      renderAll();
+    });
+    document.getElementById("ambientSelect").addEventListener("change", (e) => {
+      state.settings.ambientSound = e.target.value;
+      updateAmbientSound();
+      saveState();
+    });
+    document.getElementById("sfxPackSelect").addEventListener("change", (e) => {
+      state.settings.soundPack = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("clearDeadFishBtn").addEventListener("click", () => {
+      state.fish = state.fish.filter((f) => f.status !== "dead");
+      saveState();
+      renderAll();
+      showToast("🧹 Poissons morts nettoyés.");
+    });
+
+    // Breathing
+    document.getElementById("toggleBreathBtn").addEventListener("click", () => {
+      const circle = document.getElementById("breathCircle");
+      const text = document.getElementById("breathText");
+      const btn = document.getElementById("toggleBreathBtn");
+      breathActive = !breathActive;
+      if (breathActive) {
+        circle.classList.add("breathe-active");
+        btn.textContent = "⏹ Arrêter";
+        let inhale = true;
+        text.textContent = "Inspire...";
+        breathInterval = setInterval(() => {
+          inhale = !inhale;
+          text.textContent = inhale ? "Inspire..." : "Expire...";
+        }, 5000);
+      } else {
+        circle.classList.remove("breathe-active");
+        clearInterval(breathInterval);
+        text.textContent = "Prêt";
+        btn.textContent = "🌬️ Démarrer respiration (5 min)";
+      }
+    });
+
+    document.getElementById("logMindfulBtn").addEventListener("click", () => {
+      state.stats.mindfulMinutes += 5;
+      syncAppleHealthMindful(5);
+      saveState();
+      renderAll();
+      showToast("🧘 +5 min de pleine conscience enregistrées !");
+    });
+
+    document.getElementById("healthSyncToggle").addEventListener("change", (e) => {
+      state.settings.healthSyncEnabled = e.target.checked;
+      saveState();
+    });
+    document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
+      syncAppleHealthMindful(1);
+      showToast("🍏 Requête Apple Santé envoyée (actif sur iOS natif).");
+    });
+
+    document.getElementById("addGoogleCalBtn").addEventListener("click", openGoogleCalendar);
+    document.getElementById("addAppleCalBtn").addEventListener("click", exportAppleCalendarIcs);
+    document.getElementById("calendarProviderSelect").addEventListener("change", (e) => {
+      state.settings.calendarProvider = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("miniWidgetBtn").addEventListener("click", () => {
+      document.getElementById("floatingWidget").classList.toggle("hidden");
+    });
+    document.getElementById("closeFloatingWidgetBtn").addEventListener("click", () => {
+      document.getElementById("floatingWidget").classList.add("hidden");
+    });
+
+    // Preferences
+    document.getElementById("sharkNameInput").addEventListener("change", (e) => {
+      state.profile.sharkName = e.target.value.trim() || "Finley";
+      saveState();
+      renderAll();
+    });
+    document.getElementById("dailyGoalInput").addEventListener("change", (e) => {
+      state.profile.dailyGoalMinutes = Math.max(5, Math.min(1440, Number(e.target.value) || 50));
+      saveState();
+      renderAll();
+    });
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      state.settings.theme = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    // Notifications
+    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
+      if ("Notification" in window) {
+        const perm = await Notification.requestPermission();
+        state.settings.notificationsEnabled = perm === "granted";
+        saveState();
+        showToast(perm === "granted" ? "🔔 Notifications activées !" : "Permission refusée.");
+      }
+    });
+    document.getElementById("testNotifBtn").addEventListener("click", () => {
+      state.settings.notificationsEnabled = true;
+      notifyUser("🦈 Finley te cherche !", "N'oublie pas ton Pomodoro pour garder ta série en vie !");
+      showToast("🔔 Notification de rappel envoyée.");
+    });
+
+    // RGPD
+    if (!state.settings.rgpdConsentAt) {
+      document.getElementById("rgpdBanner").classList.remove("hidden");
+    }
+    document.getElementById("acceptRgpdBtn").addEventListener("click", () => {
+      state.settings.rgpdConsentAt = Date.now();
+      saveState();
+      document.getElementById("rgpdBanner").classList.add("hidden");
+    });
+
+    document.getElementById("exportDataBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `flowpomodoro-export-${todayKey()}.json`;
+      a.click();
+    });
+
+    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+      if (!confirm("Supprimer définitivement toutes vos données locales et cloud ? Action irréversible.")) return;
+      if (fb.user && fb.db) {
+        try {
+          await deleteDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/profile/main`));
+          await deleteUser(fb.user);
+        } catch {}
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      renderAll();
+      showToast("🗑️ Compte et données supprimés (RGPD).");
+    });
+
+    // Auth buttons
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
+      try {
+        await signInWithPopup(fb.auth, new GoogleAuthProvider());
+      } catch (e) {
+        showToast("Erreur Google Sign-In : " + e.message);
+      }
+    });
+    document.getElementById("emailSignInBtn").addEventListener("click", async () => {
+      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
+      const email = document.getElementById("authEmailInput").value.trim();
+      const pass = document.getElementById("authPasswordInput").value;
+      try {
+        await signInWithEmailAndPassword(fb.auth, email, pass);
+      } catch (e) {
+        showToast("Erreur connexion : " + e.message);
+      }
+    });
+    document.getElementById("emailSignUpBtn").addEventListener("click", async () => {
+      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
+      const email = document.getElementById("authEmailInput").value.trim();
+      const pass = document.getElementById("authPasswordInput").value;
+      try {
+        await createUserWithEmailAndPassword(fb.auth, email, pass);
+      } catch (e) {
+        showToast("Erreur inscription : " + e.message);
+      }
+    });
+    document.getElementById("signOutBtn").addEventListener("click", () => fb.auth && signOut(fb.auth));
+
+    document.getElementById("saveFirebaseConfigBtn").addEventListener("click", () => {
+      try {
+        const cfg = JSON.parse(document.getElementById("firebaseConfigInput").value.trim());
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+        initFirebaseFromConfig(cfg);
+        showToast("🔥 Configuration Firebase enregistrée !");
+      } catch {
+        showToast("JSON invalide. Copiez l'objet firebaseConfig depuis la console Firebase.");
+      }
+    });
+
+    // Init
+    const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+    if (savedFb) {
+      try { initFirebaseFromConfig(JSON.parse(savedFb)); } catch {}
+    } else if (DEFAULT_FIREBASE_CONFIG) {
+      initFirebaseFromConfig(DEFAULT_FIREBASE_CONFIG);
+    }
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    // URL deep-links (?focus=start or ?mode=mindfulness)
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "mindfulness") window.switchTab("mindfulness");
+    if (params.get("focus") === "start") toggleStartPause();
+
+    renderAll();
+    requestAnimationFrame(drawAquarium);
+  </script>
+</body>
+</html>

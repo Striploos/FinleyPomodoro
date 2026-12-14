@@ -1,0 +1,36 @@
+name: Build Desktop Releases
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cmd: npm run build:linux
+          - os: macos-latest
+            cmd: npm run build:mac
+          - os: windows-latest
+            cmd: npm run build:win
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd desktop && npm install && ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowPomodoro-${{ matrix.os }}
+          path: |
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.pacman
+            desktop/dist/*.dmg
+            desktop/dist/*.exe

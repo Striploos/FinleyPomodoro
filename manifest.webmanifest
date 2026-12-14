@@ -1,0 +1,30 @@
+{
+  "name": "FlowPomodoro",
+  "short_name": "FlowPomodoro",
+  "description": "Pomodoro Aquarium avec mascotte requin, séries, pleine conscience et calendriers",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071B2C",
+  "theme_color": "#0EA5E9",
+  "categories": [
+    "productivity",
+    "health"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "flowpomodoro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pomodoro Aquarium & Mascotte Requin — Focus, Pleine Conscience, Calendriers & Multi-plateforme",
+  "scripts": {
+    "sync": "node scripts/sync-web.mjs .",
+    "test:rules": "echo 'Run firebase emulators:exec for Firestore rules testing'"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.7",
+    "firebase": "^11.6.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

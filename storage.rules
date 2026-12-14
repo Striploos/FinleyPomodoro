@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Règles Firebase Storage strictes : aucun bucket public par défaut.
+// Seul le propriétaire authentifié peut lire, téléverser (<= 5 Mo, images uniquement)
+// ou supprimer définitivement ses propres fichiers.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{userId}/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
