@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/sync-web.mjs .
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: "www"
       - id: deployment
