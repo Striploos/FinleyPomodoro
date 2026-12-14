@@ -1,553 +1,487 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="antialiased">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FlowPomodoro — Focus, Aquarium &amp; Requin Mascotte</title>
-  <meta name="description" content="Application Pomodoro avec aquarium évolutif, mascotte requin façon Duolingo, pleine conscience iOS, calendriers Google/Apple et conformité RGPD." />
-  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FlowPomodoro" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="description" content="FlowPomodoro : Pomodoro Aquarium avec mascotte requin, pleine conscience iOS/Android, calendriers Google/Apple et conformité RGPD." />
+  <meta name="theme-color" content="#071B2C" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>FlowPomodoro — Aquarium &amp; Focus</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <script src="i18n.js"></script>
   <style>
     :root {
-      --bg-primary: #061826;
-      --bg-card: rgba(12, 36, 56, 0.85);
+      --bg-surface: #071928;
+      --bg-sky: #0d2b45;
+      --bg-water: #062138;
+      --bg-card: rgba(13, 35, 56, 0.78);
+      --border-hairline: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.72);
       --accent: #38bdf8;
-      --text-main: #f0f9ff;
     }
-    body[data-theme="abyss"] { --bg-primary: #020617; --bg-card: rgba(15, 23, 42, 0.9); --accent: #818cf8; }
-    body[data-theme="coral"] { --bg-primary: #1a1025; --bg-card: rgba(38, 20, 56, 0.85); --accent: #fb7185; }
-    body[data-theme="light"] { --bg-primary: #e0f2fe; --bg-card: rgba(255, 255, 255, 0.92); --accent: #0284c7; --text-main: #0f172a; }
-    body {
-      background: radial-gradient(circle at top, #0c3554 0%, var(--bg-primary) 70%);
-      color: var(--text-main);
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
+    body[data-theme="abyss"] {
+      --bg-surface: #020617;
+      --bg-sky: #0f172a;
+      --bg-water: #03091f;
+      --bg-card: rgba(15, 23, 42, 0.82);
+      --accent: #818cf8;
+    }
+    body[data-theme="coral"] {
+      --bg-surface: #180d22;
+      --bg-sky: #2c1638;
+      --bg-water: #190d28;
+      --bg-card: rgba(38, 19, 54, 0.8);
+      --accent: #fb7185;
     }
     body[data-theme="light"] {
-      background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 100%);
+      --bg-surface: #f2f6fa;
+      --bg-sky: #e0f2fe;
+      --bg-water: #bae6fd;
+      --bg-card: rgba(255, 255, 255, 0.86);
+      --border-hairline: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: rgba(15, 23, 42, 0.62);
+      --accent: #0284c7;
     }
-    .glass {
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .apple-glass {
       background: var(--bg-card);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid var(--border-hairline);
     }
+    .tap-target { min-height: 44px; min-width: 44px; }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-4px); }
     }
-    .float-slow { animation: floatSlow 3.4s ease-in-out infinite; }
+    .float-slow { animation: floatSlow 3.6s ease-in-out infinite; }
     @keyframes breatheCircle {
-      0%, 100% { transform: scale(0.72); opacity: 0.75; }
-      50% { transform: scale(1.18); opacity: 1; }
+      0%, 100% { transform: scale(0.74); opacity: 0.78; }
+      50% { transform: scale(1.16); opacity: 1; }
     }
     .breathe-active { animation: breatheCircle 10s ease-in-out infinite; }
   </style>
 </head>
-<body data-theme="ocean" class="pb-24 md:pb-10">
+<body data-theme="ocean">
 
-  <!-- RGPD Consent Modal -->
-  <div id="rgpdBanner" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+  <!-- RGPD Consent Sheet -->
+  <div id="rgpdBanner" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center gap-3">
         <span class="text-3xl">🦈</span>
         <div>
-          <h2 class="text-xl font-bold text-sky-400">Bienvenue sur FlowPomodoro</h2>
-          <p class="text-xs opacity-75">Confidentialité &amp; Conformité RGPD</p>
+          <h2 class="text-lg font-bold tracking-tight">Bienvenue sur FlowPomodoro</h2>
+          <p class="text-xs opacity-70">Confidentialité &amp; Conformité RGPD</p>
         </div>
       </div>
-      <p class="text-sm leading-relaxed opacity-90">
-        FlowPomodoro stocke vos sessions, votre aquarium et vos préférences localement sur cet appareil, et sur votre espace Firebase privé uniquement si vous vous connectez. Aucun traceur publicitaire n'est utilisé.
+      <p class="text-sm leading-relaxed opacity-85">
+        Vos sessions, poissons et préférences sont enregistrés localement sur cet appareil et synchronisés sur votre espace Firebase privé uniquement si vous vous connectez. Aucun traceur publicitaire.
       </p>
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <a href="privacy.html" class="text-xs text-sky-400 underline">Lire la politique RGPD</a>
-        <button id="acceptRgpdBtn" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <a href="privacy.html" class="text-xs text-sky-400 underline">Politique RGPD</a>
+        <button id="acceptRgpdBtn" class="tap-target px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
           Accepter &amp; Continuer
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Top Header -->
-  <header class="max-w-6xl mx-auto px-4 pt-4 pb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <img src="icons/icon-192.png" alt="FlowPomodoro" class="w-10 h-10 rounded-xl shadow" />
-      <div>
-        <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
-          FlowPomodoro
-          <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-medium">Local</span>
-        </h1>
-        <p class="text-xs opacity-70">Aquarium • Requin Finley • Pleine conscience</p>
-      </div>
-    </div>
+  <!-- HERO: FULL-SCREEN AQUARIUM HOME (Wireframe Design) -->
+  <section id="homeHero" class="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden"
+    style="background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-sky) 36%, var(--bg-water) 37%, var(--bg-surface) 100%);">
 
-    <div class="flex items-center gap-2">
-      <button id="openWrappedBtn" title="Wrapped de fin d'année" class="glass px-3 py-2 rounded-xl text-xs font-bold text-amber-300 hover:border-amber-400 transition">
-        🎁 Wrapped
-      </button>
-      <button id="muteBtn" title="Couper/activer le son" class="glass px-3 py-2 rounded-xl text-sm hover:border-sky-400 transition">
-        🔊
-      </button>
-      <button id="miniWidgetBtn" title="Mini-widget flottant" class="glass px-3 py-2 rounded-xl text-xs font-medium hover:border-sky-400 transition hidden sm:inline-flex items-center gap-1">
-        🪟 Widget
-      </button>
-      <button id="streakPill" class="glass px-3 py-2 rounded-xl text-sm font-bold text-amber-400 flex items-center gap-1.5">
-        🔥 <span id="headerStreak">0</span>
-      </button>
-    </div>
-  </header>
+    <!-- Full-bleed Live Aquarium Canvas -->
+    <canvas id="aquariumCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
-  <!-- Desktop / Tablet Navigation -->
-  <nav class="max-w-6xl mx-auto px-4 mb-5 hidden md:flex items-center gap-2">
-    <button data-tab="focus" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-sky-500 text-slate-950">⏱️ Focus</button>
-    <button data-tab="aquarium" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">🐠 Aquarium</button>
-    <button data-tab="mindfulness" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">🧘 Santé &amp; Pleine conscience</button>
-    <button data-tab="stats" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">📊 Statistiques &amp; Calendrier</button>
-    <button data-tab="profile" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass">👤 Profil &amp; RGPD</button>
-  </nav>
-
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 space-y-6">
-
-    <!-- TAB: FOCUS -->
-    <section id="tab-focus" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Timer Card -->
-      <div class="lg:col-span-7 glass rounded-3xl p-6 flex flex-col items-center justify-between space-y-6">
-        <!-- Mode Switcher -->
-        <div class="flex items-center gap-2 bg-slate-900/50 p-1.5 rounded-2xl">
-          <button data-mode="focus" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950">Focus</button>
-          <button data-mode="break" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80">Pause</button>
-          <button data-mode="mindfulness" class="mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80">Pleine conscience</button>
+    <!-- Top Floating Bar (Safe-Area Aware) -->
+    <header class="relative z-20 max-w-5xl w-full mx-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="apple-glass px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-semibold">
+          <img src="icons/icon-192.png" alt="FlowPomodoro" class="w-5 h-5 rounded-md" />
+          <span>FlowPomodoro</span>
+          <span id="syncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Local</span>
         </div>
-
-        <!-- Circular Progress Timer -->
-        <div class="relative w-64 h-64 flex items-center justify-center">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="88" stroke="rgba(148,163,184,0.2)" stroke-width="10" fill="none" />
-            <circle id="timerRing" cx="100" cy="100" r="88" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"
-              fill="none" stroke-dasharray="552.92" stroke-dashoffset="0" class="transition-all duration-500" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="timerDisplay" class="text-5xl font-extrabold tracking-tight tabular-nums">25:00</span>
-            <span id="timerStatusText" class="text-xs uppercase tracking-widest opacity-70 mt-2">Prêt à plonger</span>
-          </div>
-        </div>
-
-        <!-- Custom Duration Controls -->
-        <div class="w-full max-w-md space-y-3">
-          <div class="flex items-center justify-between text-xs opacity-80">
-            <span>Durée personnalisée</span>
-            <span id="customMinutesLabel" class="font-bold text-sky-400">25 min</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <input id="durationSlider" type="range" min="1" max="180" value="25" class="w-full accent-sky-400" />
-            <input id="durationInput" type="number" min="1" max="180" value="25" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-900/60 border border-slate-700 text-center text-sm font-bold" />
-          </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button data-preset="15" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">15m</button>
-            <button data-preset="25" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">25m</button>
-            <button data-preset="45" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">45m</button>
-            <button data-preset="60" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">60m</button>
-            <button data-preset="90" class="preset-btn px-3 py-1 rounded-lg glass text-xs hover:border-sky-400">90m</button>
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
-          <button id="startPauseBtn" class="px-7 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-base shadow-lg shadow-sky-500/25 transition">
-            ▶ Lancer le focus
-          </button>
-          <button id="abandonBtn" class="hidden px-5 py-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 font-semibold text-sm transition">
-            💀 Abandonner
-          </button>
-          <button id="finishNowBtn" class="hidden px-4 py-3.5 rounded-2xl glass hover:border-emerald-400 text-emerald-300 font-semibold text-sm transition">
-            ✓ Terminer maintenant
-          </button>
-        </div>
-
-        <!-- Sound Design Bar -->
-        <div class="w-full pt-3 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="opacity-75">Ambiance :</span>
-            <select id="ambientSelect" class="bg-slate-900/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="none">Silence</option>
-              <option value="ocean">🌊 Vagues de l'océan</option>
-              <option value="bubbles">🫧 Bulles d'aquarium</option>
-              <option value="rain">🌧️ Pluie douce</option>
-              <option value="abyss">🌌 Abysses profondes</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="opacity-75">Pack SFX :</span>
-            <select id="sfxPackSelect" class="bg-slate-900/70 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="aqua">Aqua</option>
-              <option value="minimal">Minimal</option>
-              <option value="zen">Zen</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Shark Mascot + Mini Aquarium Preview -->
-      <div class="lg:col-span-5 space-y-6">
-        <!-- Duolingo-style Shark Mascot -->
-        <div class="glass rounded-3xl p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider text-sky-400 font-bold">Mascotte Requin</span>
-              <h2 id="sharkNameTitle" class="text-xl font-bold">Finley</h2>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-semibold">🔥 <span id="sharkStreakCount">0</span>j</span>
-              <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold">🛡️ <span id="sharkFreezeCount">1</span></span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <div id="sharkAvatar" class="w-24 h-24 shrink-0 rounded-2xl bg-sky-950/70 border border-sky-500/30 flex items-center justify-center float-slow">
-              <!-- Dynamic SVG Shark injected by JS -->
-            </div>
-            <div class="flex-1 bg-slate-900/60 border border-slate-700/50 rounded-2xl p-3.5 text-sm leading-relaxed">
-              <p id="sharkSpeech">« Prêt pour un Pomodoro ? Complète une session pour faire apparaître un nouveau poisson ! »</p>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between text-xs opacity-80 pt-1">
-            <span>Objectif du jour : <strong id="todayGoalLabel">0 / 50 min</strong></span>
-            <button id="buyFreezeBtn" class="text-cyan-300 hover:underline font-medium">Activer un gel de série</button>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-900/80 overflow-hidden">
-            <div id="todayGoalBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Quick Aquarium Summary -->
-        <div class="glass rounded-3xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-base">🐠 Aperçu de l'Aquarium</h3>
-            <button onclick="switchTab('aquarium')" class="text-xs text-sky-400 hover:underline">Ouvrir en grand →</button>
-          </div>
-          <div class="grid grid-cols-3 gap-3 text-center">
-            <div class="bg-slate-900/50 rounded-2xl p-3">
-              <div id="miniAliveCount" class="text-2xl font-extrabold text-emerald-400">0</div>
-              <div class="text-[11px] opacity-75">Vivants</div>
-            </div>
-            <div class="bg-slate-900/50 rounded-2xl p-3">
-              <div id="miniDeadCount" class="text-2xl font-extrabold text-rose-400">0</div>
-              <div class="text-[11px] opacity-75">Perdus</div>
-            </div>
-            <div class="bg-slate-900/50 rounded-2xl p-3">
-              <div id="miniRareCount" class="text-2xl font-extrabold text-amber-400">0</div>
-              <div class="text-[11px] opacity-75">Rares+</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: AQUARIUM -->
-    <section id="tab-aquarium" class="tab-panel hidden space-y-6">
-      <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-bold text-sky-300">🐠 Mon Aquarium</h2>
-            <p class="text-xs opacity-75">Chaque Pomodoro complété ajoute un poisson aléatoire. Chaque abandon laisse un poisson mort.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="clearDeadFishBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold transition">
-              🧹 Nettoyer les poissons morts
-            </button>
-          </div>
-        </div>
-
-        <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-sky-500/30 bg-gradient-to-b from-sky-900/60 via-cyan-950/80 to-slate-950">
-          <canvas id="aquariumCanvas" class="w-full h-full block"></canvas>
-          <div id="aquariumEmptyHint" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
-            <span class="text-4xl mb-2">🫧</span>
-            <p class="text-sm font-semibold opacity-90">Ton aquarium est encore vide !</p>
-            <p class="text-xs opacity-70 mt-1">Complète ton premier Pomodoro pour accueillir ton premier poisson.</p>
-          </div>
-        </div>
-
-        <div id="fishCollectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
-      </div>
-    </section>
-
-    <!-- TAB: MINDFULNESS / HEALTH -->
-    <section id="tab-mindfulness" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="glass rounded-3xl p-6 flex flex-col items-center justify-between space-y-6">
-        <div class="text-center">
-          <h2 class="text-2xl font-bold text-emerald-300">🧘 Pleine conscience &amp; Santé</h2>
-          <p class="text-xs opacity-75 mt-1">Respiration guidée &amp; synchronisation Apple Santé (MindfulMinutes sur iOS)</p>
-        </div>
-
-        <div class="relative w-48 h-48 flex items-center justify-center">
-          <div id="breathCircle" class="w-36 h-36 rounded-full bg-gradient-to-br from-emerald-400/40 to-sky-400/40 border-2 border-emerald-300 flex items-center justify-center">
-            <span id="breathText" class="text-sm font-bold text-emerald-100">Prêt</span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-3 justify-center">
-          <button id="toggleBreathBtn" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-            🌬️ Démarrer respiration (5 min)
-          </button>
-          <button id="logMindfulBtn" class="px-4 py-3 rounded-2xl glass hover:border-emerald-400 text-xs font-semibold">
-            +5 min Pleine conscience
-          </button>
-        </div>
-      </div>
-
-      <div class="glass rounded-3xl p-6 space-y-5">
-        <h3 class="text-lg font-bold">🍏 Apple Santé &amp; 🤖 Android Health Connect</h3>
-        <p class="text-sm opacity-85 leading-relaxed">
-          Sur <strong>iPhone / iPad</strong> (Apple Santé — <em>Pleine conscience</em>) et sur <strong>Android</strong> (<strong>Google Health Connect</strong> — <em>MindfulnessSession</em>), FlowPomodoro synchronise automatiquement vos sessions de pleine conscience et pauses respiratoires.
-        </p>
-
-        <div class="bg-slate-900/50 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold">Synchronisation Santé (iOS &amp; Android)</span>
-            <input id="healthSyncToggle" type="checkbox" class="w-5 h-5 accent-emerald-400" checked />
-          </div>
-          <div class="flex items-center justify-between text-sm">
-            <span class="opacity-75">Total minutes de pleine conscience</span>
-            <strong id="totalMindfulDisplay" class="text-emerald-400">0 min</strong>
-          </div>
-          <button id="requestHealthKitBtn" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
-            Autoriser Santé (Apple Santé / Health Connect)
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: STATS & CALENDARS -->
-    <section id="tab-stats" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="glass rounded-2xl p-4">
-          <div class="text-xs opacity-70">Focus total</div>
-          <div id="statTotalFocus" class="text-2xl font-extrabold text-sky-400 mt-1">0 min</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-xs opacity-70">Pomodoros réussis</div>
-          <div id="statCompleted" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-xs opacity-70">Abandons</div>
-          <div id="statAbandoned" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-xs opacity-70">Meilleure série</div>
-          <div id="statBestStreak" class="text-2xl font-extrabold text-amber-400 mt-1">0 j</div>
-        </div>
-      </div>
-
-      <!-- Year-End Wrapped Banner -->
-      <div class="glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border border-amber-400/30 bg-gradient-to-r from-sky-900/40 via-indigo-900/40 to-amber-900/30">
-        <div class="space-y-1">
-          <h3 class="text-lg font-bold text-amber-300">🎁 FlowPomodoro Wrapped — Bilan de l'année</h3>
-          <p class="text-xs opacity-80">Découvre ton pic d'activité, ton moment favori de la journée, ton plus grand poisson et ceux que tu as le plus perdus !</p>
-        </div>
-        <button id="statsOpenWrappedBtn" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
-          Ouvrir mon Wrapped
+        <button id="streakPill" class="tap-target apple-glass px-3.5 py-2 rounded-full text-xs font-bold text-amber-400 flex items-center gap-1.5">
+          🔥 <span id="headerStreak">0</span>
+          <span class="opacity-70 text-[11px]">🛡️ <span id="headerFreeze">1</span></span>
+        </button>
+        <button id="openWrappedBtn" class="tap-target apple-glass px-3.5 py-2 rounded-full text-xs font-semibold text-amber-300 hover:border-amber-400 transition">
+          🎁 Wrapped
+        </button>
+        <button id="muteBtn" title="Son" class="tap-target apple-glass px-3 py-2 rounded-full text-sm transition">
+          🔊
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- 7-day chart -->
-        <div class="glass rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-bold">📈 Activité des 7 derniers jours</h3>
-          <div id="weeklyChart" class="h-44 flex items-end justify-between gap-2 pt-4"></div>
-        </div>
+      <!-- Top-Right Profile Fish Avatar Button (opens Profile Sheet) -->
+      <button id="openProfileBtn" title="Profil &amp; Paramètres"
+        class="tap-target apple-glass w-12 h-12 rounded-full flex items-center justify-center text-2xl hover:scale-105 transition border border-sky-400/40 shrink-0">
+        <span id="profileFishAvatar">🐠</span>
+      </button>
+    </header>
 
-        <!-- Calendar Integration -->
-        <div class="glass rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-bold">📅 Calendrier Google &amp; Apple</h3>
-          <p class="text-xs opacity-80">
-            Planifiez vos blocs de focus ou exportez vos sessions terminées vers votre agenda Google Calendar ou Apple Calendrier.
-          </p>
-          <div class="space-y-3">
-            <div class="flex items-center justify-between bg-slate-900/50 rounded-2xl p-3">
-              <span class="text-sm font-medium">Fournisseur préféré</span>
-              <select id="calendarProviderSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
-                <option value="none">Manuel</option>
-                <option value="google">Google Calendar</option>
-                <option value="apple">Apple Calendar (.ics / EventKit)</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button id="addGoogleCalBtn" class="py-2.5 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
-                📆 Ajouter à Google Calendar
-              </button>
-              <button id="addAppleCalBtn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold transition">
-                🍎 Ajouter à Apple Calendar
-              </button>
-            </div>
-          </div>
+    <!-- Center: Timer on Waterline + Start/Stop Pill -->
+    <div class="relative z-20 flex flex-col items-center justify-center px-4 my-auto py-6 space-y-5">
+
+      <!-- Mode Switcher (Apple Segmented Control) -->
+      <div class="apple-glass p-1 rounded-full flex items-center gap-1">
+        <button data-mode="focus" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 transition">Focus</button>
+        <button data-mode="break" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition">Pause</button>
+        <button data-mode="mindfulness" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition">Pleine conscience</button>
+      </div>
+
+      <!-- Clickable Circular Timer -->
+      <button id="timerCircleBtn" type="button" title="Cliquer pour modifier le temps"
+        class="group relative w-56 h-56 sm:w-64 sm:h-64 rounded-full apple-glass flex items-center justify-center transition-transform active:scale-95 cursor-pointer">
+        <svg class="w-full h-full -rotate-90 p-2" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="88" stroke="rgba(148,163,184,0.18)" stroke-width="8" fill="none" />
+          <circle id="timerRing" cx="100" cy="100" r="88" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"
+            fill="none" stroke-dasharray="552.92" stroke-dashoffset="0" class="transition-all duration-500" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="timerDisplay" class="text-5xl sm:text-6xl font-bold tracking-tight tabular-nums">25:00</span>
+          <span id="timerStatusText" class="text-[11px] uppercase tracking-widest opacity-65 mt-2">Toucher pour régler</span>
+        </div>
+      </button>
+
+      <!-- Inline Time Editor Popover (opens when clicking the timer) -->
+      <div id="timeEditorPopover" class="hidden apple-glass rounded-3xl p-4 w-full max-w-sm space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold opacity-80">Modifier la durée</span>
+          <span id="customMinutesLabel" class="font-bold text-sky-400">25 min</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="durationSlider" type="range" min="1" max="180" value="25" class="w-full accent-sky-400" />
+          <input id="durationInput" type="number" min="1" max="180" value="25"
+            class="w-16 px-2 py-1.5 rounded-xl bg-slate-900/40 border border-slate-500/30 text-center text-sm font-bold tabular-nums" />
+        </div>
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button data-preset="15" class="preset-btn px-3 py-1 rounded-full apple-glass text-xs">15m</button>
+          <button data-preset="25" class="preset-btn px-3 py-1 rounded-full apple-glass text-xs">25m</button>
+          <button data-preset="45" class="preset-btn px-3 py-1 rounded-full apple-glass text-xs">45m</button>
+          <button data-preset="60" class="preset-btn px-3 py-1 rounded-full apple-glass text-xs">60m</button>
+          <button data-preset="90" class="preset-btn px-3 py-1 rounded-full apple-glass text-xs">90m</button>
+          <button id="closeTimeEditorBtn" class="px-3 py-1 rounded-full bg-sky-500 text-slate-950 font-semibold text-xs">OK</button>
         </div>
       </div>
 
-      <!-- Recent sessions -->
-      <div class="glass rounded-3xl p-6 space-y-3">
-        <h3 class="text-lg font-bold">🕒 Historique récent</h3>
-        <div id="sessionHistoryList" class="space-y-2 text-sm max-h-64 overflow-y-auto"></div>
+      <!-- Start / Stop Primary Pill + Running Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="startPauseBtn"
+          class="tap-target px-9 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-base transition active:scale-95">
+          Lancer
+        </button>
+        <button id="abandonBtn"
+          class="hidden tap-target px-5 py-3.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 font-semibold text-sm transition">
+          Abandonner
+        </button>
+        <button id="finishNowBtn"
+          class="hidden tap-target px-4 py-3.5 rounded-full apple-glass text-emerald-300 font-semibold text-sm transition">
+          Terminer
+        </button>
+      </div>
+
+      <!-- Duolingo-Style Shark Mascot Speech Pill -->
+      <div class="apple-glass rounded-2xl px-4 py-2.5 max-w-md w-full flex items-center gap-3">
+        <div id="sharkAvatar" class="w-11 h-11 shrink-0 rounded-xl bg-sky-950/50 flex items-center justify-center float-slow"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-[11px] opacity-75">
+            <strong id="sharkNameTitle" class="text-sky-400">Finley</strong>
+            <span>Objectif : <strong id="todayGoalLabel">0 / 50 min</strong></span>
+          </div>
+          <p id="sharkSpeech" class="text-xs leading-snug mt-0.5 line-clamp-2"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Swipe Indicator -->
+    <div class="relative z-20 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
+      <div class="flex items-center gap-3 text-xs opacity-80">
+        <span>🐠 <strong id="miniAliveCount">0</strong> vivants</span>
+        <span>•</span>
+        <span>💀 <strong id="miniDeadCount">0</strong> perdus</span>
+        <span>•</span>
+        <select id="ambientSelect" aria-label="Ambiance sonore" class="bg-transparent border border-slate-500/30 rounded-full px-2.5 py-1 text-[11px]">
+          <option value="none">Silence</option>
+          <option value="ocean">🌊 Océan</option>
+          <option value="bubbles">🫧 Bulles</option>
+          <option value="rain">🌧️ Pluie</option>
+          <option value="abyss">🌌 Abysses</option>
+        </select>
+      </div>
+      <a href="#detailsSection" class="text-xs opacity-70 hover:opacity-100 flex items-center gap-1 pb-1 transition">
+        ↓ Glisser vers le bas · Stats, Santé &amp; Calendrier
+      </a>
+    </div>
+  </section>
+
+  <!-- BELOW THE FOLD: STATS + SANTÉ + CALENDRIER + AQUARIUM COLLECTION -->
+  <main id="detailsSection" class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+
+    <!-- 1. STATS + WRAPPED -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-bold tracking-tight">Statistiques</h2>
+        <button id="statsOpenWrappedBtn" class="tap-target px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+          🎁 Mon Wrapped 2026
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="apple-glass rounded-2xl p-4">
+          <div class="text-xs opacity-65">Focus total</div>
+          <div id="statTotalFocus" class="text-2xl font-bold text-sky-400 mt-1 tabular-nums">0 min</div>
+        </div>
+        <div class="apple-glass rounded-2xl p-4">
+          <div class="text-xs opacity-65">Pomodoros réussis</div>
+          <div id="statCompleted" class="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="apple-glass rounded-2xl p-4">
+          <div class="text-xs opacity-65">Abandons</div>
+          <div id="statAbandoned" class="text-2xl font-bold text-rose-400 mt-1 tabular-nums">0</div>
+        </div>
+        <div class="apple-glass rounded-2xl p-4">
+          <div class="text-xs opacity-65">Meilleure série</div>
+          <div id="statBestStreak" class="text-2xl font-bold text-amber-400 mt-1 tabular-nums">0 j</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="apple-glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-semibold">Activité des 7 derniers jours</h3>
+          <div id="weeklyChart" class="h-40 flex items-end justify-between gap-2 pt-3"></div>
+        </div>
+        <div class="apple-glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-semibold">Historique récent</h3>
+          <div id="sessionHistoryList" class="space-y-2 text-xs max-h-44 overflow-y-auto"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB: PROFILE, AUTH & RGPD -->
-    <section id="tab-profile" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Auth & Account -->
-      <div class="glass rounded-3xl p-6 space-y-5">
+    <!-- 2. SANTÉ & CALENDRIER -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Santé / Pleine conscience -->
+      <div class="apple-glass rounded-3xl p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold">🔐 Compte &amp; Synchronisation Firebase</h2>
-          <span id="authStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Hors ligne</span>
+          <div>
+            <h2 class="text-lg font-bold">Santé &amp; Pleine conscience</h2>
+            <p class="text-xs opacity-70">Apple Santé (iOS) &amp; Health Connect (Android)</p>
+          </div>
+          <strong id="totalMindfulDisplay" class="text-sm font-bold text-emerald-400 tabular-nums">0 min</strong>
         </div>
 
-        <div id="authLoggedOutBox" class="space-y-4">
-          <button id="googleSignInBtn" class="w-full py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
-            <span>G</span> Continuer avec Google
-          </button>
-
-          <div class="relative flex py-1 items-center">
-            <div class="flex-grow border-t border-slate-700"></div>
-            <span class="flex-shrink mx-3 text-xs opacity-60">ou par e-mail</span>
-            <div class="flex-grow border-t border-slate-700"></div>
+        <div class="flex items-center gap-4">
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <div id="breathCircle" class="w-20 h-20 rounded-full bg-emerald-400/25 border-2 border-emerald-400 flex items-center justify-center">
+              <span id="breathText" class="text-xs font-semibold">Prêt</span>
+            </div>
           </div>
-
-          <div class="space-y-2.5">
-            <input id="authEmailInput" type="email" placeholder="Adresse e-mail" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
-            <input id="authPasswordInput" type="password" placeholder="Mot de passe (6+ caractères)" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
-            <div class="grid grid-cols-2 gap-2.5">
-              <button id="emailSignInBtn" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">Connexion</button>
-              <button id="emailSignUpBtn" class="py-2.5 rounded-xl glass hover:border-sky-400 font-semibold text-sm transition">Créer un compte</button>
+          <div class="flex-1 space-y-2">
+            <button id="toggleBreathBtn" class="w-full tap-target px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              🌬️ Respiration guidée
+            </button>
+            <div class="flex gap-2">
+              <button id="logMindfulBtn" class="flex-1 py-2 rounded-full apple-glass text-xs font-semibold">+5 min</button>
+              <button id="requestHealthKitBtn" class="flex-1 py-2 rounded-full apple-glass text-xs font-semibold text-emerald-300">Autoriser Santé</button>
             </div>
           </div>
         </div>
 
-        <div id="authLoggedInBox" class="hidden space-y-4">
-          <div class="bg-slate-900/50 rounded-2xl p-4 space-y-1">
-            <div id="userDisplayEmail" class="font-semibold text-sky-300 text-sm"></div>
-            <div id="userDisplayUid" class="text-[11px] opacity-60 font-mono"></div>
-          </div>
-          <button id="signOutBtn" class="w-full py-2.5 rounded-xl glass hover:border-rose-400 text-rose-300 font-semibold text-sm transition">
-            Se déconnecter
-          </button>
+        <label class="flex items-center justify-between text-xs pt-2 border-t border-slate-500/20">
+          <span class="opacity-80">Synchronisation automatique Santé</span>
+          <input id="healthSyncToggle" type="checkbox" class="w-4 h-4 accent-emerald-400" checked />
+        </label>
+      </div>
+
+      <!-- Calendrier Google & Apple -->
+      <div class="apple-glass rounded-3xl p-6 space-y-4 flex flex-col justify-between">
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold">Calendrier Google &amp; Apple</h2>
+          <p class="text-xs opacity-70">Planifiez vos blocs de focus dans votre agenda préféré.</p>
         </div>
 
-        <!-- Dedicated Firebase Config -->
-        <div class="pt-4 border-t border-slate-700/50 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold opacity-80">Projet Firebase dédié</span>
-            <span id="fbConfigState" class="text-[11px] text-amber-300">Mode local (config à coller)</span>
-          </div>
-          <textarea id="firebaseConfigInput" rows="3" placeholder='Collez votre firebaseConfig JSON ici (apiKey, authDomain, projectId...)' class="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-xs font-mono"></textarea>
-          <button id="saveFirebaseConfigBtn" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold">
-            Enregistrer la config Firebase
+        <div class="flex items-center justify-between bg-slate-900/30 rounded-2xl p-3 text-xs">
+          <span class="font-medium">Agenda préféré</span>
+          <select id="calendarProviderSelect" class="bg-transparent border border-slate-500/30 rounded-xl px-2.5 py-1 text-xs">
+            <option value="none">Manuel</option>
+            <option value="google">Google Calendar</option>
+            <option value="apple">Apple Calendar (.ics / EventKit)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="addGoogleCalBtn" class="tap-target py-2.5 px-3 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold">
+            📆 Google Calendar
+          </button>
+          <button id="addAppleCalBtn" class="tap-target py-2.5 px-3 rounded-full apple-glass text-xs font-semibold">
+            🍎 Apple Calendar
           </button>
         </div>
       </div>
+    </section>
 
-      <!-- Preferences, Notifications & RGPD -->
-      <div class="glass rounded-3xl p-6 space-y-5">
-        <h2 class="text-xl font-bold">⚙️ Préférences, Widgets &amp; RGPD</h2>
+    <!-- 3. COLLECTION DE L'AQUARIUM -->
+    <section class="apple-glass rounded-3xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Mon Aquarium</h2>
+          <p class="text-xs opacity-70">Plus ta série est longue, plus tes poissons sont grands et rares.</p>
+        </div>
+        <button id="clearDeadFishBtn" class="px-3.5 py-2 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+          🧹 Nettoyer les poissons morts
+        </button>
+      </div>
+      <div id="fishCollectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+    </section>
+  </main>
 
-        <div class="space-y-3 text-sm">
+  <!-- PROFILE SHEET / MODAL (opens from top-right Profile Fish Button) -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="apple-glass rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-500/20 pb-4">
+        <div class="flex items-center gap-3">
+          <span id="modalProfileFish" class="text-3xl">🐠</span>
+          <div>
+            <h2 class="text-xl font-bold tracking-tight">Profil &amp; Paramètres</h2>
+            <p id="authStatusBadge" class="text-xs opacity-70">Hors ligne</p>
+          </div>
+        </div>
+        <button id="closeProfileBtn" class="tap-target px-3 py-1.5 rounded-full apple-glass text-sm">✕</button>
+      </div>
+
+      <!-- Personnaliser son profil ("chaque profile est un poisson") -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-sky-400">Personnaliser mon poisson de profil</h3>
+        <div id="profileFishPicker" class="flex flex-wrap gap-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2">
           <label class="block">
-            <span class="text-xs opacity-75">Nom du requin mascotte</span>
-            <input id="sharkNameInput" type="text" maxlength="40" value="Finley" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+            <span class="opacity-70">Nom du requin</span>
+            <input id="sharkNameInput" type="text" maxlength="40" value="Finley" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
           </label>
           <label class="block">
-            <span class="text-xs opacity-75">Objectif quotidien (minutes)</span>
-            <input id="dailyGoalInput" type="number" min="5" max="1440" value="50" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm" />
+            <span class="opacity-70">Objectif / jour (min)</span>
+            <input id="dailyGoalInput" type="number" min="5" max="1440" value="50" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
           </label>
           <label class="block">
-            <span class="text-xs opacity-75">Thème visuel</span>
-            <select id="themeSelect" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-sm">
-              <option value="ocean">🌊 Océan Profond</option>
-              <option value="abyss">🌌 Abysses Sombres</option>
-              <option value="coral">🪸 Récif Corail</option>
+            <span class="opacity-70">Thème</span>
+            <select id="themeSelect" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm">
+              <option value="ocean">🌊 Océan</option>
+              <option value="abyss">🌌 Abysses</option>
+              <option value="coral">🪸 Corail</option>
               <option value="light">☀️ Lagon Clair</option>
             </select>
           </label>
         </div>
+      </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button id="enableNotifBtn" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold">
-            🔔 Activer notifications
-          </button>
-          <button id="testNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
-            Tester rappel requin
-          </button>
-          <button id="testWeeklyNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
-            📅 Notif cumul semaine
-          </button>
-          <button id="testMonthlyNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
-            🗓️ Notif cumul mois
-          </button>
+      <!-- Compte Firebase -->
+      <div class="space-y-3 pt-4 border-t border-slate-500/20">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-sky-400">Compte &amp; Synchronisation Cloud</h3>
+          <span id="fbConfigState" class="text-[11px] text-emerald-400">flowpomodoro-2026</span>
         </div>
 
-        <div class="pt-4 border-t border-slate-700/50 space-y-3">
-          <h3 class="text-sm font-bold text-sky-300">🛡️ Confidentialité &amp; RGPD</h3>
-          <div class="flex flex-wrap gap-2">
-            <button id="exportDataBtn" class="px-4 py-2 rounded-xl glass hover:border-sky-400 text-xs font-semibold">
-              📥 Exporter mes données (JSON)
-            </button>
-            <a href="privacy.html" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
-              📄 Politique RGPD
-            </a>
-          </div>
-          <button id="deleteAccountBtn" class="w-full py-2.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 text-rose-200 text-xs font-bold transition">
-            🗑️ Supprimer définitivement mon compte et toutes mes données
+        <div id="authLoggedOutBox" class="space-y-3">
+          <button id="googleSignInBtn" class="tap-target w-full py-2.5 rounded-full bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
+            <span>G</span> Continuer avec Google
           </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="authEmailInput" type="email" placeholder="Adresse e-mail" class="px-3.5 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
+            <input id="authPasswordInput" type="password" placeholder="Mot de passe" class="px-3.5 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="emailSignInBtn" class="py-2 rounded-full bg-sky-500 text-slate-950 font-semibold text-xs">Connexion</button>
+            <button id="emailSignUpBtn" class="py-2 rounded-full apple-glass font-semibold text-xs">Créer un compte</button>
+          </div>
+        </div>
+
+        <div id="authLoggedInBox" class="hidden flex items-center justify-between bg-slate-900/30 rounded-2xl p-3.5">
+          <div>
+            <div id="userDisplayEmail" class="font-semibold text-sky-300 text-sm"></div>
+            <div id="userDisplayUid" class="text-[11px] opacity-60 font-mono"></div>
+          </div>
+          <button id="signOutBtn" class="px-4 py-2 rounded-full apple-glass text-rose-300 text-xs font-semibold">Déconnexion</button>
         </div>
       </div>
-    </section>
 
-  </main>
+      <!-- Notifications -->
+      <div class="space-y-2 pt-4 border-t border-slate-500/20">
+        <h3 class="text-sm font-bold text-sky-400">Notifications</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="enableNotifBtn" class="px-3.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">🔔 Activer</button>
+          <button id="testNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">Rappel requin</button>
+          <button id="testWeeklyNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">📅 Cumul semaine</button>
+          <button id="testMonthlyNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">🗓️ Cumul mois</button>
+        </div>
+      </div>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 glass border-t border-slate-700/50 flex justify-around py-2 px-1 z-40">
-    <button data-tab="focus" class="tab-btn-mob flex flex-col items-center text-[11px] text-sky-400 font-bold"><span>⏱️</span>Focus</button>
-    <button data-tab="aquarium" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>🐠</span>Aquarium</button>
-    <button data-tab="mindfulness" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>🧘</span>Santé</button>
-    <button data-tab="stats" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>📊</span>Stats</button>
-    <button data-tab="profile" class="tab-btn-mob flex flex-col items-center text-[11px] opacity-75"><span>👤</span>Profil</button>
-  </nav>
-
-  <!-- Floating Mini-Widget (Web / Desktop) -->
-  <div id="floatingWidget" class="hidden fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 glass rounded-2xl p-3.5 shadow-2xl w-56 space-y-2 border border-sky-400/40">
-    <div class="flex items-center justify-between text-xs">
-      <span class="font-bold text-sky-300">🦈 FlowPomodoro</span>
-      <button id="closeFloatingWidgetBtn" class="opacity-70 hover:opacity-100">✕</button>
+      <!-- RGPD -->
+      <div class="space-y-3 pt-4 border-t border-slate-500/20">
+        <h3 class="text-sm font-bold text-sky-400">Confidentialité &amp; RGPD</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportDataBtn" class="px-4 py-2 rounded-full apple-glass text-xs font-semibold">📥 Exporter (JSON)</button>
+          <a href="privacy.html" class="px-4 py-2 rounded-full apple-glass text-xs font-semibold">📄 Politique RGPD</a>
+          <button id="deleteAccountBtn" class="px-4 py-2 rounded-full bg-rose-600/25 border border-rose-500/40 text-rose-200 text-xs font-semibold">🗑️ Supprimer compte</button>
+        </div>
+      </div>
     </div>
-    <div id="widgetTimerText" class="text-2xl font-extrabold tabular-nums text-center">25:00</div>
-    <button id="widgetToggleBtn" class="w-full py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs">▶ Lancer</button>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-20 right-4 z-50 glass px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
-
   <!-- Year-End Wrapped Modal -->
-  <div id="wrappedModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass rounded-3xl max-w-2xl w-full p-6 space-y-5 border border-amber-400/40 shadow-2xl my-8">
-      <div class="flex items-center justify-between border-b border-slate-700/50 pb-4">
+  <div id="wrappedModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="apple-glass rounded-3xl max-w-2xl w-full p-6 space-y-5 border border-amber-400/30 my-8">
+      <div class="flex items-center justify-between border-b border-slate-500/20 pb-4">
         <div>
           <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Bilan Annuel</span>
-          <h2 id="wrappedTitle" class="text-2xl font-extrabold text-white">🎁 FlowPomodoro Wrapped</h2>
+          <h2 id="wrappedTitle" class="text-2xl font-bold">🎁 FlowPomodoro Wrapped</h2>
         </div>
-        <button id="closeWrappedBtn" class="px-3 py-1.5 rounded-xl glass text-sm hover:border-sky-400">✕</button>
+        <button id="closeWrappedBtn" class="tap-target px-3 py-1.5 rounded-full apple-glass text-sm">✕</button>
       </div>
       <div id="wrappedBody" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-700/50">
-        <span class="text-xs opacity-70">Partage ton bilan avec tes amis !</span>
-        <button id="copyWrappedBtn" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
-          📋 Copier mon résumé Wrapped
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-500/20">
+        <span class="text-xs opacity-70">Partage ton bilan !</span>
+        <button id="copyWrappedBtn" class="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+          📋 Copier mon résumé
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK (Compat / Modular ESM) -->
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 apple-glass px-4 py-3 rounded-2xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
+
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -555,14 +489,12 @@
       signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc
+      getFirestore, doc, setDoc, getDoc, collection, getDocs
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const APP_ID = "flowpomodoro-v1";
     const STORAGE_KEY = "flowpomodoro_state_v1";
-    const FB_CONFIG_KEY = "flowpomodoro_fb_config_v1";
 
-    // Configuration Firebase dédiée (projet flowpomodoro-2026)
     const DEFAULT_FIREBASE_CONFIG = {
       projectId: "flowpomodoro-2026",
       appId: "1:157195225472:web:e34934dc0ecb7ddbdb1965",
@@ -571,6 +503,8 @@
       authDomain: "flowpomodoro-2026.firebaseapp.com",
       messagingSenderId: "157195225472"
     };
+
+    const PROFILE_FISH_OPTIONS = ["🐠", "🐟", "🐡", "🦈", "🐳", "🐬", "🐙", "🦀", "🦞", "🪼"];
 
     const FISH_CATALOG = [
       { species: "Poisson-clown", emoji: "🐠", color: "#fb923c", rarity: "common", baseCm: 14 },
@@ -602,6 +536,7 @@
         },
         profile: {
           name: "Explorateur",
+          fishAvatar: "🐠",
           sharkName: "Finley",
           dailyGoalMinutes: 50
         },
@@ -621,33 +556,23 @@
     }
 
     let state = loadState();
-    let timer = {
-      mode: "focus",
-      plannedMinutes: 25,
-      remainingSeconds: 25 * 60,
-      running: false,
-      startedAt: null,
-      intervalId: null
-    };
+    let timer = { mode: "focus", plannedMinutes: 25, remainingSeconds: 25 * 60, running: false, startedAt: null, intervalId: null };
     let fb = { app: null, auth: null, db: null, user: null };
-    let audioCtx = null;
-    let ambientNode = null;
-    let breathInterval = null;
-    let breathActive = false;
+    let audioCtx = null, ambientNode = null, breathInterval = null, breathActive = false;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
           ...defaultState(),
-          ...parsed,
-          stats: { ...defaultState().stats, ...(parsed.stats || {}) },
-          profile: { ...defaultState().profile, ...(parsed.profile || {}) },
-          settings: { ...defaultState().settings, ...(parsed.settings || {}) },
-          fish: Array.isArray(parsed.fish) ? parsed.fish : [],
-          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+          ...p,
+          stats: { ...defaultState().stats, ...(p.stats || {}) },
+          profile: { ...defaultState().profile, ...(p.profile || {}) },
+          settings: { ...defaultState().settings, ...(p.settings || {}) },
+          fish: Array.isArray(p.fish) ? p.fish : [],
+          sessions: Array.isArray(p.sessions) ? p.sessions : []
         };
       } catch {
         return defaultState();
@@ -657,9 +582,7 @@
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       syncWidgetBridge();
-      if (fb.user && fb.db) {
-        syncProfileToFirestore().catch(() => {});
-      }
+      if (fb.user && fb.db) syncProfileToFirestore().catch(() => {});
     }
 
     function todayKey() {
@@ -678,118 +601,67 @@
     // ---- SOUND DESIGN ----
     function playSfx(kind) {
       if (state.settings.muted) return;
-      const map = {
-        chime: "sfx/chime.wav",
-        bubble: "sfx/bubble.wav",
-        fail: "sfx/fail.wav",
-        click: "sfx/click.wav"
-      };
-      const src = map[kind];
-      if (!src) return;
-      try {
-        const a = new Audio(src);
-        a.volume = 0.55;
-        a.play().catch(() => {});
-      } catch {}
+      const map = { chime: "sfx/chime.wav", bubble: "sfx/bubble.wav", fail: "sfx/fail.wav", click: "sfx/click.wav" };
+      if (!map[kind]) return;
+      try { const a = new Audio(map[kind]); a.volume = 0.5; a.play().catch(() => {}); } catch {}
     }
 
     function updateAmbientSound() {
-      if (ambientNode) {
-        try { ambientNode.stop(); } catch {}
-        ambientNode = null;
-      }
+      if (ambientNode) { try { ambientNode.stop(); } catch {} ambientNode = null; }
       if (state.settings.muted || state.settings.ambientSound === "none") return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = audioCtx.sampleRate * 2;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        let lastOut = 0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          lastOut = (lastOut + 0.02 * white) / 1.02;
-          data[i] = lastOut * 1.8;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < data.length; i++) {
+          last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          data[i] = last * 1.8;
         }
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
         const filter = audioCtx.createBiquadFilter();
         filter.type = "lowpass";
         filter.frequency.value = state.settings.ambientSound === "abyss" ? 220 : state.settings.ambientSound === "rain" ? 950 : 480;
-
         const gain = audioCtx.createGain();
         gain.gain.value = 0.14;
-
-        source.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        source.start();
-        ambientNode = source;
+        src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        src.start();
+        ambientNode = src;
       } catch {}
     }
 
-    // ---- DUOLINGO-STYLE SHARK MASCOT ----
+    // ---- SHARK MASCOT ----
     function getSharkMood() {
       const today = todayKey();
-      const last = state.stats.lastFocusDate;
       if (state.sessions[0]?.status === "abandoned" && (Date.now() - state.sessions[0].endedAt) < 120000) {
-        return {
-          mood: "sad",
-          color: "#fb7185",
-          text: "Oh non... Un poisson n'a pas survécu à l'abandon. Relance un court Pomodoro pour te rattraper !"
-        };
+        return { mood: "sad", color: "#fb7185", text: "Un poisson n'a pas survécu... Relance un court Pomodoro pour te rattraper !" };
       }
-      if (last === today && state.stats.streak >= 7) {
-        return {
-          mood: "ecstatic",
-          color: "#fbbf24",
-          text: `Incroyable ! ${state.stats.streak} jours de série ! Ton récif est en pleine effervescence 🦈🔥`
-        };
+      if (state.stats.lastFocusDate === today && state.stats.streak >= 7) {
+        return { mood: "ecstatic", color: "#fbbf24", text: `${state.stats.streak} jours de série ! Tes poissons deviennent géants 🦈🔥` };
       }
-      if (last === today) {
-        return {
-          mood: "happy",
-          color: "#38bdf8",
-          text: "Super nage aujourd'hui ! Continue comme ça pour remplir ton aquarium."
-        };
+      if (state.stats.lastFocusDate === today) {
+        return { mood: "happy", color: "#38bdf8", text: "Super nage aujourd'hui ! Continue pour attirer des espèces rares." };
       }
-      const hour = new Date().getHours();
-      if (state.stats.streak > 0 && hour >= 19) {
-        return {
-          mood: "worried",
-          color: "#f59e0b",
-          text: `Attention ! Ta série de ${state.stats.streak} jours est en danger ce soir. Un petit Pomodoro de 15 min ?`
-        };
+      if (state.stats.streak > 0 && new Date().getHours() >= 19) {
+        return { mood: "worried", color: "#f59e0b", text: `Ta série de ${state.stats.streak}j est en danger ce soir !` };
       }
-      return {
-        mood: "waiting",
-        color: "#7dd3fc",
-        text: "Prêt à plonger ? Lance un Pomodoro pour faire apparaître un poisson aléatoire !"
-      };
+      return { mood: "waiting", color: "#7dd3fc", text: "Touche le minuteur pour choisir ta durée et plonge !" };
     }
 
     function renderSharkSvg(mood, color) {
       const eye = mood === "sad" ? "M34 40 L40 46 M40 40 L34 46" : mood === "ecstatic" ? "M33 43 Q37 38 41 43" : "";
       return `
-        <svg viewBox="0 0 80 80" class="w-16 h-16">
+        <svg viewBox="0 0 80 80" class="w-9 h-9">
           <path d="M12 46 Q25 22 45 20 L52 8 L58 23 Q70 28 72 44 Q68 58 46 60 Q24 60 12 46 Z" fill="${color}" />
           <path d="M22 48 Q42 58 64 46 Q56 58 38 58 Z" fill="#e0f2fe" />
-          ${eye
-            ? `<path d="${eye}" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
-            : `<circle cx="52" cy="37" r="3.5" fill="#0f172a"/><circle cx="53" cy="36" r="1.2" fill="#fff"/>`
-          }
+          ${eye ? `<path d="${eye}" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : `<circle cx="52" cy="37" r="3.5" fill="#0f172a"/><circle cx="53" cy="36" r="1.2" fill="#fff"/>`}
           <path d="M48 48 Q56 52 62 47" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
         </svg>`;
     }
 
-    // ---- AQUARIUM CANVAS ----
-    const bubbles = Array.from({ length: 24 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 2 + Math.random() * 4,
-      s: 0.001 + Math.random() * 0.0025
-    }));
+    // ---- FULL-SCREEN AQUARIUM CANVAS WITH WATERLINE WAVE ----
+    const bubbles = Array.from({ length: 28 }, () => ({ x: Math.random(), y: 0.4 + Math.random() * 0.6, r: 2 + Math.random() * 3.5, s: 0.0008 + Math.random() * 0.002 }));
     const swimState = new Map();
 
     function drawAquarium() {
@@ -804,135 +676,113 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Seabed sand
-      ctx.fillStyle = "rgba(217, 179, 130, 0.22)";
+      const t = Date.now() * 0.002;
+      const waterY = h * 0.37;
+
+      // Waterline wave
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(0, h);
-      ctx.lineTo(0, h - 26);
-      ctx.quadraticCurveTo(w * 0.5, h - 42, w, h - 24);
-      ctx.lineTo(w, h);
-      ctx.fill();
+      for (let x = 0; x <= w; x += 16) {
+        const y = waterY + Math.sin(x * 0.014 + t) * 7 + Math.cos(x * 0.008 - t * 0.7) * 4;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
 
       // Seaweed
-      const t = Date.now() * 0.002;
-      for (let i = 0; i < 6; i++) {
-        const sx = (w / 7) * (i + 1);
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+      for (let i = 0; i < 8; i++) {
+        const sx = (w / 9) * (i + 1);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
         ctx.lineWidth = 5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(sx, h - 20);
-        ctx.quadraticCurveTo(sx + Math.sin(t + i) * 14, h - 55, sx + Math.cos(t + i) * 10, h - 90);
+        ctx.moveTo(sx, h);
+        ctx.quadraticCurveTo(sx + Math.sin(t + i) * 14, h - 50, sx + Math.cos(t + i) * 10, h - 95);
         ctx.stroke();
       }
 
       // Bubbles
-      ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
+      ctx.fillStyle = "rgba(186, 230, 253, 0.32)";
       for (const b of bubbles) {
         b.y -= b.s;
-        if (b.y < 0) { b.y = 1; b.x = Math.random(); }
+        if (b.y < 0.38) { b.y = 0.98; b.x = Math.random(); }
         ctx.beginPath();
         ctx.arc(b.x * w, b.y * h, b.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Fish
+      // Swimming Fish (strictly below waterline!)
       for (const f of state.fish) {
         if (!swimState.has(f.id)) {
           swimState.set(f.id, {
-            x: Math.random() * (w - 60) + 30,
-            y: f.status === "dead" ? 26 + Math.random() * 25 : 55 + Math.random() * Math.max(40, h - 110),
-            vx: (f.status === "dead" ? 0.15 : (0.6 + Math.random() * 0.9)) * (Math.random() < 0.5 ? 1 : -1)
+            x: Math.random() * (w - 80) + 40,
+            y: f.status === "dead" ? waterY + 26 + Math.random() * 20 : waterY + 55 + Math.random() * Math.max(40, h - waterY - 95),
+            vx: (f.status === "dead" ? 0.14 : (0.55 + Math.random() * 0.9)) * (Math.random() < 0.5 ? 1 : -1)
           });
         }
         const s = swimState.get(f.id);
         s.x += s.vx;
-        if (s.x < 30 || s.x > w - 30) s.vx *= -1;
-        const bob = f.status === "dead" ? Math.sin(t + s.x * 0.02) * 2 : Math.sin(t * 1.5 + s.x * 0.02) * 4;
+        if (s.x < 35 || s.x > w - 35) s.vx *= -1;
+        const bob = f.status === "dead" ? Math.sin(t + s.x * 0.02) * 2 : Math.sin(t * 1.4 + s.x * 0.02) * 4;
 
         ctx.save();
         ctx.translate(s.x, s.y + bob);
         const sizeScale = Math.min(2.3, Math.max(0.75, 0.72 + (f.sizeCm || 16) / 75));
         ctx.scale((s.vx < 0 ? -1 : 1) * sizeScale, (f.status === "dead" ? -1 : 1) * sizeScale);
 
-        // Fish body
         const spec = FISH_CATALOG.find((c) => c.species === f.species) || FISH_CATALOG[0];
         ctx.fillStyle = f.status === "dead" ? "#94a3b8" : spec.color;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-27, -9); ctx.lineTo(-27, 9); ctx.closePath(); ctx.fill();
 
-        // Tail
-        ctx.beginPath();
-        ctx.moveTo(-16, 0);
-        ctx.lineTo(-27, -9);
-        ctx.lineTo(-27, 9);
-        ctx.closePath();
-        ctx.fill();
-
-        // Eye
         ctx.fillStyle = "#0f172a";
         if (f.status === "dead") {
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.moveTo(6, -3); ctx.lineTo(11, 2);
-          ctx.moveTo(11, -3); ctx.lineTo(6, 2);
-          ctx.stroke();
+          ctx.lineWidth = 2; ctx.strokeStyle = "#0f172a";
+          ctx.beginPath(); ctx.moveTo(6, -3); ctx.lineTo(11, 2); ctx.moveTo(11, -3); ctx.lineTo(6, 2); ctx.stroke();
         } else {
-          ctx.beginPath();
-          ctx.arc(9, -2, 2.4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(9, -2, 2.4, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
       requestAnimationFrame(drawAquarium);
     }
 
-    // ---- TIMER LOGIC ----
+    // ---- TIMER ----
     function formatSec(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
     }
 
     function updateTimerUI() {
       const txt = formatSec(timer.remainingSeconds);
       document.getElementById("timerDisplay").textContent = txt;
-      document.getElementById("widgetTimerText").textContent = txt;
-      document.title = timer.running ? `${txt} — FlowPomodoro` : "FlowPomodoro — Focus & Aquarium";
+      document.title = timer.running ? `${txt} — FlowPomodoro` : "FlowPomodoro — Aquarium & Focus";
 
       const total = timer.plannedMinutes * 60;
       const ratio = total > 0 ? (total - timer.remainingSeconds) / total : 0;
       document.getElementById("timerRing").style.strokeDashoffset = (552.92 * (1 - ratio)).toFixed(2);
 
       const startBtn = document.getElementById("startPauseBtn");
-      const widgetBtn = document.getElementById("widgetToggleBtn");
       const abandonBtn = document.getElementById("abandonBtn");
       const finishBtn = document.getElementById("finishNowBtn");
 
       if (timer.running) {
-        startBtn.textContent = "⏸ Pause";
-        widgetBtn.textContent = "⏸ Pause";
+        startBtn.textContent = "Pause";
         abandonBtn.classList.remove("hidden");
         finishBtn.classList.remove("hidden");
         document.getElementById("timerStatusText").textContent = timer.mode === "focus" ? "Focus en cours..." : timer.mode === "mindfulness" ? "Pleine conscience..." : "Pause...";
       } else {
-        startBtn.textContent = timer.startedAt ? "▶ Reprendre" : "▶ Lancer le focus";
-        widgetBtn.textContent = "▶ Lancer";
+        startBtn.textContent = timer.startedAt ? "Reprendre" : "Lancer";
         if (!timer.startedAt) {
           abandonBtn.classList.add("hidden");
           finishBtn.classList.add("hidden");
-          document.getElementById("timerStatusText").textContent = "Prêt à plonger";
+          document.getElementById("timerStatusText").textContent = "Toucher pour régler";
         }
       }
     }
 
     function spawnRandomFish(status, durationMinutes) {
       const streak = state.stats.streak || 0;
-      const streakBonus = Math.min(0.45, streak * 0.025);
-      const roll = Math.min(0.999, Math.random() + streakBonus);
-
+      const roll = Math.min(0.999, Math.random() + Math.min(0.45, streak * 0.025));
       let rarity = "common";
       if (streak >= 10 && roll > 0.96) rarity = "mythic";
       else if (roll > 0.90) rarity = "legendary";
@@ -941,33 +791,23 @@
 
       let pool = FISH_CATALOG.filter((f) => f.rarity === rarity);
       if (!pool.length) pool = FISH_CATALOG.filter((f) => f.rarity === "common");
-
       const picked = pool[Math.floor(Math.random() * pool.length)];
-      const sizeMultiplier = 1 + Math.min(1.6, streak * 0.07) + Math.min(0.4, durationMinutes / 120);
-      const sizeCm = Math.round((picked.baseCm || 16) * sizeMultiplier * (0.85 + Math.random() * 0.3));
+      const sizeCm = Math.round((picked.baseCm || 16) * (1 + Math.min(1.6, streak * 0.07) + Math.min(0.4, durationMinutes / 120)) * (0.85 + Math.random() * 0.3));
 
       const fishObj = {
         id: `fish_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        species: picked.species,
-        name: picked.species,
-        rarity: picked.rarity,
-        sizeCm,
-        status,
-        earnedAt: Date.now(),
-        durationMinutes
+        species: picked.species, name: picked.species, rarity: picked.rarity, sizeCm, status, earnedAt: Date.now(), durationMinutes
       };
       state.fish.unshift(fishObj);
-      if (fb.user && fb.db) {
-        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/aquarium/${fishObj.id}`), fishObj).catch(() => {});
-      }
+      if (fb.user && fb.db) setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/aquarium/${fishObj.id}`), fishObj).catch(() => {});
       return fishObj;
     }
 
     function updateStreakOnComplete() {
       const today = todayKey();
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const y = new Date(Date.now() - 86400000);
+      const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
       if (state.stats.lastFocusDate === today) {
-        // already counted today
       } else if (state.stats.lastFocusDate === yesterday) {
         state.stats.streak += 1;
       } else {
@@ -981,23 +821,13 @@
     function completeSession(early = false) {
       clearInterval(timer.intervalId);
       timer.running = false;
-      const actualMin = early
-        ? Math.max(1, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60))
-        : timer.plannedMinutes;
+      const actualMin = early ? Math.max(1, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60)) : timer.plannedMinutes;
 
       const session = {
-        id: `sess_${Date.now()}`,
-        mode: timer.mode,
-        plannedMinutes: timer.plannedMinutes,
-        actualMinutes: actualMin,
-        status: "completed",
-        startedAt: timer.startedAt || Date.now(),
-        endedAt: Date.now(),
-        calendarSynced: false,
-        healthSynced: false
+        id: `sess_${Date.now()}`, mode: timer.mode, plannedMinutes: timer.plannedMinutes,
+        actualMinutes: actualMin, status: "completed", startedAt: timer.startedAt || Date.now(), endedAt: Date.now()
       };
       state.sessions.unshift(session);
-
       const today = todayKey();
       state.stats.dailyLog[today] = (state.stats.dailyLog[today] || 0) + actualMin;
 
@@ -1008,11 +838,11 @@
         updateStreakOnComplete();
         const fish = spawnRandomFish("alive", actualMin);
         playSfx("chime");
-        notifyUser("Pomodoro terminé ! 🐠", `Bravo ! Un ${fish.species} (${fish.rarity}) a rejoint ton aquarium.`);
-        showToast(`🐠 Bravo ! ${fish.species} ajouté à l'aquarium !`);
+        notifyUser("Pomodoro terminé ! 🐠", `Un ${fish.species} (${fish.sizeCm} cm) a rejoint ton aquarium.`);
+        showToast(`🐠 ${fish.species} (${fish.sizeCm} cm) ajouté !`);
       } else if (timer.mode === "mindfulness") {
         state.stats.mindfulMinutes += actualMin;
-        syncAppleHealthMindful(actualMin);
+        syncHealthMindful(actualMin);
         playSfx("chime");
         showToast(`🧘 +${actualMin} min de pleine conscience enregistrées.`);
       } else {
@@ -1020,10 +850,7 @@
         showToast("☕ Pause terminée !");
       }
 
-      if (fb.user && fb.db) {
-        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
-      }
-
+      if (fb.user && fb.db) setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
@@ -1034,15 +861,9 @@
       clearInterval(timer.intervalId);
       timer.running = false;
       const actualMin = Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60));
-
       const session = {
-        id: `sess_${Date.now()}`,
-        mode: timer.mode,
-        plannedMinutes: timer.plannedMinutes,
-        actualMinutes: actualMin,
-        status: "abandoned",
-        startedAt: timer.startedAt || Date.now(),
-        endedAt: Date.now()
+        id: `sess_${Date.now()}`, mode: timer.mode, plannedMinutes: timer.plannedMinutes,
+        actualMinutes: actualMin, status: "abandoned", startedAt: timer.startedAt || Date.now(), endedAt: Date.now()
       };
       state.sessions.unshift(session);
 
@@ -1052,10 +873,10 @@
         if (state.stats.streak > 0) {
           if (state.stats.streakFreezes > 0) {
             state.stats.streakFreezes -= 1;
-            showToast("💀 Session abandonnée : 1 poisson mort... Mais ton gel de série a protégé ton streak !");
+            showToast("💀 Session abandonnée : 1 poisson mort (gel de série utilisé).");
           } else {
             state.stats.streak = 0;
-            showToast("💀 Session abandonnée : 1 poisson mort et série réinitialisée !");
+            showToast("💀 Session abandonnée : 1 poisson mort et série réinitialisée.");
           }
         } else {
           showToast("💀 Session abandonnée : un poisson mort flotte dans l'aquarium.");
@@ -1063,10 +884,7 @@
         playSfx("fail");
       }
 
-      if (fb.user && fb.db) {
-        setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
-      }
-
+      if (fb.user && fb.db) setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
@@ -1075,6 +893,7 @@
 
     function toggleStartPause() {
       playSfx("click");
+      document.getElementById("timeEditorPopover").classList.add("hidden");
       if (timer.running) {
         clearInterval(timer.intervalId);
         timer.running = false;
@@ -1083,29 +902,21 @@
         timer.running = true;
         timer.intervalId = setInterval(() => {
           timer.remainingSeconds -= 1;
-          if (timer.remainingSeconds <= 0) {
-            completeSession(false);
-          } else {
-            updateTimerUI();
-          }
+          if (timer.remainingSeconds <= 0) completeSession(false);
+          else updateTimerUI();
         }, 1000);
       }
       updateTimerUI();
     }
 
-    // ---- HEALTHKIT (iOS) & HEALTH CONNECT (ANDROID) ----
-    function syncAppleHealthMindful(minutes) {
+    // ---- HEALTH (iOS HealthKit + Android Health Connect) & CALENDARS ----
+    function syncHealthMindful(minutes) {
       if (!state.settings.healthSyncEnabled) return;
       const startIso = new Date(Date.now() - minutes * 60000).toISOString();
       const endIso = new Date().toISOString();
       try {
         if (window.webkit?.messageHandlers?.FlowHealthBridge) {
-          window.webkit.messageHandlers.FlowHealthBridge.postMessage({
-            action: "logMindfulMinutes",
-            minutes,
-            startDate: startIso,
-            endDate: endIso
-          });
+          window.webkit.messageHandlers.FlowHealthBridge.postMessage({ action: "logMindfulMinutes", minutes, startDate: startIso, endDate: endIso });
         }
         if (window.FlowAndroidHealth?.logMindfulMinutes) {
           window.FlowAndroidHealth.logMindfulMinutes(minutes, startIso, endIso);
@@ -1114,145 +925,85 @@
     }
 
     function openGoogleCalendar() {
-      const now = new Date();
-      const end = new Date(now.getTime() + timer.plannedMinutes * 60000);
+      const now = new Date(), end = new Date(now.getTime() + timer.plannedMinutes * 60000);
       const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🦈 FlowPomodoro — Focus")}&dates=${fmt(now)}/${fmt(end)}&details=${encodeURIComponent("Session Pomodoro avec FlowPomodoro")}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🦈 FlowPomodoro — Focus")}&dates=${fmt(now)}/${fmt(end)}`, "_blank", "noopener,noreferrer");
     }
 
     function exportAppleCalendarIcs() {
-      const now = new Date();
-      const end = new Date(now.getTime() + timer.plannedMinutes * 60000);
+      const now = new Date(), end = new Date(now.getTime() + timer.plannedMinutes * 60000);
       const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-
       if (window.webkit?.messageHandlers?.FlowCalendarBridge) {
-        window.webkit.messageHandlers.FlowCalendarBridge.postMessage({
-          title: "FlowPomodoro — Focus",
-          startDate: now.toISOString(),
-          endDate: end.toISOString()
-        });
-        showToast("🍎 Événement envoyé à Apple Calendrier (iOS).");
+        window.webkit.messageHandlers.FlowCalendarBridge.postMessage({ title: "FlowPomodoro — Focus", startDate: now.toISOString(), endDate: end.toISOString() });
+        showToast("🍎 Événement envoyé à Apple Calendrier.");
         return;
       }
-
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//FlowPomodoro//FR",
-        "BEGIN:VEVENT",
-        `UID:${Date.now()}@flowpomodoro.app`,
-        `DTSTAMP:${fmt(now)}`,
-        `DTSTART:${fmt(now)}`,
-        `DTEND:${fmt(end)}`,
-        "SUMMARY:FlowPomodoro — Focus",
-        "DESCRIPTION:Session de concentration FlowPomodoro",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FlowPomodoro//FR", "BEGIN:VEVENT", `UID:${Date.now()}@flowpomodoro.app`, `DTSTAMP:${fmt(now)}`, `DTSTART:${fmt(now)}`, `DTEND:${fmt(end)}`, "SUMMARY:FlowPomodoro — Focus", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
       a.download = "flowpomodoro-focus.ics";
       a.click();
-      showToast("📅 Fichier .ics téléchargé pour Apple / Outlook Calendar.");
     }
 
-    // ---- NOTIFICATIONS & NATIVE WIDGET BRIDGE ----
+    // ---- NOTIFICATIONS & WIDGET BRIDGE ----
     async function notifyUser(title, body) {
       if (!state.settings.notificationsEnabled) return;
       try {
         if (window.Capacitor?.Plugins?.LocalNotifications) {
-          await window.Capacitor.Plugins.LocalNotifications.schedule({
-            notifications: [{ title, body, id: Date.now() % 100000, schedule: { at: new Date(Date.now() + 200) } }]
-          });
+          await window.Capacitor.Plugins.LocalNotifications.schedule({ notifications: [{ title, body, id: Date.now() % 100000, schedule: { at: new Date(Date.now() + 200) } }] });
           return;
         }
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(title, { body, icon: "icons/icon-192.png" });
-        }
+        if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body, icon: "icons/icon-192.png" });
       } catch {}
     }
 
     function syncWidgetBridge() {
       const payload = {
-        streak: state.stats.streak,
-        focusMinutesToday: state.stats.focusMinutesToday,
+        streak: state.stats.streak, focusMinutesToday: state.stats.focusMinutesToday,
         dailyGoalMinutes: state.profile.dailyGoalMinutes,
         fishAlive: state.fish.filter((f) => f.status === "alive").length,
         fishDead: state.fish.filter((f) => f.status === "dead").length,
         sharkName: state.profile.sharkName
       };
       try {
-        if (window.webkit?.messageHandlers?.FlowWidgetBridge) {
-          window.webkit.messageHandlers.FlowWidgetBridge.postMessage(payload);
-        }
-        if (window.FlowAndroidWidget?.updateWidget) {
-          window.FlowAndroidWidget.updateWidget(JSON.stringify(payload));
-        }
+        window.webkit?.messageHandlers?.FlowWidgetBridge?.postMessage(payload);
+        window.FlowAndroidWidget?.updateWidget(JSON.stringify(payload));
       } catch {}
     }
 
-    // ---- FIREBASE AUTH & FIRESTORE ----
+    // ---- FIREBASE ----
     function initFirebaseFromConfig(cfg) {
-      if (!cfg || !cfg.apiKey || !cfg.projectId) return;
+      if (!cfg?.apiKey || !cfg?.projectId) return;
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-        fb.app = app;
-        fb.auth = getAuth(app);
-        fb.db = getFirestore(app);
-        document.getElementById("fbConfigState").textContent = `Connecté à ${cfg.projectId}`;
-        document.getElementById("fbConfigState").className = "text-[11px] text-emerald-400";
-
+        fb.app = app; fb.auth = getAuth(app); fb.db = getFirestore(app);
         onAuthStateChanged(fb.auth, async (user) => {
           fb.user = user;
           updateAuthUI();
-          if (user) {
-            await loadFromFirestore(user.uid);
-          }
+          if (user) await loadFromFirestore(user.uid);
         });
-      } catch (e) {
-        showToast("Erreur de configuration Firebase : " + e.message);
-      }
+      } catch (e) { showToast("Erreur Firebase : " + e.message); }
     }
 
     async function syncProfileToFirestore() {
       if (!fb.user || !fb.db) return;
-      const ref = doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/profile/main`);
-      await setDoc(ref, {
-        stats: {
-          focusMinutesToday: state.stats.focusMinutesToday,
-          totalFocusMinutes: state.stats.totalFocusMinutes,
-          completedPomodoros: state.stats.completedPomodoros,
-          abandonedPomodoros: state.stats.abandonedPomodoros,
-          mindfulMinutes: state.stats.mindfulMinutes,
-          streak: state.stats.streak,
-          bestStreak: state.stats.bestStreak,
-          streakFreezes: state.stats.streakFreezes,
-          lastFocusDate: state.stats.lastFocusDate,
-          activeDays: state.stats.activeDays.slice(-1000)
-        },
-        profile: state.profile,
-        settings: state.settings,
-        initialized: true,
-        updatedAt: Date.now()
+      await setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/profile/main`), {
+        stats: { ...state.stats, activeDays: state.stats.activeDays.slice(-1000) },
+        profile: state.profile, settings: state.settings, initialized: true, updatedAt: Date.now()
       }, { merge: true });
     }
 
     async function loadFromFirestore(uid) {
       try {
-        const ref = doc(fb.db, `artifacts/${APP_ID}/users/${uid}/profile/main`);
-        const snap = await getDoc(ref);
+        const snap = await getDoc(doc(fb.db, `artifacts/${APP_ID}/users/${uid}/profile/main`));
         if (snap.exists()) {
-          const data = snap.data();
-          if (data.stats) state.stats = { ...state.stats, ...data.stats };
-          if (data.profile) state.profile = { ...state.profile, ...data.profile };
-          if (data.settings) state.settings = { ...state.settings, ...data.settings };
+          const d = snap.data();
+          if (d.stats) state.stats = { ...state.stats, ...d.stats };
+          if (d.profile) state.profile = { ...state.profile, ...d.profile };
+          if (d.settings) state.settings = { ...state.settings, ...d.settings };
         }
         const fishSnap = await getDocs(collection(fb.db, `artifacts/${APP_ID}/users/${uid}/aquarium`));
-        if (!fishSnap.empty) {
-          state.fish = fishSnap.docs.map((d) => d.data()).sort((a, b) => b.earnedAt - a.earnedAt);
-        }
+        if (!fishSnap.empty) state.fish = fishSnap.docs.map((d) => d.data()).sort((a, b) => b.earnedAt - a.earnedAt);
         saveState();
         renderAll();
       } catch {}
@@ -1264,135 +1015,102 @@
       const outBox = document.getElementById("authLoggedOutBox");
       const inBox = document.getElementById("authLoggedInBox");
       if (fb.user) {
-        badge.textContent = "Connecté";
-        badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
-        syncBadge.textContent = "Cloud Sync";
-        outBox.classList.add("hidden");
-        inBox.classList.remove("hidden");
+        badge.textContent = "Connecté"; syncBadge.textContent = "Cloud";
+        outBox.classList.add("hidden"); inBox.classList.remove("hidden");
         document.getElementById("userDisplayEmail").textContent = fb.user.email || "Compte Google";
         document.getElementById("userDisplayUid").textContent = `UID: ${fb.user.uid}`;
       } else {
-        badge.textContent = "Hors ligne";
-        badge.className = "text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300";
-        syncBadge.textContent = "Local";
-        outBox.classList.remove("hidden");
-        inBox.classList.add("hidden");
+        badge.textContent = "Hors ligne"; syncBadge.textContent = "Local";
+        outBox.classList.remove("hidden"); inBox.classList.add("hidden");
       }
     }
 
-    // ---- RENDER ALL ----
+    // ---- RENDER ----
     function renderAll() {
       document.body.setAttribute("data-theme", state.settings.theme || "ocean");
       document.getElementById("muteBtn").textContent = state.settings.muted ? "🔇" : "🔊";
       document.getElementById("headerStreak").textContent = state.stats.streak;
-      document.getElementById("sharkStreakCount").textContent = state.stats.streak;
-      document.getElementById("sharkFreezeCount").textContent = state.stats.streakFreezes;
+      document.getElementById("headerFreeze").textContent = state.stats.streakFreezes;
+      document.getElementById("profileFishAvatar").textContent = state.profile.fishAvatar || "🐠";
+      document.getElementById("modalProfileFish").textContent = state.profile.fishAvatar || "🐠";
       document.getElementById("sharkNameTitle").textContent = state.profile.sharkName || "Finley";
       document.getElementById("sharkNameInput").value = state.profile.sharkName || "Finley";
       document.getElementById("dailyGoalInput").value = state.profile.dailyGoalMinutes || 50;
       document.getElementById("themeSelect").value = state.settings.theme || "ocean";
       document.getElementById("ambientSelect").value = state.settings.ambientSound || "none";
-      document.getElementById("sfxPackSelect").value = state.settings.soundPack || "aqua";
       document.getElementById("healthSyncToggle").checked = !!state.settings.healthSyncEnabled;
       document.getElementById("calendarProviderSelect").value = state.settings.calendarProvider || "none";
+      document.getElementById("todayGoalLabel").textContent = `${state.stats.focusMinutesToday} / ${state.profile.dailyGoalMinutes || 50} min`;
 
       const shark = getSharkMood();
       document.getElementById("sharkAvatar").innerHTML = renderSharkSvg(shark.mood, shark.color);
       document.getElementById("sharkSpeech").textContent = `« ${shark.text} »`;
 
-      const goal = state.profile.dailyGoalMinutes || 50;
-      const pct = Math.min(100, Math.round((state.stats.focusMinutesToday / goal) * 100));
-      document.getElementById("todayGoalLabel").textContent = `${state.stats.focusMinutesToday} / ${goal} min`;
-      document.getElementById("todayGoalBar").style.width = `${pct}%`;
-
       const alive = state.fish.filter((f) => f.status === "alive");
       const dead = state.fish.filter((f) => f.status === "dead");
-      const rares = alive.filter((f) => f.rarity !== "common");
       document.getElementById("miniAliveCount").textContent = alive.length;
       document.getElementById("miniDeadCount").textContent = dead.length;
-      document.getElementById("miniRareCount").textContent = rares.length;
 
-      document.getElementById("aquariumEmptyHint").classList.toggle("hidden", state.fish.length > 0);
-      const grid = document.getElementById("fishCollectionGrid");
-      grid.innerHTML = state.fish.slice(0, 40).map((f) => {
+      // Profile Fish Picker
+      document.getElementById("profileFishPicker").innerHTML = PROFILE_FISH_OPTIONS.map((em) => `
+        <button data-fish="${em}" class="fish-pick-btn tap-target w-11 h-11 rounded-full text-xl flex items-center justify-center transition ${state.profile.fishAvatar === em ? "bg-sky-500/30 border-2 border-sky-400 scale-105" : "apple-glass"}">${em}</button>
+      `).join("");
+      document.querySelectorAll(".fish-pick-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.profile.fishAvatar = b.dataset.fish;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("fishCollectionGrid").innerHTML = state.fish.slice(0, 40).map((f) => {
         const spec = FISH_CATALOG.find((c) => c.species === f.species) || FISH_CATALOG[0];
         return `
-          <div class="bg-slate-900/60 border ${f.status === "dead" ? "border-rose-500/40 opacity-75" : "border-sky-500/30"} rounded-2xl p-3 text-center space-y-1">
+          <div class="bg-slate-900/30 border ${f.status === "dead" ? "border-rose-500/40 opacity-75" : "border-sky-500/25"} rounded-2xl p-3 text-center space-y-1">
             <div class="text-2xl">${f.status === "dead" ? "💀" : spec.emoji}</div>
             <div class="text-xs font-bold truncate">${f.species}</div>
-            <div class="text-[10px] opacity-75">${f.sizeCm || spec.baseCm || 16} cm</div>
+            <div class="text-[10px] opacity-70">${f.sizeCm || spec.baseCm || 16} cm</div>
             <div class="text-[10px] uppercase tracking-wider ${f.status === "dead" ? "text-rose-400" : "text-sky-300"}">${f.status === "dead" ? "Perdu" : f.rarity}</div>
           </div>`;
-      }).join("");
+      }).join("") || `<p class="col-span-full text-xs opacity-65">Aucun poisson encore. Complète ton premier Pomodoro !</p>`;
 
-      // Stats
       document.getElementById("statTotalFocus").textContent = `${state.stats.totalFocusMinutes} min`;
       document.getElementById("statCompleted").textContent = state.stats.completedPomodoros;
       document.getElementById("statAbandoned").textContent = state.stats.abandonedPomodoros;
       document.getElementById("statBestStreak").textContent = `${state.stats.bestStreak} j`;
       document.getElementById("totalMindfulDisplay").textContent = `${state.stats.mindfulMinutes} min`;
 
-      // Weekly chart
       const chart = document.getElementById("weeklyChart");
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * 86400000);
-        const k = d.toISOString().slice(0, 10);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         days.push({ label: d.toLocaleDateString("fr-FR", { weekday: "short" }), val: state.stats.dailyLog[k] || 0 });
       }
       const maxVal = Math.max(30, ...days.map((d) => d.val));
       chart.innerHTML = days.map((d) => `
         <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
           <span class="text-[10px] opacity-70">${d.val}m</span>
-          <div class="w-full max-w-[34px] rounded-t-xl bg-gradient-to-t from-sky-500 to-cyan-300 transition-all" style="height: ${Math.max(6, Math.round((d.val / maxVal) * 100))}%"></div>
+          <div class="w-full max-w-[30px] rounded-t-xl bg-gradient-to-t from-sky-500 to-cyan-300" style="height: ${Math.max(6, Math.round((d.val / maxVal) * 100))}%"></div>
           <span class="text-[11px] opacity-80">${d.label}</span>
         </div>`).join("");
 
-      // History
-      const hist = document.getElementById("sessionHistoryList");
-      hist.innerHTML = state.sessions.slice(0, 20).map((s) => `
-        <div class="flex items-center justify-between bg-slate-900/50 rounded-xl px-3.5 py-2">
+      document.getElementById("sessionHistoryList").innerHTML = state.sessions.slice(0, 20).map((s) => `
+        <div class="flex items-center justify-between bg-slate-900/30 rounded-xl px-3 py-2">
           <span>${s.status === "completed" ? "✅" : "💀"} <strong>${s.mode}</strong> (${s.actualMinutes} min)</span>
-          <span class="text-xs opacity-60">${new Date(s.endedAt).toLocaleString("fr-FR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span>
-        </div>`).join("") || `<p class="opacity-60 text-xs">Aucune session enregistrée pour l'instant.</p>`;
+          <span class="opacity-60">${new Date(s.endedAt).toLocaleString("fr-FR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span>
+        </div>`).join("") || `<p class="opacity-60">Aucune session enregistrée.</p>`;
 
       updateTimerUI();
     }
 
-    // ---- TABS & EVENTS ----
-    window.switchTab = function (tabName) {
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b.dataset.tab === tabName;
-        b.className = active
-          ? "tab-btn px-4 py-2 rounded-xl font-semibold text-sm bg-sky-500 text-slate-950"
-          : "tab-btn px-4 py-2 rounded-xl font-semibold text-sm glass";
-      });
-      document.querySelectorAll(".tab-btn-mob").forEach((b) => {
-        const active = b.dataset.tab === tabName;
-        b.className = active
-          ? "tab-btn-mob flex flex-col items-center text-[11px] text-sky-400 font-bold"
-          : "tab-btn-mob flex flex-col items-center text-[11px] opacity-75";
-      });
-    };
-
-    document.querySelectorAll(".tab-btn, .tab-btn-mob").forEach((btn) => {
-      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    // ---- EVENTS ----
+    document.getElementById("timerCircleBtn").addEventListener("click", () => {
+      if (timer.running || timer.startedAt) return showToast("Mettez d'abord le minuteur en pause.");
+      document.getElementById("timeEditorPopover").classList.toggle("hidden");
     });
-
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
-        timer.mode = btn.dataset.mode;
-        const defaultMin = timer.mode === "break" ? 5 : timer.mode === "mindfulness" ? 10 : 25;
-        setDuration(defaultMin);
-        document.querySelectorAll(".mode-btn").forEach((b) => {
-          b.className = b === btn
-            ? "mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold bg-sky-500 text-slate-950"
-            : "mode-btn px-4 py-1.5 rounded-xl text-sm font-semibold opacity-80";
-        });
-      });
+    document.getElementById("closeTimeEditorBtn").addEventListener("click", () => {
+      document.getElementById("timeEditorPopover").classList.add("hidden");
     });
 
     function setDuration(min) {
@@ -1405,221 +1123,117 @@
       updateTimerUI();
     }
 
-    document.getElementById("durationSlider").addEventListener("input", (e) => {
-      if (!timer.running && !timer.startedAt) setDuration(e.target.value);
-    });
-    document.getElementById("durationInput").addEventListener("change", (e) => {
-      if (!timer.running && !timer.startedAt) setDuration(e.target.value);
-    });
-    document.querySelectorAll(".preset-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        if (!timer.running && !timer.startedAt) setDuration(b.dataset.preset);
+    document.getElementById("durationSlider").addEventListener("input", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value));
+    document.getElementById("durationInput").addEventListener("change", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value));
+    document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => !timer.running && !timer.startedAt && setDuration(b.dataset.preset)));
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
+        timer.mode = btn.dataset.mode;
+        setDuration(timer.mode === "break" ? 5 : timer.mode === "mindfulness" ? 10 : 25);
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.className = b === btn ? "mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 transition" : "mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition";
+        });
       });
     });
 
     document.getElementById("startPauseBtn").addEventListener("click", toggleStartPause);
-    document.getElementById("widgetToggleBtn").addEventListener("click", toggleStartPause);
-    document.getElementById("abandonBtn").addEventListener("click", () => {
-      if (confirm("Abandonner cette session tuera un poisson dans ton aquarium. Continuer ?")) {
-        abandonSession();
-      }
-    });
+    document.getElementById("abandonBtn").addEventListener("click", () => confirm("Abandonner cette session tuera un poisson. Continuer ?") && abandonSession());
     document.getElementById("finishNowBtn").addEventListener("click", () => completeSession(true));
 
-    document.getElementById("muteBtn").addEventListener("click", () => {
-      state.settings.muted = !state.settings.muted;
-      updateAmbientSound();
-      saveState();
-      renderAll();
-    });
-    document.getElementById("ambientSelect").addEventListener("change", (e) => {
-      state.settings.ambientSound = e.target.value;
-      updateAmbientSound();
-      saveState();
-    });
-    document.getElementById("sfxPackSelect").addEventListener("change", (e) => {
-      state.settings.soundPack = e.target.value;
-      saveState();
-    });
+    document.getElementById("muteBtn").addEventListener("click", () => { state.settings.muted = !state.settings.muted; updateAmbientSound(); saveState(); renderAll(); });
+    document.getElementById("ambientSelect").addEventListener("change", (e) => { state.settings.ambientSound = e.target.value; updateAmbientSound(); saveState(); });
+    document.getElementById("clearDeadFishBtn").addEventListener("click", () => { state.fish = state.fish.filter((f) => f.status !== "dead"); saveState(); renderAll(); showToast("🧹 Poissons morts nettoyés."); });
 
-    document.getElementById("clearDeadFishBtn").addEventListener("click", () => {
-      state.fish = state.fish.filter((f) => f.status !== "dead");
-      saveState();
-      renderAll();
-      showToast("🧹 Poissons morts nettoyés.");
-    });
+    // Profile Modal
+    document.getElementById("openProfileBtn").addEventListener("click", () => document.getElementById("profileModal").classList.remove("hidden"));
+    document.getElementById("closeProfileBtn").addEventListener("click", () => document.getElementById("profileModal").classList.add("hidden"));
 
-    // Breathing
+    // Breathing & Health
     document.getElementById("toggleBreathBtn").addEventListener("click", () => {
-      const circle = document.getElementById("breathCircle");
-      const text = document.getElementById("breathText");
-      const btn = document.getElementById("toggleBreathBtn");
+      const circle = document.getElementById("breathCircle"), text = document.getElementById("breathText"), btn = document.getElementById("toggleBreathBtn");
       breathActive = !breathActive;
       if (breathActive) {
-        circle.classList.add("breathe-active");
-        btn.textContent = "⏹ Arrêter";
-        let inhale = true;
-        text.textContent = "Inspire...";
-        breathInterval = setInterval(() => {
-          inhale = !inhale;
-          text.textContent = inhale ? "Inspire..." : "Expire...";
-        }, 5000);
+        circle.classList.add("breathe-active"); btn.textContent = "⏹ Arrêter";
+        let inh = true; text.textContent = "Inspire...";
+        breathInterval = setInterval(() => { inh = !inh; text.textContent = inh ? "Inspire..." : "Expire..."; }, 5000);
       } else {
-        circle.classList.remove("breathe-active");
-        clearInterval(breathInterval);
-        text.textContent = "Prêt";
-        btn.textContent = "🌬️ Démarrer respiration (5 min)";
+        circle.classList.remove("breathe-active"); clearInterval(breathInterval); text.textContent = "Prêt"; btn.textContent = "🌬️ Respiration guidée";
       }
     });
-
-    document.getElementById("logMindfulBtn").addEventListener("click", () => {
-      state.stats.mindfulMinutes += 5;
-      syncAppleHealthMindful(5);
-      saveState();
-      renderAll();
-      showToast("🧘 +5 min de pleine conscience enregistrées !");
-    });
-
-    document.getElementById("healthSyncToggle").addEventListener("change", (e) => {
-      state.settings.healthSyncEnabled = e.target.checked;
-      saveState();
-    });
+    document.getElementById("logMindfulBtn").addEventListener("click", () => { state.stats.mindfulMinutes += 5; syncHealthMindful(5); saveState(); renderAll(); showToast("🧘 +5 min de pleine conscience !"); });
+    document.getElementById("healthSyncToggle").addEventListener("change", (e) => { state.settings.healthSyncEnabled = e.target.checked; saveState(); });
     document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
-      if (window.FlowAndroidHealth?.requestHealthPermissions) {
-        window.FlowAndroidHealth.requestHealthPermissions();
-        showToast("🤖 Demande d'autorisation Health Connect (Android) envoyée !");
-        return;
-      }
-      syncAppleHealthMindful(1);
-      showToast("🍏 Requête Santé envoyée (actif sur iOS HealthKit & Android Health Connect).");
+      if (window.FlowAndroidHealth?.requestHealthPermissions) { window.FlowAndroidHealth.requestHealthPermissions(); showToast("🤖 Demande Health Connect envoyée !"); return; }
+      syncHealthMindful(1); showToast("🍏 Requête Santé envoyée (iOS HealthKit / Android Health Connect).");
     });
 
     document.getElementById("addGoogleCalBtn").addEventListener("click", openGoogleCalendar);
     document.getElementById("addAppleCalBtn").addEventListener("click", exportAppleCalendarIcs);
-    document.getElementById("calendarProviderSelect").addEventListener("change", (e) => {
-      state.settings.calendarProvider = e.target.value;
-      saveState();
-    });
+    document.getElementById("calendarProviderSelect").addEventListener("change", (e) => { state.settings.calendarProvider = e.target.value; saveState(); });
 
-    document.getElementById("miniWidgetBtn").addEventListener("click", () => {
-      document.getElementById("floatingWidget").classList.toggle("hidden");
-    });
-    document.getElementById("closeFloatingWidgetBtn").addEventListener("click", () => {
-      document.getElementById("floatingWidget").classList.add("hidden");
-    });
+    document.getElementById("sharkNameInput").addEventListener("change", (e) => { state.profile.sharkName = e.target.value.trim() || "Finley"; saveState(); renderAll(); });
+    document.getElementById("dailyGoalInput").addEventListener("change", (e) => { state.profile.dailyGoalMinutes = Math.max(5, Math.min(1440, Number(e.target.value) || 50)); saveState(); renderAll(); });
+    document.getElementById("themeSelect").addEventListener("change", (e) => { state.settings.theme = e.target.value; saveState(); renderAll(); });
 
-    // Preferences
-    document.getElementById("sharkNameInput").addEventListener("change", (e) => {
-      state.profile.sharkName = e.target.value.trim() || "Finley";
-      saveState();
-      renderAll();
-    });
-    document.getElementById("dailyGoalInput").addEventListener("change", (e) => {
-      state.profile.dailyGoalMinutes = Math.max(5, Math.min(1440, Number(e.target.value) || 50));
-      saveState();
-      renderAll();
-    });
-    document.getElementById("themeSelect").addEventListener("change", (e) => {
-      state.settings.theme = e.target.value;
-      saveState();
-      renderAll();
-    });
-
-    // Notifications
-    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
-      if ("Notification" in window) {
-        const perm = await Notification.requestPermission();
-        state.settings.notificationsEnabled = perm === "granted";
-        saveState();
-        showToast(perm === "granted" ? "🔔 Notifications activées !" : "Permission refusée.");
-      }
-    });
-    document.getElementById("testNotifBtn").addEventListener("click", () => {
-      state.settings.notificationsEnabled = true;
-      notifyUser("🦈 Finley te cherche !", "N'oublie pas ton Pomodoro pour garder ta série en vie !");
-      showToast("🔔 Notification de rappel envoyée.");
-    });
-    document.getElementById("testWeeklyNotifBtn").addEventListener("click", () => {
-      state.settings.notificationsEnabled = true;
-      sendWeeklySummaryNotif(true);
-    });
-    document.getElementById("testMonthlyNotifBtn").addEventListener("click", () => {
-      state.settings.notificationsEnabled = true;
-      sendMonthlySummaryNotif(true);
-    });
-
-    // ---- WEEKLY & MONTHLY CUMULATIVE NOTIFICATIONS ----
+    // Notifications & Periodic Summaries
     function getWeeklyFocusMinutes() {
       let sum = 0;
       for (let i = 0; i < 7; i++) {
-        const k = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+        const d = new Date(Date.now() - i * 86400000);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         sum += state.stats.dailyLog[k] || 0;
       }
       return sum;
     }
-
-    function getMonthlyFocusMinutes(ym = new Date().toISOString().slice(0, 7)) {
+    function getMonthlyFocusMinutes(ym = todayKey().slice(0, 7)) {
       let sum = 0;
-      for (const [k, v] of Object.entries(state.stats.dailyLog || {})) {
-        if (k.startsWith(ym)) sum += Number(v) || 0;
-      }
+      for (const [k, v] of Object.entries(state.stats.dailyLog || {})) if (k.startsWith(ym)) sum += Number(v) || 0;
       return sum;
     }
-
     function sendWeeklySummaryNotif(force = false) {
-      const now = new Date();
-      const weekKey = `${now.getFullYear()}-W${Math.ceil((((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1) / 7)}`;
-      if (!force && localStorage.getItem("fp_last_weekly_notif") === weekKey) return;
-      const mins = getWeeklyFocusMinutes();
-      const hrs = (mins / 60).toFixed(1);
-      notifyUser("📅 Bilan Pomodoro de la semaine", `Tu as cumulé ${mins} min (${hrs}h) de focus cette semaine ! 🦈`);
-      showToast(`📅 Cumul semaine : ${mins} min (${hrs}h)`);
-      localStorage.setItem("fp_last_weekly_notif", weekKey);
+      const now = new Date(), wk = `${now.getFullYear()}-W${Math.ceil((((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1) / 7)}`;
+      if (!force && localStorage.getItem("fp_last_weekly_notif") === wk) return;
+      const m = getWeeklyFocusMinutes();
+      notifyUser("📅 Bilan semaine", `Cumul : ${m} min (${(m / 60).toFixed(1)}h) !`);
+      showToast(`📅 Cumul semaine : ${m} min (${(m / 60).toFixed(1)}h)`);
+      localStorage.setItem("fp_last_weekly_notif", wk);
     }
-
     function sendMonthlySummaryNotif(force = false) {
-      const now = new Date();
-      const ym = now.toISOString().slice(0, 7);
+      const ym = todayKey().slice(0, 7);
       if (!force && localStorage.getItem("fp_last_monthly_notif") === ym) return;
-      const mins = getMonthlyFocusMinutes(ym);
-      const hrs = (mins / 60).toFixed(1);
-      notifyUser("🗓️ Bilan Pomodoro du mois", `Cumul du mois : ${mins} min (${hrs}h) de focus. Bravo ! 🐠`);
-      showToast(`🗓️ Cumul du mois : ${mins} min (${hrs}h)`);
+      const m = getMonthlyFocusMinutes(ym);
+      notifyUser("🗓️ Bilan du mois", `Cumul : ${m} min (${(m / 60).toFixed(1)}h) !`);
+      showToast(`🗓️ Cumul du mois : ${m} min (${(m / 60).toFixed(1)}h)`);
       localStorage.setItem("fp_last_monthly_notif", ym);
     }
-
     function checkPeriodicSummaries() {
-      const now = new Date();
-      const isEndOfWeek = now.getDay() === 0 && now.getHours() >= 18;
-      const tomorrow = new Date(now.getTime() + 86400000);
-      const isEndOfMonth = tomorrow.getDate() === 1 && now.getHours() >= 18;
-      if (isEndOfWeek) sendWeeklySummaryNotif(false);
-      if (isEndOfMonth) sendMonthlySummaryNotif(false);
+      const now = new Date(), tom = new Date(now.getTime() + 86400000);
+      if (now.getDay() === 0 && now.getHours() >= 18) sendWeeklySummaryNotif(false);
+      if (tom.getDate() === 1 && now.getHours() >= 18) sendMonthlySummaryNotif(false);
     }
 
-    // ---- YEAR-END WRAPPED ----
+    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
+      if ("Notification" in window) { const p = await Notification.requestPermission(); state.settings.notificationsEnabled = p === "granted"; saveState(); showToast(p === "granted" ? "🔔 Activées" : "Refusées"); }
+    });
+    document.getElementById("testNotifBtn").addEventListener("click", () => { state.settings.notificationsEnabled = true; notifyUser("🦈 Finley", "Prêt pour un Pomodoro ?"); showToast("🔔 Rappel envoyé."); });
+    document.getElementById("testWeeklyNotifBtn").addEventListener("click", () => { state.settings.notificationsEnabled = true; sendWeeklySummaryNotif(true); });
+    document.getElementById("testMonthlyNotifBtn").addEventListener("click", () => { state.settings.notificationsEnabled = true; sendMonthlySummaryNotif(true); });
+
+    // Wrapped
     function buildWrappedData() {
       const year = String(new Date().getFullYear());
-      const yearSessions = state.sessions.filter((s) => new Date(s.endedAt).getFullYear() === Number(year));
-      const completed = yearSessions.filter((s) => s.status === "completed");
-      const totalMin = state.stats.totalFocusMinutes;
-
-      // Peak day & month
-      let peakDay = "—", peakDayMin = 0;
-      const monthTotals = {};
+      const completed = state.sessions.filter((s) => new Date(s.endedAt).getFullYear() === Number(year) && s.status === "completed");
+      let peakDay = "—", peakDayMin = 0, peakMonth = "—", peakMonthMin = 0;
+      const mTot = {};
       for (const [k, v] of Object.entries(state.stats.dailyLog || {})) {
         if (k.startsWith(year)) {
           if (v > peakDayMin) { peakDayMin = v; peakDay = k; }
-          const m = k.slice(0, 7);
-          monthTotals[m] = (monthTotals[m] || 0) + v;
+          mTot[k.slice(0, 7)] = (mTot[k.slice(0, 7)] || 0) + v;
         }
       }
-      let peakMonth = "—", peakMonthMin = 0;
-      for (const [m, v] of Object.entries(monthTotals)) {
-        if (v > peakMonthMin) { peakMonthMin = v; peakMonth = m; }
-      }
-
-      // Peak time of day
+      for (const [m, v] of Object.entries(mTot)) if (v > peakMonthMin) { peakMonthMin = v; peakMonth = m; }
       const buckets = { Matin: 0, "Après-midi": 0, Soir: 0, Nuit: 0 };
       for (const s of completed) {
         const h = new Date(s.startedAt || s.endedAt).getHours();
@@ -1629,38 +1243,17 @@
         else buckets.Nuit += s.actualMinutes || 0;
       }
       const bestTime = Object.entries(buckets).sort((a, b) => b[1] - a[1])[0][0];
-      const personalityMap = {
-        Matin: "🌅 Requin Matinal",
-        "Après-midi": "☀️ Requin Solaire",
-        Soir: "🌆 Requin Crépusculaire",
-        Nuit: "🌙 Requin Nocturne"
-      };
-
-      // Fish stats
-      const alive = state.fish.filter((f) => f.status === "alive");
-      const dead = state.fish.filter((f) => f.status === "dead");
-      const deadCounts = {};
-      for (const f of dead) deadCounts[f.species] = (deadCounts[f.species] || 0) + 1;
-      const mostDead = Object.entries(deadCounts).sort((a, b) => b[1] - a[1])[0];
-      const biggestFish = [...state.fish].sort((a, b) => (b.sizeCm || 0) - (a.sizeCm || 0))[0];
-
+      const pMap = { Matin: "🌅 Requin Matinal", "Après-midi": "☀️ Requin Solaire", Soir: "🌆 Requin Crépusculaire", Nuit: "🌙 Requin Nocturne" };
+      const dead = state.fish.filter((f) => f.status === "dead"), dc = {};
+      for (const f of dead) dc[f.species] = (dc[f.species] || 0) + 1;
+      const mostDead = Object.entries(dc).sort((a, b) => b[1] - a[1])[0];
+      const biggest = [...state.fish].sort((a, b) => (b.sizeCm || 0) - (a.sizeCm || 0))[0];
       return {
-        year,
-        totalMin,
-        totalHours: (totalMin / 60).toFixed(1),
-        completedCount: state.stats.completedPomodoros,
-        peakDay,
-        peakDayMin,
-        peakMonth,
-        peakMonthMin,
-        bestTime,
-        personality: personalityMap[bestTime] || "🦈 Requin Explorateur",
-        aliveCount: alive.length,
-        deadCount: dead.length,
-        mostDead: mostDead ? `${mostDead[0]} (${mostDead[1]}×)` : "Aucun (bravo !)",
-        biggestFish: biggestFish ? `${biggestFish.species} (${biggestFish.sizeCm || 16} cm)` : "Aucun encore",
-        bestStreak: state.stats.bestStreak,
-        mindfulMinutes: state.stats.mindfulMinutes
+        year, totalMin: state.stats.totalFocusMinutes, totalHours: (state.stats.totalFocusMinutes / 60).toFixed(1),
+        completedCount: state.stats.completedPomodoros, peakDay, peakDayMin, peakMonth, peakMonthMin,
+        bestTime, personality: pMap[bestTime], aliveCount: state.fish.length - dead.length, deadCount: dead.length,
+        mostDead: mostDead ? `${mostDead[0]} (${mostDead[1]}×)` : "Aucun", biggestFish: biggest ? `${biggest.species} (${biggest.sizeCm || 16} cm)` : "Aucun",
+        bestStreak: state.stats.bestStreak, mindfulMinutes: state.stats.mindfulMinutes
       };
     }
 
@@ -1669,16 +1262,16 @@
       document.getElementById("wrappedTitle").textContent = `🎁 FlowPomodoro Wrapped ${w.year}`;
       const cards = [
         { label: "⏱️ Focus total", val: `${w.totalHours}h (${w.totalMin} min)`, sub: `${w.completedCount} Pomodoros réussis` },
-        { label: "🔥 Pic d'activité", val: w.peakDay === "—" ? "Aucune donnée" : `${w.peakDayMin} min`, sub: `Meilleur jour : ${w.peakDay} • Mois : ${w.peakMonth}` },
+        { label: "🔥 Pic d'activité", val: w.peakDay === "—" ? "Aucune donnée" : `${w.peakDayMin} min`, sub: `Jour : ${w.peakDay} • Mois : ${w.peakMonth}` },
         { label: "🕒 Moment favori", val: w.bestTime, sub: w.personality },
         { label: "🐠 Aquarium", val: `${w.aliveCount} vivants • ${w.deadCount} morts`, sub: `Plus grand : ${w.biggestFish}` },
-        { label: "💀 Espèce la plus perdue", val: w.mostDead, sub: "À protéger l'an prochain !" },
-        { label: "🧘 Série & Pleine conscience", val: `${w.bestStreak} jours max`, sub: `${w.mindfulMinutes} min de pleine conscience` }
+        { label: "💀 Espèce la plus perdue", val: w.mostDead, sub: "À protéger !" },
+        { label: "🧘 Série & Santé", val: `${w.bestStreak} jours max`, sub: `${w.mindfulMinutes} min de pleine conscience` }
       ];
       document.getElementById("wrappedBody").innerHTML = cards.map((c) => `
-        <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-4 space-y-1">
+        <div class="bg-slate-900/40 border border-slate-500/20 rounded-2xl p-4 space-y-1">
           <div class="text-xs opacity-70">${c.label}</div>
-          <div class="text-lg font-extrabold text-sky-300">${c.val}</div>
+          <div class="text-lg font-bold text-sky-300">${c.val}</div>
           <div class="text-xs opacity-75">${c.sub}</div>
         </div>`).join("");
       document.getElementById("wrappedModal").classList.remove("hidden");
@@ -1686,110 +1279,55 @@
 
     document.getElementById("openWrappedBtn").addEventListener("click", openWrappedModal);
     document.getElementById("statsOpenWrappedBtn").addEventListener("click", openWrappedModal);
-    document.getElementById("closeWrappedBtn").addEventListener("click", () => {
-      document.getElementById("wrappedModal").classList.add("hidden");
-    });
+    document.getElementById("closeWrappedBtn").addEventListener("click", () => document.getElementById("wrappedModal").classList.add("hidden"));
     document.getElementById("copyWrappedBtn").addEventListener("click", () => {
       const w = buildWrappedData();
-      const summary = `🎁 Mon FlowPomodoro Wrapped ${w.year} :\n⏱️ ${w.totalHours}h de focus (${w.completedCount} Pomodoros)\n🕒 Moment favori : ${w.bestTime} (${w.personality})\n🐠 Aquarium : ${w.aliveCount} poissons vivants, ${w.deadCount} perdus (plus grand : ${w.biggestFish})\n🔥 Meilleure série : ${w.bestStreak} jours`;
-      navigator.clipboard?.writeText(summary);
-      showToast("📋 Résumé Wrapped copié !");
+      navigator.clipboard?.writeText(`🎁 FlowPomodoro Wrapped ${w.year} : ${w.totalHours}h focus, ${w.bestTime} (${w.personality}), ${w.aliveCount} poissons vivants, série max ${w.bestStreak}j`);
+      showToast("📋 Résumé copié !");
     });
 
     // RGPD
-    if (!state.settings.rgpdConsentAt) {
-      document.getElementById("rgpdBanner").classList.remove("hidden");
-    }
-    document.getElementById("acceptRgpdBtn").addEventListener("click", () => {
-      state.settings.rgpdConsentAt = Date.now();
-      saveState();
-      document.getElementById("rgpdBanner").classList.add("hidden");
-    });
-
+    if (!state.settings.rgpdConsentAt) document.getElementById("rgpdBanner").classList.remove("hidden");
+    document.getElementById("acceptRgpdBtn").addEventListener("click", () => { state.settings.rgpdConsentAt = Date.now(); saveState(); document.getElementById("rgpdBanner").classList.add("hidden"); });
     document.getElementById("exportDataBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
       a.download = `flowpomodoro-export-${todayKey()}.json`;
       a.click();
     });
-
     document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
-      if (!confirm("Supprimer définitivement toutes vos données locales et cloud ? Action irréversible.")) return;
-      if (fb.user && fb.db) {
-        try {
-          await deleteDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/profile/main`));
-          await deleteUser(fb.user);
-        } catch {}
-      }
+      if (!confirm("Supprimer définitivement toutes vos données locales et cloud ?")) return;
+      if (fb.user && fb.db) { try { await deleteUser(fb.user); } catch {} }
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
       renderAll();
       showToast("🗑️ Compte et données supprimés (RGPD).");
     });
 
-    // Auth buttons
+    // Auth
     document.getElementById("googleSignInBtn").addEventListener("click", async () => {
-      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
+      if (!fb.auth) return;
       const provider = new GoogleAuthProvider();
-      try {
-        await signInWithPopup(fb.auth, provider);
-      } catch (e) {
-        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
-          await signInWithRedirect(fb.auth, provider);
-        } else {
-          showToast("Erreur Google Sign-In : " + e.message);
-        }
+      try { await signInWithPopup(fb.auth, provider); }
+      catch (e) {
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await signInWithRedirect(fb.auth, provider);
+        else showToast("Erreur Google : " + e.message);
       }
     });
     document.getElementById("emailSignInBtn").addEventListener("click", async () => {
-      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
-      const email = document.getElementById("authEmailInput").value.trim();
-      const pass = document.getElementById("authPasswordInput").value;
-      try {
-        await signInWithEmailAndPassword(fb.auth, email, pass);
-      } catch (e) {
-        showToast("Erreur connexion : " + e.message);
-      }
+      try { await signInWithEmailAndPassword(fb.auth, document.getElementById("authEmailInput").value.trim(), document.getElementById("authPasswordInput").value); }
+      catch (e) { showToast("Erreur connexion : " + e.message); }
     });
     document.getElementById("emailSignUpBtn").addEventListener("click", async () => {
-      if (!fb.auth) return showToast("Collez d'abord votre firebaseConfig ci-dessous.");
-      const email = document.getElementById("authEmailInput").value.trim();
-      const pass = document.getElementById("authPasswordInput").value;
-      try {
-        await createUserWithEmailAndPassword(fb.auth, email, pass);
-      } catch (e) {
-        showToast("Erreur inscription : " + e.message);
-      }
+      try { await createUserWithEmailAndPassword(fb.auth, document.getElementById("authEmailInput").value.trim(), document.getElementById("authPasswordInput").value); }
+      catch (e) { showToast("Erreur inscription : " + e.message); }
     });
     document.getElementById("signOutBtn").addEventListener("click", () => fb.auth && signOut(fb.auth));
 
-    document.getElementById("saveFirebaseConfigBtn").addEventListener("click", () => {
-      try {
-        const cfg = JSON.parse(document.getElementById("firebaseConfigInput").value.trim());
-        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-        initFirebaseFromConfig(cfg);
-        showToast("🔥 Configuration Firebase enregistrée !");
-      } catch {
-        showToast("JSON invalide. Copiez l'objet firebaseConfig depuis la console Firebase.");
-      }
-    });
+    initFirebaseFromConfig(DEFAULT_FIREBASE_CONFIG);
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-    // Init
-    const savedFb = localStorage.getItem(FB_CONFIG_KEY);
-    if (savedFb) {
-      try { initFirebaseFromConfig(JSON.parse(savedFb)); } catch {}
-    } else if (DEFAULT_FIREBASE_CONFIG) {
-      initFirebaseFromConfig(DEFAULT_FIREBASE_CONFIG);
-    }
-
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    // URL deep-links (?focus=start or ?mode=mindfulness)
     const params = new URLSearchParams(location.search);
-    if (params.get("mode") === "mindfulness") window.switchTab("mindfulness");
     if (params.get("focus") === "start") toggleStartPause();
 
     renderAll();
