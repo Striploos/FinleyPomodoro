@@ -300,14 +300,14 @@
       </div>
 
       <div class="glass rounded-3xl p-6 space-y-5">
-        <h3 class="text-lg font-bold">🍏 Apple Santé &amp; Bien-être</h3>
+        <h3 class="text-lg font-bold">🍏 Apple Santé &amp; 🤖 Android Health Connect</h3>
         <p class="text-sm opacity-85 leading-relaxed">
-          Sur iPhone / iPad, FlowPomodoro enregistre automatiquement vos sessions de pleine conscience et pauses respiratoires dans l'application <strong>Santé (HealthKit — Pleine conscience)</strong>.
+          Sur <strong>iPhone / iPad</strong> (Apple Santé — <em>Pleine conscience</em>) et sur <strong>Android</strong> (<strong>Google Health Connect</strong> — <em>MindfulnessSession</em>), FlowPomodoro synchronise automatiquement vos sessions de pleine conscience et pauses respiratoires.
         </p>
 
         <div class="bg-slate-900/50 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold">Synchronisation Apple Santé (iOS)</span>
+            <span class="text-sm font-semibold">Synchronisation Santé (iOS &amp; Android)</span>
             <input id="healthSyncToggle" type="checkbox" class="w-5 h-5 accent-emerald-400" checked />
           </div>
           <div class="flex items-center justify-between text-sm">
@@ -315,7 +315,7 @@
             <strong id="totalMindfulDisplay" class="text-emerald-400">0 min</strong>
           </div>
           <button id="requestHealthKitBtn" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
-            Autoriser Apple Santé (iOS) / Tester le pont
+            Autoriser Santé (Apple Santé / Health Connect)
           </button>
         </div>
       </div>
@@ -1093,17 +1093,22 @@
       updateTimerUI();
     }
 
-    // ---- HEALTHKIT & CALENDARS ----
+    // ---- HEALTHKIT (iOS) & HEALTH CONNECT (ANDROID) ----
     function syncAppleHealthMindful(minutes) {
       if (!state.settings.healthSyncEnabled) return;
+      const startIso = new Date(Date.now() - minutes * 60000).toISOString();
+      const endIso = new Date().toISOString();
       try {
         if (window.webkit?.messageHandlers?.FlowHealthBridge) {
           window.webkit.messageHandlers.FlowHealthBridge.postMessage({
             action: "logMindfulMinutes",
             minutes,
-            startDate: new Date(Date.now() - minutes * 60000).toISOString(),
-            endDate: new Date().toISOString()
+            startDate: startIso,
+            endDate: endIso
           });
+        }
+        if (window.FlowAndroidHealth?.logMindfulMinutes) {
+          window.FlowAndroidHealth.logMindfulMinutes(minutes, startIso, endIso);
         }
       } catch {}
     }
@@ -1480,8 +1485,13 @@
       saveState();
     });
     document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
+      if (window.FlowAndroidHealth?.requestHealthPermissions) {
+        window.FlowAndroidHealth.requestHealthPermissions();
+        showToast("🤖 Demande d'autorisation Health Connect (Android) envoyée !");
+        return;
+      }
       syncAppleHealthMindful(1);
-      showToast("🍏 Requête Apple Santé envoyée (actif sur iOS natif).");
+      showToast("🍏 Requête Santé envoyée (actif sur iOS HealthKit & Android Health Connect).");
     });
 
     document.getElementById("addGoogleCalBtn").addEventListener("click", openGoogleCalendar);

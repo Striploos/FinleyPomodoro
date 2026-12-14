@@ -7,15 +7,111 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.PermissionController;
+import androidx.health.connect.client.metadata.Metadata;
+import androidx.health.connect.client.permission.HealthPermission;
+import androidx.health.connect.client.records.MindfulnessSessionRecord;
+import androidx.health.connect.client.time.TimeRangeFilter;
 import com.getcapacitor.BridgeActivity;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import kotlin.coroutines.Continuation;
+import kotlin.coroutines.CoroutineContext;
+import kotlin.coroutines.EmptyCoroutineContext;
+import kotlin.jvm.JvmClassMappingKt;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private ActivityResultLauncher<Set<String>> healthPermissionLauncher;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        healthPermissionLauncher = registerForActivityResult(
+            PermissionController.createRequestPermissionResultContract(),
+            granted -> {}
+        );
+
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new WidgetBridge(this), "FlowAndroidWidget");
+            this.bridge.getWebView().addJavascriptInterface(new HealthConnectBridge(this), "FlowAndroidHealth");
+        }
+    }
+
+    private void launchHealthPermissionRequest() {
+        try {
+            String perm = HealthPermission.getWritePermission(
+                JvmClassMappingKt.getKotlinClass(MindfulnessSessionRecord.class)
+            );
+            if (healthPermissionLauncher != null) {
+                runOnUiThread(() -> healthPermissionLauncher.launch(Collections.singleton(perm)));
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static class HealthConnectBridge {
+        private final MainActivity activity;
+
+        HealthConnectBridge(MainActivity activity) {
+            this.activity = activity;
+        }
+
+        @JavascriptInterface
+        public boolean isAvailable() {
+            try {
+                return HealthConnectClient.getSdkStatus(activity) == HealthConnectClient.SDK_AVAILABLE;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void requestHealthPermissions() {
+            activity.launchHealthPermissionRequest();
+        }
+
+        @JavascriptInterface
+        public void logMindfulMinutes(int minutes, String startIso, String endIso) {
+            if (minutes <= 0) return;
+            Executors.newSingleThreadExecutor().execute(() -> {
+                try {
+                    if (HealthConnectClient.getSdkStatus(activity) != HealthConnectClient.SDK_AVAILABLE) {
+                        return;
+                    }
+                    HealthConnectClient client = HealthConnectClient.getOrCreate(activity);
+                    Instant start = Instant.parse(startIso);
+                    Instant end = Instant.parse(endIso);
+                    ZoneOffset offset = ZoneOffset.systemDefault().getRules().getOffset(start);
+
+                    MindfulnessSessionRecord record = new MindfulnessSessionRecord(
+                        start,
+                        offset,
+                        end,
+                        offset,
+                        MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION,
+                        Metadata.manualEntry(),
+                        "FlowPomodoro — Pleine conscience",
+                        "Session de concentration et respiration FlowPomodoro"
+                    );
+
+                    List<MindfulnessSessionRecord> records = Collections.singletonList(record);
+                    client.insertRecords(records, new Continuation<Object>() {
+                        @Override
+                        public CoroutineContext getContext() {
+                            return EmptyCoroutineContext.INSTANCE;
+                        }
+                        @Override
+                        public void resumeWith(Object result) {}
+                    });
+                } catch (Exception ignored) {}
+            });
         }
     }
 
