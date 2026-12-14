@@ -84,6 +84,9 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <button id="openWrappedBtn" title="Wrapped de fin d'année" class="glass px-3 py-2 rounded-xl text-xs font-bold text-amber-300 hover:border-amber-400 transition">
+        🎁 Wrapped
+      </button>
       <button id="muteBtn" title="Couper/activer le son" class="glass px-3 py-2 rounded-xl text-sm hover:border-sky-400 transition">
         🔊
       </button>
@@ -339,6 +342,17 @@
         </div>
       </div>
 
+      <!-- Year-End Wrapped Banner -->
+      <div class="glass rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border border-amber-400/30 bg-gradient-to-r from-sky-900/40 via-indigo-900/40 to-amber-900/30">
+        <div class="space-y-1">
+          <h3 class="text-lg font-bold text-amber-300">🎁 FlowPomodoro Wrapped — Bilan de l'année</h3>
+          <p class="text-xs opacity-80">Découvre ton pic d'activité, ton moment favori de la journée, ton plus grand poisson et ceux que tu as le plus perdus !</p>
+        </div>
+        <button id="statsOpenWrappedBtn" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
+          Ouvrir mon Wrapped
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 7-day chart -->
         <div class="glass rounded-3xl p-6 space-y-4">
@@ -464,6 +478,12 @@
           <button id="testNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
             Tester rappel requin
           </button>
+          <button id="testWeeklyNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
+            📅 Notif cumul semaine
+          </button>
+          <button id="testMonthlyNotifBtn" class="px-4 py-2 rounded-xl glass text-xs font-semibold">
+            🗓️ Notif cumul mois
+          </button>
         </div>
 
         <div class="pt-4 border-t border-slate-700/50 space-y-3">
@@ -507,6 +527,26 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-5 right-5 z-50 glass px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
 
+  <!-- Year-End Wrapped Modal -->
+  <div id="wrappedModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 space-y-5 border border-amber-400/40 shadow-2xl my-8">
+      <div class="flex items-center justify-between border-b border-slate-700/50 pb-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Bilan Annuel</span>
+          <h2 id="wrappedTitle" class="text-2xl font-extrabold text-white">🎁 FlowPomodoro Wrapped</h2>
+        </div>
+        <button id="closeWrappedBtn" class="px-3 py-1.5 rounded-xl glass text-sm hover:border-sky-400">✕</button>
+      </div>
+      <div id="wrappedBody" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-700/50">
+        <span class="text-xs opacity-70">Partage ton bilan avec tes amis !</span>
+        <button id="copyWrappedBtn" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+          📋 Copier mon résumé Wrapped
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase SDK (Compat / Modular ESM) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -522,19 +562,27 @@
     const STORAGE_KEY = "flowpomodoro_state_v1";
     const FB_CONFIG_KEY = "flowpomodoro_fb_config_v1";
 
-    // Placeholder config: remplacez par votre projet Firebase dédié ou collez-le dans Profil
-    const DEFAULT_FIREBASE_CONFIG = null;
+    // Configuration Firebase dédiée (projet flowpomodoro-2026)
+    const DEFAULT_FIREBASE_CONFIG = {
+      projectId: "flowpomodoro-2026",
+      appId: "1:157195225472:web:e34934dc0ecb7ddbdb1965",
+      storageBucket: "flowpomodoro-2026.firebasestorage.app",
+      apiKey: "AIzaSyAJJie75JAKDU9p0bu-_2Wzc4GFzgGPci0",
+      authDomain: "flowpomodoro-2026.firebaseapp.com",
+      messagingSenderId: "157195225472"
+    };
 
     const FISH_CATALOG = [
-      { species: "Poisson-clown", emoji: "🐠", color: "#fb923c", rarity: "common" },
-      { species: "Chirurgien bleu", emoji: "🐟", color: "#38bdf8", rarity: "common" },
-      { species: "Poisson-ange", emoji: "🐡", color: "#facc15", rarity: "common" },
-      { species: "Guppy néon", emoji: "🐟", color: "#34d399", rarity: "common" },
-      { species: "Hippocampe doré", emoji: "🦄", color: "#fbbf24", rarity: "rare" },
-      { species: "Poisson-lune", emoji: "🌕", color: "#a78bfa", rarity: "rare" },
-      { species: "Raie Manta", emoji: "🦈", color: "#818cf8", rarity: "epic" },
-      { species: "Koï Impérial", emoji: "🎏", color: "#f43f5e", rarity: "epic" },
-      { species: "Narval Céleste", emoji: "🐳", color: "#2dd4bf", rarity: "legendary" }
+      { species: "Poisson-clown", emoji: "🐠", color: "#fb923c", rarity: "common", baseCm: 14 },
+      { species: "Chirurgien bleu", emoji: "🐟", color: "#38bdf8", rarity: "common", baseCm: 18 },
+      { species: "Poisson-ange", emoji: "🐡", color: "#facc15", rarity: "common", baseCm: 16 },
+      { species: "Guppy néon", emoji: "🐟", color: "#34d399", rarity: "common", baseCm: 10 },
+      { species: "Hippocampe doré", emoji: "🦄", color: "#fbbf24", rarity: "rare", baseCm: 26 },
+      { species: "Poisson-lune", emoji: "🌕", color: "#a78bfa", rarity: "rare", baseCm: 38 },
+      { species: "Raie Manta", emoji: "🦈", color: "#818cf8", rarity: "epic", baseCm: 65 },
+      { species: "Koï Impérial", emoji: "🎏", color: "#f43f5e", rarity: "epic", baseCm: 52 },
+      { species: "Narval Céleste", emoji: "🐳", color: "#2dd4bf", rarity: "legendary", baseCm: 115 },
+      { species: "Léviathan Doré", emoji: "🐉", color: "#fde047", rarity: "mythic", baseCm: 185 }
     ];
 
     function defaultState() {
@@ -803,8 +851,8 @@
 
         ctx.save();
         ctx.translate(s.x, s.y + bob);
-        if (s.vx < 0) ctx.scale(-1, 1);
-        if (f.status === "dead") ctx.scale(1, -1);
+        const sizeScale = Math.min(2.3, Math.max(0.75, 0.72 + (f.sizeCm || 16) / 75));
+        ctx.scale((s.vx < 0 ? -1 : 1) * sizeScale, (f.status === "dead" ? -1 : 1) * sizeScale);
 
         // Fish body
         const spec = FISH_CATALOG.find((c) => c.species === f.species) || FISH_CATALOG[0];
@@ -880,18 +928,29 @@
     }
 
     function spawnRandomFish(status, durationMinutes) {
-      const roll = Math.random();
-      let pool = FISH_CATALOG.filter((f) => f.rarity === "common");
-      if (roll > 0.94) pool = FISH_CATALOG.filter((f) => f.rarity === "legendary");
-      else if (roll > 0.80) pool = FISH_CATALOG.filter((f) => f.rarity === "epic");
-      else if (roll > 0.55) pool = FISH_CATALOG.filter((f) => f.rarity === "rare");
+      const streak = state.stats.streak || 0;
+      const streakBonus = Math.min(0.45, streak * 0.025);
+      const roll = Math.min(0.999, Math.random() + streakBonus);
+
+      let rarity = "common";
+      if (streak >= 10 && roll > 0.96) rarity = "mythic";
+      else if (roll > 0.90) rarity = "legendary";
+      else if (roll > 0.74) rarity = "epic";
+      else if (roll > 0.48) rarity = "rare";
+
+      let pool = FISH_CATALOG.filter((f) => f.rarity === rarity);
+      if (!pool.length) pool = FISH_CATALOG.filter((f) => f.rarity === "common");
 
       const picked = pool[Math.floor(Math.random() * pool.length)];
+      const sizeMultiplier = 1 + Math.min(1.6, streak * 0.07) + Math.min(0.4, durationMinutes / 120);
+      const sizeCm = Math.round((picked.baseCm || 16) * sizeMultiplier * (0.85 + Math.random() * 0.3));
+
       const fishObj = {
         id: `fish_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         species: picked.species,
         name: picked.species,
         rarity: picked.rarity,
+        sizeCm,
         status,
         earnedAt: Date.now(),
         durationMinutes
@@ -1255,6 +1314,7 @@
           <div class="bg-slate-900/60 border ${f.status === "dead" ? "border-rose-500/40 opacity-75" : "border-sky-500/30"} rounded-2xl p-3 text-center space-y-1">
             <div class="text-2xl">${f.status === "dead" ? "💀" : spec.emoji}</div>
             <div class="text-xs font-bold truncate">${f.species}</div>
+            <div class="text-[10px] opacity-75">${f.sizeCm || spec.baseCm || 16} cm</div>
             <div class="text-[10px] uppercase tracking-wider ${f.status === "dead" ? "text-rose-400" : "text-sky-300"}">${f.status === "dead" ? "Perdu" : f.rarity}</div>
           </div>`;
       }).join("");
@@ -1468,6 +1528,162 @@
       notifyUser("🦈 Finley te cherche !", "N'oublie pas ton Pomodoro pour garder ta série en vie !");
       showToast("🔔 Notification de rappel envoyée.");
     });
+    document.getElementById("testWeeklyNotifBtn").addEventListener("click", () => {
+      state.settings.notificationsEnabled = true;
+      sendWeeklySummaryNotif(true);
+    });
+    document.getElementById("testMonthlyNotifBtn").addEventListener("click", () => {
+      state.settings.notificationsEnabled = true;
+      sendMonthlySummaryNotif(true);
+    });
+
+    // ---- WEEKLY & MONTHLY CUMULATIVE NOTIFICATIONS ----
+    function getWeeklyFocusMinutes() {
+      let sum = 0;
+      for (let i = 0; i < 7; i++) {
+        const k = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+        sum += state.stats.dailyLog[k] || 0;
+      }
+      return sum;
+    }
+
+    function getMonthlyFocusMinutes(ym = new Date().toISOString().slice(0, 7)) {
+      let sum = 0;
+      for (const [k, v] of Object.entries(state.stats.dailyLog || {})) {
+        if (k.startsWith(ym)) sum += Number(v) || 0;
+      }
+      return sum;
+    }
+
+    function sendWeeklySummaryNotif(force = false) {
+      const now = new Date();
+      const weekKey = `${now.getFullYear()}-W${Math.ceil((((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1) / 7)}`;
+      if (!force && localStorage.getItem("fp_last_weekly_notif") === weekKey) return;
+      const mins = getWeeklyFocusMinutes();
+      const hrs = (mins / 60).toFixed(1);
+      notifyUser("📅 Bilan Pomodoro de la semaine", `Tu as cumulé ${mins} min (${hrs}h) de focus cette semaine ! 🦈`);
+      showToast(`📅 Cumul semaine : ${mins} min (${hrs}h)`);
+      localStorage.setItem("fp_last_weekly_notif", weekKey);
+    }
+
+    function sendMonthlySummaryNotif(force = false) {
+      const now = new Date();
+      const ym = now.toISOString().slice(0, 7);
+      if (!force && localStorage.getItem("fp_last_monthly_notif") === ym) return;
+      const mins = getMonthlyFocusMinutes(ym);
+      const hrs = (mins / 60).toFixed(1);
+      notifyUser("🗓️ Bilan Pomodoro du mois", `Cumul du mois : ${mins} min (${hrs}h) de focus. Bravo ! 🐠`);
+      showToast(`🗓️ Cumul du mois : ${mins} min (${hrs}h)`);
+      localStorage.setItem("fp_last_monthly_notif", ym);
+    }
+
+    function checkPeriodicSummaries() {
+      const now = new Date();
+      const isEndOfWeek = now.getDay() === 0 && now.getHours() >= 18;
+      const tomorrow = new Date(now.getTime() + 86400000);
+      const isEndOfMonth = tomorrow.getDate() === 1 && now.getHours() >= 18;
+      if (isEndOfWeek) sendWeeklySummaryNotif(false);
+      if (isEndOfMonth) sendMonthlySummaryNotif(false);
+    }
+
+    // ---- YEAR-END WRAPPED ----
+    function buildWrappedData() {
+      const year = String(new Date().getFullYear());
+      const yearSessions = state.sessions.filter((s) => new Date(s.endedAt).getFullYear() === Number(year));
+      const completed = yearSessions.filter((s) => s.status === "completed");
+      const totalMin = state.stats.totalFocusMinutes;
+
+      // Peak day & month
+      let peakDay = "—", peakDayMin = 0;
+      const monthTotals = {};
+      for (const [k, v] of Object.entries(state.stats.dailyLog || {})) {
+        if (k.startsWith(year)) {
+          if (v > peakDayMin) { peakDayMin = v; peakDay = k; }
+          const m = k.slice(0, 7);
+          monthTotals[m] = (monthTotals[m] || 0) + v;
+        }
+      }
+      let peakMonth = "—", peakMonthMin = 0;
+      for (const [m, v] of Object.entries(monthTotals)) {
+        if (v > peakMonthMin) { peakMonthMin = v; peakMonth = m; }
+      }
+
+      // Peak time of day
+      const buckets = { Matin: 0, "Après-midi": 0, Soir: 0, Nuit: 0 };
+      for (const s of completed) {
+        const h = new Date(s.startedAt || s.endedAt).getHours();
+        if (h >= 6 && h < 12) buckets.Matin += s.actualMinutes || 0;
+        else if (h >= 12 && h < 18) buckets["Après-midi"] += s.actualMinutes || 0;
+        else if (h >= 18 && h < 23) buckets.Soir += s.actualMinutes || 0;
+        else buckets.Nuit += s.actualMinutes || 0;
+      }
+      const bestTime = Object.entries(buckets).sort((a, b) => b[1] - a[1])[0][0];
+      const personalityMap = {
+        Matin: "🌅 Requin Matinal",
+        "Après-midi": "☀️ Requin Solaire",
+        Soir: "🌆 Requin Crépusculaire",
+        Nuit: "🌙 Requin Nocturne"
+      };
+
+      // Fish stats
+      const alive = state.fish.filter((f) => f.status === "alive");
+      const dead = state.fish.filter((f) => f.status === "dead");
+      const deadCounts = {};
+      for (const f of dead) deadCounts[f.species] = (deadCounts[f.species] || 0) + 1;
+      const mostDead = Object.entries(deadCounts).sort((a, b) => b[1] - a[1])[0];
+      const biggestFish = [...state.fish].sort((a, b) => (b.sizeCm || 0) - (a.sizeCm || 0))[0];
+
+      return {
+        year,
+        totalMin,
+        totalHours: (totalMin / 60).toFixed(1),
+        completedCount: state.stats.completedPomodoros,
+        peakDay,
+        peakDayMin,
+        peakMonth,
+        peakMonthMin,
+        bestTime,
+        personality: personalityMap[bestTime] || "🦈 Requin Explorateur",
+        aliveCount: alive.length,
+        deadCount: dead.length,
+        mostDead: mostDead ? `${mostDead[0]} (${mostDead[1]}×)` : "Aucun (bravo !)",
+        biggestFish: biggestFish ? `${biggestFish.species} (${biggestFish.sizeCm || 16} cm)` : "Aucun encore",
+        bestStreak: state.stats.bestStreak,
+        mindfulMinutes: state.stats.mindfulMinutes
+      };
+    }
+
+    function openWrappedModal() {
+      const w = buildWrappedData();
+      document.getElementById("wrappedTitle").textContent = `🎁 FlowPomodoro Wrapped ${w.year}`;
+      const cards = [
+        { label: "⏱️ Focus total", val: `${w.totalHours}h (${w.totalMin} min)`, sub: `${w.completedCount} Pomodoros réussis` },
+        { label: "🔥 Pic d'activité", val: w.peakDay === "—" ? "Aucune donnée" : `${w.peakDayMin} min`, sub: `Meilleur jour : ${w.peakDay} • Mois : ${w.peakMonth}` },
+        { label: "🕒 Moment favori", val: w.bestTime, sub: w.personality },
+        { label: "🐠 Aquarium", val: `${w.aliveCount} vivants • ${w.deadCount} morts`, sub: `Plus grand : ${w.biggestFish}` },
+        { label: "💀 Espèce la plus perdue", val: w.mostDead, sub: "À protéger l'an prochain !" },
+        { label: "🧘 Série & Pleine conscience", val: `${w.bestStreak} jours max`, sub: `${w.mindfulMinutes} min de pleine conscience` }
+      ];
+      document.getElementById("wrappedBody").innerHTML = cards.map((c) => `
+        <div class="bg-slate-900/60 border border-slate-700/60 rounded-2xl p-4 space-y-1">
+          <div class="text-xs opacity-70">${c.label}</div>
+          <div class="text-lg font-extrabold text-sky-300">${c.val}</div>
+          <div class="text-xs opacity-75">${c.sub}</div>
+        </div>`).join("");
+      document.getElementById("wrappedModal").classList.remove("hidden");
+    }
+
+    document.getElementById("openWrappedBtn").addEventListener("click", openWrappedModal);
+    document.getElementById("statsOpenWrappedBtn").addEventListener("click", openWrappedModal);
+    document.getElementById("closeWrappedBtn").addEventListener("click", () => {
+      document.getElementById("wrappedModal").classList.add("hidden");
+    });
+    document.getElementById("copyWrappedBtn").addEventListener("click", () => {
+      const w = buildWrappedData();
+      const summary = `🎁 Mon FlowPomodoro Wrapped ${w.year} :\n⏱️ ${w.totalHours}h de focus (${w.completedCount} Pomodoros)\n🕒 Moment favori : ${w.bestTime} (${w.personality})\n🐠 Aquarium : ${w.aliveCount} poissons vivants, ${w.deadCount} perdus (plus grand : ${w.biggestFish})\n🔥 Meilleure série : ${w.bestStreak} jours`;
+      navigator.clipboard?.writeText(summary);
+      showToast("📋 Résumé Wrapped copié !");
+    });
 
     // RGPD
     if (!state.settings.rgpdConsentAt) {
@@ -1561,6 +1777,7 @@
     if (params.get("focus") === "start") toggleStartPause();
 
     renderAll();
+    checkPeriodicSummaries();
     requestAnimationFrame(drawAquarium);
   </script>
 </body>

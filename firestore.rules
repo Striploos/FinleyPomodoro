@@ -103,7 +103,8 @@ service cloud.firestore {
         && (!('bestStreak' in stats) || validNumber(stats.bestStreak, 0, 100000))
         && (!('streakFreezes' in stats) || validNumber(stats.streakFreezes, 0, 100))
         && validOptString(stats, 'lastFocusDate', 20)
-        && (!('activeDays' in stats) || stats.activeDays == null || (stats.activeDays is list && stats.activeDays.size() <= 2000));
+        && (!('activeDays' in stats) || stats.activeDays == null || (stats.activeDays is list && stats.activeDays.size() <= 2000))
+        && (!('dailyLog' in stats) || stats.dailyLog is map);
     }
 
     function validProfileDoc(data) {
@@ -137,10 +138,11 @@ service cloud.firestore {
         && validString(data.id, 1, 128)
         && validString(data.species, 1, 64)
         && validString(data.name, 1, 64)
-        && data.rarity in ['common', 'rare', 'epic', 'legendary']
+        && data.rarity in ['common', 'rare', 'epic', 'legendary', 'mythic']
         && data.status in ['alive', 'dead']
         && validNumber(data.earnedAt, 0, 9999999999999)
-        && validNumber(data.durationMinutes, 1, 480);
+        && validNumber(data.durationMinutes, 1, 480)
+        && (!('sizeCm' in data) || validNumber(data.sizeCm, 1, 500));
     }
 
     function validSessionDoc(data, sessionId) {
