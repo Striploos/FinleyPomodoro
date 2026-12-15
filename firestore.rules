@@ -104,7 +104,8 @@ service cloud.firestore {
         && (!('streakFreezes' in stats) || validNumber(stats.streakFreezes, 0, 100))
         && validOptString(stats, 'lastFocusDate', 20)
         && (!('activeDays' in stats) || stats.activeDays == null || (stats.activeDays is list && stats.activeDays.size() <= 2000))
-        && (!('dailyLog' in stats) || stats.dailyLog is map);
+        && (!('dailyLog' in stats) || stats.dailyLog is map)
+        && (!('categoryMinutes' in stats) || stats.categoryMinutes is map);
     }
 
     function validProfileDoc(data) {
@@ -129,6 +130,8 @@ service cloud.firestore {
           && validOptBool(data.settings, 'notificationsEnabled')
           && (!('theme' in data.settings) || data.settings.theme in ['ocean', 'abyss', 'coral', 'light'])
           && (!('calendarProvider' in data.settings) || data.settings.calendarProvider in ['none', 'google', 'apple'])
+          && validOptString(data.settings, 'activeCategory', 32)
+          && (!('categoryDurations' in data.settings) || data.settings.categoryDurations is map)
         ));
     }
 
@@ -149,7 +152,7 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'mode', 'plannedMinutes', 'actualMinutes', 'status', 'startedAt', 'endedAt'])
         && data.id == sessionId
         && validString(data.id, 1, 128)
-        && data.mode in ['focus', 'break', 'mindfulness']
+        && data.mode in ['study', 'focus', 'read', 'fitness', 'break', 'mindfulness']
         && validNumber(data.plannedMinutes, 1, 480)
         && validNumber(data.actualMinutes, 0, 480)
         && data.status in ['completed', 'abandoned']

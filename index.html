@@ -70,6 +70,10 @@
       --accent: #0284c7;
     }
     html { scroll-behavior: smooth; overscroll-behavior-y: contain; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
     body {
       background: var(--bg-surface);
       color: var(--text-main);
@@ -227,11 +231,27 @@
     <!-- Center: Timer on Waterline + Start/Stop Pill -->
     <div class="relative z-20 flex flex-col items-center justify-center px-4 my-auto py-6 space-y-5">
 
-      <!-- Mode Switcher (Apple Segmented Control) -->
-      <div class="apple-glass p-1 rounded-full flex items-center gap-1">
-        <button data-mode="focus" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 transition">Focus</button>
-        <button data-mode="break" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition">Pause</button>
-        <button data-mode="mindfulness" class="mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition">Pleine conscience</button>
+      <!-- Category Selector Pill (Focus > submenu) -->
+      <div class="relative flex flex-col items-center">
+        <button id="categoryMenuBtn" type="button"
+          class="tap-target apple-glass px-5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 hover:border-sky-400 transition">
+          <span id="activeCategoryLabel">Focus</span>
+          <span class="opacity-70 text-sm leading-none">›</span>
+        </button>
+        <div id="categoryMenu" class="hidden absolute top-12 z-30 apple-glass rounded-2xl p-1.5 w-56 space-y-1 modal-panel border border-sky-400/30">
+          <button type="button" data-cat="study" class="cat-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-sky-500/20 transition">
+            <span>📚 Study</span><span id="catDurStudy" class="opacity-70 tabular-nums">25 min</span>
+          </button>
+          <button type="button" data-cat="focus" class="cat-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-sky-500/20 transition">
+            <span>🎯 Focus</span><span id="catDurFocus" class="opacity-70 tabular-nums">25 min</span>
+          </button>
+          <button type="button" data-cat="read" class="cat-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-sky-500/20 transition">
+            <span>📖 Read</span><span id="catDurRead" class="opacity-70 tabular-nums">25 min</span>
+          </button>
+          <button type="button" data-cat="fitness" class="cat-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-sky-500/20 transition">
+            <span>💪 Fitness</span><span id="catDurFitness" class="opacity-70 tabular-nums">10 min</span>
+          </button>
+        </div>
       </div>
 
       <!-- Clickable Circular Timer -->
@@ -348,10 +368,14 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="apple-glass rounded-3xl p-5 space-y-3">
           <h3 class="text-base font-semibold">Activité des 7 derniers jours</h3>
           <div id="weeklyChart" class="h-40 flex items-end justify-between gap-2 pt-3"></div>
+        </div>
+        <div class="apple-glass rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-semibold">Temps par catégorie</h3>
+          <div id="categoryStatsList" class="space-y-2.5 text-xs pt-1"></div>
         </div>
         <div class="apple-glass rounded-3xl p-5 space-y-3">
           <h3 class="text-base font-semibold">Historique récent</h3>
@@ -367,7 +391,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-bold">Santé &amp; Pleine conscience</h2>
-            <p class="text-xs opacity-70">Apple Santé (iOS) &amp; Health Connect (Android)</p>
+            <p class="text-xs opacity-70">Apple Santé (iOS) · Health Connect &amp; Samsung Health (Android)</p>
           </div>
           <strong id="totalMindfulDisplay" class="text-sm font-bold text-emerald-400 tabular-nums">0 min</strong>
         </div>
@@ -436,8 +460,8 @@
       <div id="fishCollectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
     </section>
 
-    <!-- 4. FAQ & INFOS -->
-    <section class="apple-glass rounded-3xl p-6 space-y-3">
+    <!-- 4. FAQ & INFOS (Web uniquement) -->
+    <section id="faqSection" class="apple-glass rounded-3xl p-6 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold">Questions fréquentes</h2>
         <span class="text-[11px] opacity-65">Mise à jour : 15 décembre 2026</span>
@@ -448,20 +472,45 @@
       </details>
       <details class="bg-slate-900/25 rounded-2xl p-3.5 text-xs space-y-1.5">
         <summary class="font-semibold cursor-pointer">Mes données de santé sont-elles envoyées sur un serveur ?</summary>
-        <p class="opacity-80 pt-1">Non. La synchronisation Apple Santé (iOS) et Google Health Connect (Android) reste locale sur votre appareil après votre autorisation explicite.</p>
+        <p class="opacity-80 pt-1">Non. Votre temps de Pomodoro est synchronisé localement avec Apple Santé (iOS), Google Health Connect et Samsung Health (Android) après votre autorisation explicite.</p>
       </details>
       <details class="bg-slate-900/25 rounded-2xl p-3.5 text-xs space-y-1.5">
         <summary class="font-semibold cursor-pointer">Comment supprimer définitivement mes données (RGPD) ?</summary>
         <p class="opacity-80 pt-1">Ouvrez votre profil en haut à droite puis cliquez sur « Supprimer compte » : votre compte Firebase, vos documents Firestore et vos données locales sont effacés immédiatement.</p>
       </details>
     </section>
-
-    <div class="flex justify-center pt-2">
-      <button id="backToTopBtn" class="tap-target px-5 py-2.5 rounded-full apple-glass text-xs font-semibold">
-        ↑ Remonter en haut
-      </button>
-    </div>
   </main>
+
+  <!-- Web Floating Bottom-Right Actions (Back to top ^ + Contact pill, Screenshot 3) -->
+  <div id="webFloatingActions" class="hidden fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+    <button id="backToTopBtn" type="button" title="Remonter en haut"
+      class="hidden w-11 h-11 rounded-full apple-glass flex items-center justify-center text-base font-bold shadow-lg hover:scale-105 transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
+    <button id="contactBtn" type="button"
+      class="tap-target px-4 py-2.5 rounded-full apple-glass text-xs font-semibold flex items-center gap-2 shadow-lg hover:border-sky-400 transition">
+      <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Contact</span>
+    </button>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 modal-panel">
+      <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
+        <h2 class="text-lg font-bold">Contact &amp; Support</h2>
+        <button id="closeContactBtn" type="button" class="px-3 py-1 rounded-full apple-glass text-xs">✕</button>
+      </div>
+      <p class="text-xs opacity-80 leading-relaxed">
+        Une question, un bug ou une suggestion pour FlowPomodoro ? Contactez-nous directement sur GitHub ou consultez la politique RGPD.
+      </p>
+      <div class="flex flex-col gap-2 text-xs font-semibold">
+        <a href="https://github.com/Striploos/FlowPomodoro/issues" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl apple-glass hover:border-sky-400 text-center">Signaler un bug / Suggestion (GitHub)</a>
+        <a href="https://github.com/Striploos/FlowPomodoro/security" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl apple-glass hover:border-sky-400 text-center">Sécurité &amp; Signalement privé</a>
+        <a href="privacy.html" class="px-4 py-2.5 rounded-2xl apple-glass hover:border-sky-400 text-center">Confidentialité &amp; RGPD</a>
+      </div>
+    </div>
+  </div>
 
   <!-- PROFILE SHEET / MODAL (opens from top-right Profile Fish Button) -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
@@ -721,7 +770,8 @@
           streakFreezes: 1,
           lastFocusDate: null,
           activeDays: [],
-          dailyLog: {}
+          dailyLog: {},
+          categoryMinutes: { study: 0, focus: 0, read: 0, fitness: 0 }
         },
         profile: {
           name: "Explorateur",
@@ -734,6 +784,8 @@
           ambientSound: "none",
           muted: false,
           theme: "ocean",
+          activeCategory: "focus",
+          categoryDurations: { study: 25, focus: 25, read: 25, fitness: 10 },
           calendarProvider: "none",
           healthSyncEnabled: true,
           notificationsEnabled: false,
@@ -744,8 +796,17 @@
       };
     }
 
+    const CATEGORY_META = {
+      study: { label: "Study", emoji: "📚", defaultMin: 25 },
+      focus: { label: "Focus", emoji: "🎯", defaultMin: 25 },
+      read: { label: "Read", emoji: "📖", defaultMin: 25 },
+      fitness: { label: "Fitness", emoji: "💪", defaultMin: 10 }
+    };
+
     let state = loadState();
-    let timer = { mode: "focus", plannedMinutes: 25, remainingSeconds: 25 * 60, running: false, startedAt: null, intervalId: null };
+    const initCat = state.settings.activeCategory || "focus";
+    const initMin = (state.settings.categoryDurations && state.settings.categoryDurations[initCat]) || CATEGORY_META[initCat]?.defaultMin || 25;
+    let timer = { mode: initCat, plannedMinutes: initMin, remainingSeconds: initMin * 60, running: false, startedAt: null, intervalId: null };
     let fb = { app: null, auth: null, db: null, user: null };
     let audioCtx = null, ambientNode = null, breathInterval = null, breathActive = false;
 
@@ -1012,72 +1073,94 @@
       timer.running = false;
       const actualMin = early ? Math.max(1, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60)) : timer.plannedMinutes;
 
+      const cat = state.settings.activeCategory || "focus";
       const session = {
-        id: `sess_${Date.now()}`, mode: timer.mode, plannedMinutes: timer.plannedMinutes,
+        id: `sess_${Date.now()}`, mode: cat, plannedMinutes: timer.plannedMinutes,
         actualMinutes: actualMin, status: "completed", startedAt: timer.startedAt || Date.now(), endedAt: Date.now()
       };
       state.sessions.unshift(session);
       const today = todayKey();
       state.stats.dailyLog[today] = (state.stats.dailyLog[today] || 0) + actualMin;
+      if (!state.stats.categoryMinutes) state.stats.categoryMinutes = { study: 0, focus: 0, read: 0, fitness: 0 };
+      state.stats.categoryMinutes[cat] = (state.stats.categoryMinutes[cat] || 0) + actualMin;
 
-      if (timer.mode === "focus") {
-        state.stats.completedPomodoros += 1;
-        state.stats.focusMinutesToday += actualMin;
-        state.stats.totalFocusMinutes += actualMin;
-        updateStreakOnComplete();
-        const fish = spawnRandomFish("alive", actualMin);
-        playSfx("chime");
-        notifyUser("Pomodoro terminé ! 🐠", `Un ${fish.species} (${fish.sizeCm} cm) a rejoint ton aquarium.`);
-        showToast(`🐠 ${fish.species} (${fish.sizeCm} cm) ajouté !`);
-      } else if (timer.mode === "mindfulness") {
-        state.stats.mindfulMinutes += actualMin;
-        syncHealthMindful(actualMin);
-        playSfx("chime");
-        showToast(`🧘 +${actualMin} min de pleine conscience enregistrées.`);
-      } else {
-        playSfx("bubble");
-        showToast("☕ Pause terminée !");
-      }
+      state.stats.completedPomodoros += 1;
+      state.stats.focusMinutesToday += actualMin;
+      state.stats.totalFocusMinutes += actualMin;
+      state.stats.mindfulMinutes += actualMin;
+      syncHealthMindful(actualMin);
+      updateStreakOnComplete();
+      const fish = spawnRandomFish("alive", actualMin);
+      playSfx("chime");
+      notifyUser("Pomodoro terminé ! 🐠", `Un ${fish.species} (${fish.sizeCm} cm) a rejoint ton aquarium.`);
+      showToast(`🐠 ${fish.species} (${fish.sizeCm} cm) ajouté ! +${actualMin} min Santé`);
 
       if (fb.user && fb.db) setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
-      renderAll();
+      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
+    renderAll();
     }
 
     function abandonSession() {
       clearInterval(timer.intervalId);
       timer.running = false;
       const actualMin = Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remainingSeconds) / 60));
+      const cat = state.settings.activeCategory || "focus";
       const session = {
-        id: `sess_${Date.now()}`, mode: timer.mode, plannedMinutes: timer.plannedMinutes,
+        id: `sess_${Date.now()}`, mode: cat, plannedMinutes: timer.plannedMinutes,
         actualMinutes: actualMin, status: "abandoned", startedAt: timer.startedAt || Date.now(), endedAt: Date.now()
       };
       state.sessions.unshift(session);
 
-      if (timer.mode === "focus") {
-        state.stats.abandonedPomodoros += 1;
-        spawnRandomFish("dead", timer.plannedMinutes);
-        if (state.stats.streak > 0) {
-          if (state.stats.streakFreezes > 0) {
-            state.stats.streakFreezes -= 1;
-            showToast("💀 Session abandonnée : 1 poisson mort (gel de série utilisé).");
-          } else {
-            state.stats.streak = 0;
-            showToast("💀 Session abandonnée : 1 poisson mort et série réinitialisée.");
-          }
+      state.stats.abandonedPomodoros += 1;
+      spawnRandomFish("dead", timer.plannedMinutes);
+      if (state.stats.streak > 0) {
+        if (state.stats.streakFreezes > 0) {
+          state.stats.streakFreezes -= 1;
+          showToast("💀 Session abandonnée : 1 poisson mort (gel de série utilisé).");
         } else {
-          showToast("💀 Session abandonnée : un poisson mort flotte dans l'aquarium.");
+          state.stats.streak = 0;
+          showToast("💀 Session abandonnée : 1 poisson mort et série réinitialisée.");
         }
-        playSfx("fail");
+      } else {
+        showToast("💀 Session abandonnée : un poisson mort flotte dans l'aquarium.");
       }
+      playSfx("fail");
 
       if (fb.user && fb.db) setDoc(doc(fb.db, `artifacts/${APP_ID}/users/${fb.user.uid}/sessions/${session.id}`), session).catch(() => {});
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
-      renderAll();
+      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
+    renderAll();
     }
 
     function toggleStartPause() {
@@ -1152,7 +1235,10 @@
         dailyGoalMinutes: state.profile.dailyGoalMinutes,
         fishAlive: state.fish.filter((f) => f.status === "alive").length,
         fishDead: state.fish.filter((f) => f.status === "dead").length,
-        sharkName: state.profile.sharkName
+        sharkName: state.profile.sharkName,
+        activeCategory: state.settings.activeCategory || "focus",
+        plannedMinutes: timer.plannedMinutes,
+        isRunning: timer.running
       };
       try {
         window.webkit?.messageHandlers?.FlowWidgetBridge?.postMessage(payload);
@@ -1202,7 +1288,21 @@
         const fishSnap = await getDocs(collection(fb.db, `artifacts/${APP_ID}/users/${uid}/aquarium`));
         if (!fishSnap.empty) state.fish = fishSnap.docs.map((d) => d.data()).sort((a, b) => b.earnedAt - a.earnedAt);
         saveState();
-        renderAll();
+        // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
+    renderAll();
       } catch {}
     }
 
@@ -1256,7 +1356,21 @@
         b.addEventListener("click", () => {
           state.profile.fishAvatar = b.dataset.fish;
           saveState();
-          renderAll();
+          // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
+    renderAll();
         });
       });
 
@@ -1292,11 +1406,40 @@
           <span class="text-[11px] opacity-80">${d.label}</span>
         </div>`).join("");
 
-      document.getElementById("sessionHistoryList").innerHTML = state.sessions.slice(0, 20).map((s) => `
-        <div class="flex items-center justify-between bg-slate-900/30 rounded-xl px-3 py-2">
-          <span>${s.status === "completed" ? "✅" : "💀"} <strong>${escapeHtml(s.mode)}</strong> (${Number(s.actualMinutes || 0)} min)</span>
-          <span class="opacity-60">${new Date(s.endedAt).toLocaleString("fr-FR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span>
-        </div>`).join("") || `<p class="opacity-60">Aucune session enregistrée.</p>`;
+      const activeCat = state.settings.activeCategory || "focus";
+      const durs = state.settings.categoryDurations || { study: 25, focus: 25, read: 25, fitness: 10 };
+      document.getElementById("activeCategoryLabel").textContent = CATEGORY_META[activeCat]?.label || "Focus";
+      document.getElementById("catDurStudy").textContent = `${durs.study ?? 25} min`;
+      document.getElementById("catDurFocus").textContent = `${durs.focus ?? 25} min`;
+      document.getElementById("catDurRead").textContent = `${durs.read ?? 25} min`;
+      document.getElementById("catDurFitness").textContent = `${durs.fitness ?? 10} min`;
+
+      const goal = state.profile.dailyGoalMinutes || 50;
+      const canClean = state.stats.focusMinutesToday >= goal;
+      const cleanBtn = document.getElementById("clearDeadFishBtn");
+      cleanBtn.textContent = canClean ? "🧹 Nettoyer les poissons morts" : `🧹 Nettoyer (objectif ${state.stats.focusMinutesToday}/${goal} min)`;
+
+      const catTotals = state.stats.categoryMinutes || { study: 0, focus: 0, read: 0, fitness: 0 };
+      const maxCat = Math.max(1, ...Object.values(catTotals));
+      document.getElementById("categoryStatsList").innerHTML = Object.entries(CATEGORY_META).map(([k, meta]) => {
+        const mins = Number(catTotals[k] || 0);
+        const pct = Math.round((mins / maxCat) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between"><span>${meta.emoji} ${meta.label}</span><strong class="tabular-nums">${mins} min</strong></div>
+            <div class="h-1.5 rounded-full bg-slate-900/40 overflow-hidden"><div class="h-full bg-sky-400 rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("sessionHistoryList").innerHTML = state.sessions.slice(0, 20).map((s) => {
+        const meta = CATEGORY_META[s.mode];
+        const label = meta ? `${meta.emoji} ${meta.label}` : escapeHtml(s.mode);
+        return `
+          <div class="flex items-center justify-between bg-slate-900/30 rounded-xl px-3 py-2">
+            <span>${s.status === "completed" ? "✅" : "💀"} <strong>${label}</strong> (${Number(s.actualMinutes || 0)} min)</span>
+            <span class="opacity-60">${new Date(s.endedAt).toLocaleString("fr-FR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</span>
+          </div>`;
+      }).join("") || `<p class="opacity-60">Aucune session enregistrée.</p>`;
 
       updateTimerUI();
     }
@@ -1310,28 +1453,44 @@
       document.getElementById("timeEditorPopover").classList.add("hidden");
     });
 
-    function setDuration(min) {
+    function setDuration(min, persist = true) {
       const clamped = Math.max(1, Math.min(180, Number(min) || 25));
       timer.plannedMinutes = clamped;
       timer.remainingSeconds = clamped * 60;
       document.getElementById("durationSlider").value = clamped;
       document.getElementById("durationInput").value = clamped;
       document.getElementById("customMinutesLabel").textContent = `${clamped} min`;
-      updateTimerUI();
+      if (persist) {
+        const cat = state.settings.activeCategory || "focus";
+        if (!state.settings.categoryDurations) state.settings.categoryDurations = { study: 25, focus: 25, read: 25, fitness: 10 };
+        state.settings.categoryDurations[cat] = clamped;
+        saveState();
+        renderAll();
+      } else {
+        updateTimerUI();
+      }
     }
 
-    document.getElementById("durationSlider").addEventListener("input", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value));
-    document.getElementById("durationInput").addEventListener("change", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value));
-    document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => !timer.running && !timer.startedAt && setDuration(b.dataset.preset)));
+    document.getElementById("durationSlider").addEventListener("input", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value, true));
+    document.getElementById("durationInput").addEventListener("change", (e) => !timer.running && !timer.startedAt && setDuration(e.target.value, true));
+    document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => !timer.running && !timer.startedAt && setDuration(b.dataset.preset, true)));
 
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
+    document.getElementById("categoryMenuBtn").addEventListener("click", () => {
+      if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
+      document.getElementById("categoryMenu").classList.toggle("hidden");
+    });
+    document.querySelectorAll(".cat-option").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
-        timer.mode = btn.dataset.mode;
-        setDuration(timer.mode === "break" ? 5 : timer.mode === "mindfulness" ? 10 : 25);
-        document.querySelectorAll(".mode-btn").forEach((b) => {
-          b.className = b === btn ? "mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 transition" : "mode-btn px-4 py-1.5 rounded-full text-xs font-semibold opacity-75 transition";
-        });
+        const cat = btn.dataset.cat;
+        state.settings.activeCategory = cat;
+        timer.mode = cat;
+        const durs = state.settings.categoryDurations || {};
+        const dur = durs[cat] ?? CATEGORY_META[cat]?.defaultMin ?? 25;
+        document.getElementById("categoryMenu").classList.add("hidden");
+        setDuration(dur, false);
+        saveState();
+        renderAll();
       });
     });
 
@@ -1341,7 +1500,17 @@
 
     document.getElementById("muteBtn").addEventListener("click", () => { state.settings.muted = !state.settings.muted; updateAmbientSound(); saveState(); renderAll(); });
     document.getElementById("ambientSelect").addEventListener("change", (e) => { state.settings.ambientSound = e.target.value; updateAmbientSound(); saveState(); });
-    document.getElementById("clearDeadFishBtn").addEventListener("click", () => { state.fish = state.fish.filter((f) => f.status !== "dead"); saveState(); renderAll(); showToast("🧹 Poissons morts nettoyés."); });
+    document.getElementById("clearDeadFishBtn").addEventListener("click", () => {
+      const goal = state.profile.dailyGoalMinutes || 50;
+      if (state.stats.focusMinutesToday < goal) {
+        const rem = goal - state.stats.focusMinutesToday;
+        return showToast(`⏳ Validez votre objectif du jour (${rem} min restantes) pour nettoyer les poissons morts.`);
+      }
+      state.fish = state.fish.filter((f) => f.status !== "dead");
+      saveState();
+      renderAll();
+      showToast("🧹 Poissons morts nettoyés !");
+    });
 
     // Profile Modal
     document.getElementById("openProfileBtn").addEventListener("click", () => document.getElementById("profileModal").classList.remove("hidden"));
@@ -1507,7 +1676,21 @@
       }
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
-      renderAll();
+      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
+    renderAll();
       showToast("🗑️ Compte et données supprimés (RGPD).");
     });
 
@@ -1580,7 +1763,7 @@
       if (params.get(k)) utm[k] = params.get(k);
     }
     if (Object.keys(utm).length) sessionStorage.setItem("fp_utm", JSON.stringify(utm));
-    if (params.get("focus") === "start") toggleStartPause();
+    if (params.get("focus") === "start" || params.get("action") === "toggle") toggleStartPause();
 
     // ---- AUTO-DETECT DOWNLOAD MODAL & DIRECT ANDROID APK (NojiFlow style) ----
     function initDownloadButton() {
@@ -1666,6 +1849,20 @@
       if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
     }
 
+    // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
     renderAll();
     initDownloadButton();
     checkPeriodicSummaries();

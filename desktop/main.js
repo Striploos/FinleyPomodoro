@@ -54,6 +54,8 @@ async function createWindow() {
     height: 780,
     minWidth: 380,
     minHeight: 560,
+    autoHideMenuBar: true,
+    backgroundColor: '#071928',
     title: 'FlowPomodoro',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
@@ -65,7 +67,22 @@ async function createWindow() {
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://calendar.google.com') || url.startsWith('https://accounts.google.com')) {
+    if (url.startsWith('https://flowpomodoro-2026.firebaseapp.com') || url.startsWith('https://accounts.google.com')) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 500,
+          height: 680,
+          autoHideMenuBar: true,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true
+          }
+        }
+      };
+    }
+    if (url.startsWith('https://calendar.google.com') || url.startsWith('https://github.com/Striploos/FlowPomodoro')) {
       shell.openExternal(url);
     }
     return { action: 'deny' };
