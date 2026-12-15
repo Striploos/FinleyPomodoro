@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/configure-pages@v5
       - run: node scripts/sync-web.mjs .
       - uses: actions/upload-pages-artifact@v4
         with:
