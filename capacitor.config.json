@@ -3,6 +3,7 @@
   "appName": "FlowPomodoro",
   "webDir": "www",
   "packageClassList": [
+    "FirebaseAuthenticationPlugin",
     "BrowserPlugin",
     "LocalNotificationsPlugin"
   ],
@@ -14,6 +15,12 @@
     "contentInset": "never"
   },
   "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
     "LocalNotifications": {
       "iconColor": "#0EA5E9",
       "sound": "flowpomodoro_notif.wav",

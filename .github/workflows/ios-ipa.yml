@@ -22,27 +22,99 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/sync-web.mjs .
-      - name: Installer Capacitor iOS et configurer Podfile
+      - name: Installer Capacitor iOS et configurer Podfile (Firebase + GoogleSignIn)
         run: |
           npm install --legacy-peer-deps
           npx cap add ios || true
           if [ -f assets/icon.png ]; then npx capacitor-assets generate --ios || true; fi
-          npx cap sync ios
-      - name: Configurer AudioSession, HealthKit & Info.plist
+          python3 - <<'PY'
+          p = "ios/App/Podfile"
+          s = open(p).read()
+          assert "# Add your Pods here" in s
+          assert "assertDeploymentTarget(installer)" in s
+          s = s.replace(
+              "  # Add your Pods here\n",
+              "  # Add your Pods here\n"
+              "  pod 'FirebaseCore'\n"
+              "  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'\n",
+              1,
+          )
+          s = s.replace(
+              "  assertDeploymentTarget(installer)\n",
+              "  assertDeploymentTarget(installer)\n"
+              "  installer.pods_project.targets.each do |target|\n"
+              "    if target.respond_to?(:product_type) && target.product_type == 'com.apple.product-type.bundle'\n"
+              "      target.build_configurations.each do |config|\n"
+              "        config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
+              "      end\n"
+              "    end\n"
+              "  end\n",
+              1,
+          )
+          open(p, "w").write(s)
+          PY
+          rm -f ios/App/Podfile.lock
+          for attempt in 1 2 3; do
+            npx cap sync ios && break
+            echo "Tentative CocoaPods $attempt échouée, nouvelle tentative dans 5s..."
+            rm -rf ~/.cocoapods/repos/trunk ios/App/Podfile.lock
+            sleep 5
+          done
+          grep -q "GoogleSignIn" ios/App/Podfile.lock
+      - name: Configurer Firebase Google Sign-In, AudioSession & Info.plist
+        env:
+          PLIST_CONTENT: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: |
-          /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string Enregistre vos minutes de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.flowpomodoro.app" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 com.flowpomodoro.app" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Ajoute vos sessions de focus à votre calendrier." ios/App/App/Info.plist || true
+
+          if [ -n "$PLIST_CONTENT" ]; then
+            printf '%s\n' "$PLIST_CONTENT" > ios/App/App/GoogleService-Info.plist
+            CLIENT_ID=$(/usr/libexec/PlistBuddy -c "Print :CLIENT_ID" ios/App/App/GoogleService-Info.plist)
+            REVERSED_ID=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/App/App/GoogleService-Info.plist || true)
+            /usr/libexec/PlistBuddy -c "Add :GIDClientID string $CLIENT_ID" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :GIDClientID $CLIENT_ID" ios/App/App/Info.plist
+            if [ -n "$REVERSED_ID" ]; then
+              /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:1 string $REVERSED_ID" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:1 $REVERSED_ID" ios/App/App/Info.plist
+            fi
+            ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.first; g = p.main_group.find_subpath("App", true); f = g.new_reference("GoogleService-Info.plist"); t.resources_build_phase.add_file_reference(f); p.save'
+          fi
+
           python3 - <<'PY'
           p = "ios/App/App/AppDelegate.swift"
           s = open(p).read()
           if "import AVFoundation" not in s:
-              s = s.replace("import Capacitor", "import Capacitor\nimport AVFoundation", 1)
-          if "AVAudioSession.sharedInstance().setCategory(.ambient" not in s:
+              s = s.replace(
+                  "import Capacitor",
+                  "import Capacitor\nimport AVFoundation\n"
+                  "#if canImport(FirebaseCore)\nimport FirebaseCore\n#endif\n"
+                  "#if canImport(GoogleSignIn)\nimport GoogleSignIn\n#endif",
+                  1,
+              )
+          if "FirebaseApp.configure()" not in s:
               s = s.replace(
                   "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {",
                   "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
+                  "        #if canImport(FirebaseCore)\n"
+                  "        if Bundle.main.path(forResource: \"GoogleService-Info\", ofType: \"plist\") != nil {\n"
+                  "            FirebaseApp.configure()\n"
+                  "        }\n"
+                  "        #endif\n"
                   "        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])\n"
                   "        try? AVAudioSession.sharedInstance().setActive(true)",
+                  1,
+              )
+          if "GIDSignIn.sharedInstance.handle(url)" not in s:
+              s = s.replace(
+                  "return ApplicationDelegateProxy.shared.application(app, open: url, options: options)",
+                  "#if canImport(GoogleSignIn)\n"
+                  "        if GIDSignIn.sharedInstance.handle(url) {\n"
+                  "            return true\n"
+                  "        }\n"
+                  "        #endif\n"
+                  "        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)",
                   1,
               )
           open(p, "w").write(s)
