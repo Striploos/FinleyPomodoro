@@ -712,6 +712,18 @@
     </div>
   </div>
 
+  <!-- Desktop Browser OAuth Prompt (triggered by user click -> zero popup block, zero loop) -->
+  <div id="desktopAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 modal-panel">
+      <div class="text-4xl">🦈</div>
+      <h2 class="text-lg font-bold">Connexion à FlowPomodoro PC</h2>
+      <p class="text-xs opacity-75">Cliquez ci-dessous pour autoriser la connexion Google et revenir automatiquement sur l'application PC.</p>
+      <button id="desktopAuthConfirmBtn" type="button" class="tap-target w-full py-3 rounded-full bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
+        <span>G</span> Continuer avec Google
+      </button>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-20 right-4 z-50 apple-glass px-4 py-3 rounded-2xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
 
@@ -1779,44 +1791,20 @@
     const desktopPort = params.get("desktopAuthPort");
     const desktopState = params.get("desktopAuthState");
     if (desktopPort && desktopState && !window.FlowPomodoroDesktop?.isDesktop) {
-      sessionStorage.setItem("fp_desktop_auth", JSON.stringify({ port: desktopPort, state: desktopState }));
-      (async () => {
+      const modal = document.getElementById("desktopAuthModal");
+      modal.classList.remove("hidden");
+      document.getElementById("desktopAuthConfirmBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("desktopAuthConfirmBtn");
+        btn.disabled = true;
         try {
-          const redir = await getRedirectResult(fb.auth).catch(() => null);
-          if (redir) {
-            const cred = GoogleAuthProvider.credentialFromResult(redir);
-            if (cred?.idToken || cred?.accessToken) {
-              sessionStorage.removeItem("fp_desktop_auth");
-              location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred.idToken || "")}&access_token=${encodeURIComponent(cred.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
-              return;
-            }
-          }
-          const provider = new GoogleAuthProvider();
-          const res = await signInWithPopup(fb.auth, provider).catch(async (e) => {
-            if (e.code === "auth/popup-blocked") {
-              await signInWithRedirect(fb.auth, provider);
-              return null;
-            }
-            throw e;
-          });
-          if (res) {
-            const cred = GoogleAuthProvider.credentialFromResult(res);
-            sessionStorage.removeItem("fp_desktop_auth");
-            location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
-          }
+          const res = await signInWithPopup(fb.auth, new GoogleAuthProvider());
+          const cred = GoogleAuthProvider.credentialFromResult(res);
+          location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
         } catch (err) {
+          btn.disabled = false;
           showToast("Connexion Google : " + (err.message || err.code));
         }
-      })();
-    } else if (sessionStorage.getItem("fp_desktop_auth") && !window.FlowPomodoroDesktop?.isDesktop) {
-      const saved = JSON.parse(sessionStorage.getItem("fp_desktop_auth") || "{}");
-      getRedirectResult(fb.auth).then((redir) => {
-        if (redir && saved.port && saved.state) {
-          const cred = GoogleAuthProvider.credentialFromResult(redir);
-          sessionStorage.removeItem("fp_desktop_auth");
-          location.href = `http://127.0.0.1:${encodeURIComponent(saved.port)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(saved.state)}`;
-        }
-      }).catch(() => {});
+      });
     }
 
     // ---- AUTO-DETECT DOWNLOAD MODAL & DIRECT ANDROID APK (NojiFlow style) ----
