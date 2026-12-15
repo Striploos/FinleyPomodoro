@@ -47,7 +47,7 @@ function startLocalServer() {
 
 async function createWindow() {
   const port = await startLocalServer();
-  const baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = `http://localhost:${port}`;
 
   mainWindow = new BrowserWindow({
     width: 1180,
