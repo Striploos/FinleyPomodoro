@@ -3,7 +3,6 @@
   "appName": "FlowPomodoro",
   "webDir": "www",
   "packageClassList": [
-    "FirebaseAuthenticationPlugin",
     "BrowserPlugin",
     "LocalNotificationsPlugin"
   ],
