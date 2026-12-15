@@ -25,7 +25,7 @@ function startLocalServer() {
       const reqPath = (req.url || '/').split('?')[0];
       const rel = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
       const fullPath = path.resolve(WWW_DIR, rel);
-      if (!fullPath.startsWith(WWW_DIR)) {
+      if (fullPath !== WWW_DIR && !fullPath.startsWith(WWW_DIR + path.sep)) {
         res.writeHead(403);
         return res.end('Forbidden');
       }

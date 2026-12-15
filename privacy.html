@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Confidentialité &amp; RGPD — FlowPomodoro</title>
+  <link rel="canonical" href="https://striploos.github.io/FlowPomodoro/privacy.html" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
@@ -11,9 +12,9 @@
     <div class="flex items-center justify-between border-b border-slate-800 pb-6">
       <div>
         <h1 class="text-3xl font-bold text-sky-400">Confidentialité &amp; RGPD</h1>
-        <p class="text-slate-400 mt-1">FlowPomodoro — Dernière mise à jour : Décembre 2026</p>
+        <p class="text-slate-400 mt-1">FlowPomodoro — Dernière mise à jour : 15 décembre 2026</p>
       </div>
-      <a href="./index.html" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
+      <a href="./index.html" class="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
         Retour à l'app
       </a>
     </div>
@@ -21,38 +22,54 @@
     <section class="space-y-3">
       <h2 class="text-xl font-semibold text-sky-300">1. Données collectées et finalité</h2>
       <p class="text-slate-300 leading-relaxed">
-        FlowPomodoro fonctionne selon le principe de minimisation des données (RGPD Art. 5). Les données suivantes sont traitées uniquement pour fournir le service de minuteur Pomodoro, l'aquarium virtuel, les statistiques et la synchronisation multi-appareils :
+        FlowPomodoro applique le principe de minimisation des données (RGPD Art. 5). Les données traitées servent uniquement au fonctionnement du minuteur Pomodoro, de l'aquarium, des statistiques et de la synchronisation multi-appareils :
       </p>
       <ul class="list-disc pl-6 text-slate-300 space-y-1">
         <li><strong>Authentification (Firebase Auth)</strong> : adresse e-mail, identifiant unique (UID) et nom d'affichage (via Google Sign-In ou e-mail/mot de passe).</li>
-        <li><strong>Progression &amp; Aquarium (Cloud Firestore)</strong> : sessions de focus/pleine conscience, poissons obtenus, série quotidienne (streak), préférences sonores et thème.</li>
+        <li><strong>Progression &amp; Aquarium (Cloud Firestore, région <code>eur3</code> Europe)</strong> : sessions de focus/pleine conscience, poissons obtenus, série quotidienne, préférences sonores et thème.</li>
         <li><strong>Calendrier (Google / Apple)</strong> : uniquement sur action explicite de l'utilisateur pour créer un créneau de focus. Aucun accès en lecture à vos autres événements privés.</li>
-        <li><strong>Santé / Pleine conscience (Apple HealthKit sur iOS)</strong> : écriture locale des minutes de pleine conscience dans Apple Santé uniquement après votre autorisation explicite dans iOS. Aucune donnée de santé n'est revendue ni envoyée à des tiers publicitaires.</li>
+        <li><strong>Santé / Pleine conscience (Apple HealthKit sur iOS, Google Health Connect sur Android)</strong> : écriture locale sur l'appareil uniquement après autorisation explicite. Aucune donnée de santé n'est transmise à des tiers publicitaires.</li>
       </ul>
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-xl font-semibold text-sky-300">2. Stockage local et sécurité</h2>
+      <h2 class="text-xl font-semibold text-sky-300">2. Intelligence Artificielle</h2>
       <p class="text-slate-300 leading-relaxed">
-        Vos données sont d'abord enregistrées localement sur votre appareil (<code>localStorage</code>) pour un fonctionnement hors-ligne immédiat. Lorsque vous connectez un compte, elles sont chiffrées en transit (TLS) et protégées dans Cloud Firestore par des règles strictes (<code>firestore.rules</code>) limitant strictement la lecture et l'écriture à votre propre UID.
+        FlowPomodoro n'utilise <strong>aucune intelligence artificielle générative</strong> et ne transmet aucune de vos données personnelles à des modèles d'IA tiers.
       </p>
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-xl font-semibold text-sky-300">3. Vos droits RGPD</h2>
+      <h2 class="text-xl font-semibold text-sky-300">3. Sous-traitants &amp; Services tiers</h2>
       <ul class="list-disc pl-6 text-slate-300 space-y-1">
-        <li><strong>Droit d'accès et de portabilité (Art. 15 &amp; 20)</strong> : exportez l'intégralité de vos données au format JSON depuis <em>Profil → Confidentialité &amp; RGPD → Exporter</em>.</li>
-        <li><strong>Droit de rectification (Art. 16)</strong> : modifiez votre nom, objectif et préférences à tout moment dans votre profil.</li>
-        <li><strong>Droit à l'effacement (Art. 17)</strong> : supprimez définitivement votre compte Firebase, vos documents Firestore (profil, aquarium, sessions) et vos données locales en un clic depuis <em>Profil → Supprimer mon compte</em>.</li>
-        <li><strong>Aucun traceur publicitaire</strong> : FlowPomodoro n'utilise aucun SDK publicitaire ni cookie de suivi tiers.</li>
+        <li><strong>Google LLC / Firebase (<code>flowpomodoro-2026</code>)</strong> : authentification (Firebase Auth) et base de données Cloud Firestore hébergée en Europe (<code>eur3</code>).</li>
+        <li><strong>GitHub Inc. (GitHub Pages)</strong> : hébergement statique de l'application Web/PWA.</li>
+        <li><strong>Google Fonts &amp; Tailwind CSS CDN</strong> : chargement des polices (<code>Inter</code>) et styles CSS.</li>
+        <li><strong>Apple HealthKit / Google Health Connect</strong> : API de santé locales sur iOS et Android (uniquement si activées par l'utilisateur).</li>
       </ul>
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-xl font-semibold text-sky-300">4. Contact</h2>
+      <h2 class="text-xl font-semibold text-sky-300">4. Stockage local, Cookies &amp; Sécurité</h2>
+      <p class="text-slate-300 leading-relaxed">
+        FlowPomodoro ne dépose <strong>aucun cookie publicitaire ou de suivi</strong>. Seul le stockage local (<code>localStorage</code>) strictement nécessaire au fonctionnement hors-ligne est utilisé. Les données cloud sont chiffrées en transit (TLS) et protégées par les règles strictes <code>firestore.rules</code> et <code>storage.rules</code> (accès limité au propriétaire authentifié).
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold text-sky-300">5. Vos droits RGPD</h2>
+      <ul class="list-disc pl-6 text-slate-300 space-y-1">
+        <li><strong>Accès &amp; portabilité (Art. 15 &amp; 20)</strong> : export complet au format JSON depuis <em>Profil → Exporter (JSON)</em>.</li>
+        <li><strong>Rectification (Art. 16)</strong> : modification de vos préférences à tout moment dans votre profil.</li>
+        <li><strong>Effacement réel (Art. 17)</strong> : suppression définitive de votre compte Firebase, de tous vos documents Firestore (profil, aquarium, sessions) et de vos données locales en un clic depuis <em>Profil → Supprimer compte</em>.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold text-sky-300">6. Contact</h2>
       <p class="text-slate-300">
-        Pour toute question relative à la protection de vos données ou à la sécurité : utilisez l'onglet
-        <a href="https://github.com/Striploos/FlowPomodoro/security" class="text-sky-400 underline">Security du dépôt GitHub</a>.
+        Pour toute question relative à vos données ou à la sécurité :
+        <a href="https://github.com/Striploos/FlowPomodoro/security" class="text-sky-400 underline">onglet Security du dépôt GitHub</a>.
       </p>
     </section>
   </main>
