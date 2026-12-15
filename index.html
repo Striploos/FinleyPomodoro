@@ -1264,21 +1264,7 @@
         const fishSnap = await getDocs(collection(fb.db, `artifacts/${APP_ID}/users/${uid}/aquarium`));
         if (!fishSnap.empty) state.fish = fishSnap.docs.map((d) => d.data()).sort((a, b) => b.earnedAt - a.earnedAt);
         saveState();
-        // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
-    renderAll();
+        renderAll();
       } catch {}
     }
 
@@ -1332,21 +1318,7 @@
         b.addEventListener("click", () => {
           state.profile.fishAvatar = b.dataset.fish;
           saveState();
-          // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
-    renderAll();
+          renderAll();
         });
       });
 
@@ -1659,21 +1631,7 @@
       }
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
-      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
-    renderAll();
+      renderAll();
       showToast("🗑️ Compte et données supprimés (RGPD).");
     });
 
@@ -1862,20 +1820,6 @@
       if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
     }
 
-    // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
     // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
     const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
     if (isNativeApp) {

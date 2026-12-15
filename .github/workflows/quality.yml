@@ -19,5 +19,6 @@ jobs:
       - run: node --check scripts/sync-web.mjs
       - run: node --check desktop/main.js
       - run: node --check desktop/preload.js
+      - run: node -e 'const fs=require("fs");const s=fs.readFileSync("index.html","utf8");const a=s.lastIndexOf("<script type=\"module\">")+22;const b=s.lastIndexOf("</script>");fs.writeFileSync("/tmp/fp_check.mjs",s.slice(a,b));' && node --check /tmp/fp_check.mjs
       - run: node scripts/sync-web.mjs .
       - run: test -f www/index.html && test -f www/privacy.html && test -f firestore.rules && test -f storage.rules
