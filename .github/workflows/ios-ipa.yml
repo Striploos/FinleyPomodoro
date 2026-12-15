@@ -61,15 +61,22 @@ jobs:
             sleep 5
           done
           grep -q "GoogleSignIn" ios/App/Podfile.lock
-      - name: Configurer Firebase Google Sign-In, AudioSession & Info.plist
+      - name: Configurer Firebase Google Sign-In, Ponts Natifs (Calendrier/Santé/Widgets) & Info.plist
         env:
           PLIST_CONTENT: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: |
+          cp native/ios/FlowBridges.swift ios/App/App/FlowBridges.swift
+          ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.first; g = p.main_group.find_subpath("App", true); f = g.new_reference("FlowBridges.swift"); t.source_build_phase.add_file_reference(f); p.save'
+
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.flowpomodoro.app" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 com.flowpomodoro.app" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Ajoute vos sessions de focus à votre calendrier." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsWriteOnlyAccessUsageDescription string Ajoute vos sessions de focus à Apple Calendrier." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsFullAccessUsageDescription string Ajoute vos sessions de focus à Apple Calendrier." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string Enregistre vos minutes de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string Lit votre statut de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
 
           if [ -n "$PLIST_CONTENT" ]; then
             printf '%s\n' "$PLIST_CONTENT" > ios/App/App/GoogleService-Info.plist
@@ -102,8 +109,15 @@ jobs:
                   "            FirebaseApp.configure()\n"
                   "        }\n"
                   "        #endif\n"
-                  "        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])\n"
-                  "        try? AVAudioSession.sharedInstance().setActive(true)",
+                  "        FlowNativeBridge.shared.configureAudioSession()\n"
+                  "        FlowNativeBridge.shared.attach(to: self.window)",
+                  1,
+              )
+          if "FlowNativeBridge.shared.attach" in s and "func applicationDidBecomeActive" in s:
+              s = s.replace(
+                  "func applicationDidBecomeActive(_ application: UIApplication) {",
+                  "func applicationDidBecomeActive(_ application: UIApplication) {\n"
+                  "        FlowNativeBridge.shared.attach(to: self.window)",
                   1,
               )
           if "GIDSignIn.sharedInstance.handle(url)" not in s:

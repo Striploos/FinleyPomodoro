@@ -1089,21 +1089,7 @@
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
-      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
-    renderAll();
+      renderAll();
     }
 
     function abandonSession() {
@@ -1136,21 +1122,7 @@
       timer.startedAt = null;
       timer.remainingSeconds = timer.plannedMinutes * 60;
       saveState();
-      // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
-    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
-    if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
-    } else {
-      document.getElementById("webFloatingActions")?.classList.remove("hidden");
-      window.addEventListener("scroll", () => {
-        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
-      }, { passive: true });
-    }
-    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
-    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
-
-    setDuration(timer.plannedMinutes, false);
-    renderAll();
+      renderAll();
     }
 
     function toggleStartPause() {
@@ -1186,25 +1158,39 @@
       } catch {}
     }
 
+    window.addEventListener("fp-native-status", (e) => {
+      const d = e?.detail;
+      if (d?.message) showToast((d.ok ? "✅ " : "ℹ️ ") + d.message);
+    });
+
     function openGoogleCalendar() {
       const now = new Date(), end = new Date(now.getTime() + timer.plannedMinutes * 60000);
       const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🦈 FlowPomodoro — Focus")}&dates=${fmt(now)}/${fmt(end)}`, "_blank", "noopener,noreferrer");
+      const cat = CATEGORY_META[state.settings.activeCategory || "focus"]?.label || "Focus";
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("🦈 FlowPomodoro — " + cat)}&dates=${fmt(now)}/${fmt(end)}&details=${encodeURIComponent("Session FlowPomodoro (" + timer.plannedMinutes + " min)")}`;
+      if (window.Capacitor?.Plugins?.Browser?.open) {
+        window.Capacitor.Plugins.Browser.open({ url }).catch(() => window.open(url, "_blank", "noopener,noreferrer"));
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+      showToast("📆 Ouverture de Google Calendar...");
     }
 
     function exportAppleCalendarIcs() {
       const now = new Date(), end = new Date(now.getTime() + timer.plannedMinutes * 60000);
       const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const cat = CATEGORY_META[state.settings.activeCategory || "focus"]?.label || "Focus";
       if (window.webkit?.messageHandlers?.FlowCalendarBridge) {
-        window.webkit.messageHandlers.FlowCalendarBridge.postMessage({ title: "FlowPomodoro — Focus", startDate: now.toISOString(), endDate: end.toISOString() });
-        showToast("🍎 Événement envoyé à Apple Calendrier.");
+        window.webkit.messageHandlers.FlowCalendarBridge.postMessage({ title: "FlowPomodoro — " + cat, startDate: now.toISOString(), endDate: end.toISOString() });
+        showToast("🍎 Demande d'ajout à Apple Calendrier...");
         return;
       }
-      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FlowPomodoro//FR", "BEGIN:VEVENT", `UID:${Date.now()}@flowpomodoro.app`, `DTSTAMP:${fmt(now)}`, `DTSTART:${fmt(now)}`, `DTEND:${fmt(end)}`, "SUMMARY:FlowPomodoro — Focus", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FlowPomodoro//FR", "BEGIN:VEVENT", `UID:${Date.now()}@flowpomodoro.app`, `DTSTAMP:${fmt(now)}`, `DTSTART:${fmt(now)}`, `DTEND:${fmt(end)}`, `SUMMARY:FlowPomodoro — ${cat}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
       a.download = "flowpomodoro-focus.ics";
       a.click();
+      showToast("📅 Fichier .ics téléchargé pour Apple Calendrier.");
     }
 
     // ---- NOTIFICATIONS & WIDGET BRIDGE ----
@@ -1521,8 +1507,17 @@
     document.getElementById("logMindfulBtn").addEventListener("click", () => { state.stats.mindfulMinutes += 5; syncHealthMindful(5); saveState(); renderAll(); showToast("🧘 +5 min de pleine conscience !"); });
     document.getElementById("healthSyncToggle").addEventListener("change", (e) => { state.settings.healthSyncEnabled = e.target.checked; saveState(); });
     document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
-      if (window.FlowAndroidHealth?.requestHealthPermissions) { window.FlowAndroidHealth.requestHealthPermissions(); showToast("🤖 Demande Health Connect envoyée !"); return; }
-      syncHealthMindful(1); showToast("🍏 Requête Santé envoyée (iOS HealthKit / Android Health Connect).");
+      if (window.FlowAndroidHealth?.requestHealthPermissions) {
+        window.FlowAndroidHealth.requestHealthPermissions();
+        showToast("🤖 Demande d'autorisation Health Connect / Samsung Health envoyée !");
+        return;
+      }
+      if (window.webkit?.messageHandlers?.FlowHealthBridge) {
+        window.webkit.messageHandlers.FlowHealthBridge.postMessage({ action: "logMindfulMinutes", minutes: 1, startDate: new Date(Date.now() - 60000).toISOString(), endDate: new Date().toISOString() });
+        showToast("🍏 Demande d'autorisation Apple Santé envoyée...");
+        return;
+      }
+      showToast("ℹ️ Apple Santé & Google Health Connect sont actifs sur les applications mobiles iOS et Android.");
     });
 
     document.getElementById("addGoogleCalBtn").addEventListener("click", openGoogleCalendar);
@@ -1867,6 +1862,20 @@
       if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
     }
 
+    // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
+    const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
+    if (isNativeApp) {
+      document.getElementById("faqSection")?.classList.add("hidden");
+    } else {
+      document.getElementById("webFloatingActions")?.classList.remove("hidden");
+      window.addEventListener("scroll", () => {
+        document.getElementById("backToTopBtn")?.classList.toggle("hidden", window.scrollY < 180);
+      }, { passive: true });
+    }
+    document.getElementById("contactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.remove("hidden"));
+    document.getElementById("closeContactBtn")?.addEventListener("click", () => document.getElementById("contactModal").classList.add("hidden"));
+
+    setDuration(timer.plannedMinutes, false);
     // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
     const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
     if (isNativeApp) {
