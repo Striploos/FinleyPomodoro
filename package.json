@@ -8,7 +8,6 @@
     "test:rules": "echo 'Run firebase emulators:exec for Firestore rules testing'"
   },
   "dependencies": {
-    "@capacitor-firebase/authentication": "^7.0.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/browser": "^7.0.0",
