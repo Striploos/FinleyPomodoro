@@ -1717,9 +1717,10 @@
       try {
         const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
         if (window.FlowPomodoroDesktop?.googleSignIn) {
+          showToast("Ouverture de Google dans votre navigateur...");
           const res = await window.FlowPomodoroDesktop.googleSignIn();
-          if (res?.idToken) {
-            const cred = GoogleAuthProvider.credential(res.idToken, res.accessToken || null);
+          if (res?.idToken || res?.accessToken) {
+            const cred = GoogleAuthProvider.credential(res.idToken || null, res.accessToken || null);
             await signInWithCredential(fb.auth, cred);
             showToast("Connecté avec Google !");
             return;
@@ -1773,6 +1774,50 @@
     }
     if (Object.keys(utm).length) sessionStorage.setItem("fp_utm", JSON.stringify(utm));
     if (params.get("focus") === "start" || params.get("action") === "toggle") toggleStartPause();
+
+    // Desktop browser OAuth bridge (?desktopAuthPort=...&desktopAuthState=...)
+    const desktopPort = params.get("desktopAuthPort");
+    const desktopState = params.get("desktopAuthState");
+    if (desktopPort && desktopState && !window.FlowPomodoroDesktop?.isDesktop) {
+      sessionStorage.setItem("fp_desktop_auth", JSON.stringify({ port: desktopPort, state: desktopState }));
+      (async () => {
+        try {
+          const redir = await getRedirectResult(fb.auth).catch(() => null);
+          if (redir) {
+            const cred = GoogleAuthProvider.credentialFromResult(redir);
+            if (cred?.idToken || cred?.accessToken) {
+              sessionStorage.removeItem("fp_desktop_auth");
+              location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred.idToken || "")}&access_token=${encodeURIComponent(cred.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
+              return;
+            }
+          }
+          const provider = new GoogleAuthProvider();
+          const res = await signInWithPopup(fb.auth, provider).catch(async (e) => {
+            if (e.code === "auth/popup-blocked") {
+              await signInWithRedirect(fb.auth, provider);
+              return null;
+            }
+            throw e;
+          });
+          if (res) {
+            const cred = GoogleAuthProvider.credentialFromResult(res);
+            sessionStorage.removeItem("fp_desktop_auth");
+            location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
+          }
+        } catch (err) {
+          showToast("Connexion Google : " + (err.message || err.code));
+        }
+      })();
+    } else if (sessionStorage.getItem("fp_desktop_auth") && !window.FlowPomodoroDesktop?.isDesktop) {
+      const saved = JSON.parse(sessionStorage.getItem("fp_desktop_auth") || "{}");
+      getRedirectResult(fb.auth).then((redir) => {
+        if (redir && saved.port && saved.state) {
+          const cred = GoogleAuthProvider.credentialFromResult(redir);
+          sessionStorage.removeItem("fp_desktop_auth");
+          location.href = `http://127.0.0.1:${encodeURIComponent(saved.port)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(saved.state)}`;
+        }
+      }).catch(() => {});
+    }
 
     // ---- AUTO-DETECT DOWNLOAD MODAL & DIRECT ANDROID APK (NojiFlow style) ----
     function initDownloadButton() {

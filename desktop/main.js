@@ -33,7 +33,8 @@ function startLocalServer() {
 
       // Loopback OAuth2 callback (/oauth/callback)
       if (reqUrl.pathname === '/oauth/callback') {
-        const code = reqUrl.searchParams.get('code');
+        const idToken = reqUrl.searchParams.get('id_token') || '';
+        const accessToken = reqUrl.searchParams.get('access_token') || '';
         const state = reqUrl.searchParams.get('state');
         const err = reqUrl.searchParams.get('error');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -42,8 +43,8 @@ function startLocalServer() {
           clearTimeout(pendingOAuth.timer);
           const { resolve: ok, reject: fail } = pendingOAuth;
           pendingOAuth = null;
-          if (err || !code) fail(new Error(err || 'Code OAuth2 manquant.'));
-          else ok({ code });
+          if (err || (!idToken && !accessToken)) fail(new Error(err || 'Jeton Google manquant.'));
+          else ok({ idToken: idToken || null, accessToken: accessToken || null });
         }
         return;
       }
@@ -129,9 +130,6 @@ ipcMain.handle('fp-google-oauth', async (event) => {
   if (!baseUrl || !senderUrl.startsWith(baseUrl)) {
     throw new Error('Origine IPC non autorisée.');
   }
-  if (!DESKTOP_OAUTH_CLIENT_ID) {
-    return { fallbackPopup: true };
-  }
 
   if (pendingOAuth) {
     clearTimeout(pendingOAuth.timer);
@@ -139,22 +137,12 @@ ipcMain.handle('fp-google-oauth', async (event) => {
     pendingOAuth = null;
   }
 
-  const codeVerifier = crypto.randomBytes(32).toString('base64url');
-  const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
   const state = crypto.randomBytes(16).toString('hex');
-  const redirectUri = `http://127.0.0.1:${localPort}/oauth/callback`;
+  const authUrl = new URL('https://striploos.github.io/FlowPomodoro/');
+  authUrl.searchParams.set('desktopAuthPort', String(localPort));
+  authUrl.searchParams.set('desktopAuthState', state);
 
-  const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  authUrl.searchParams.set('client_id', DESKTOP_OAUTH_CLIENT_ID);
-  authUrl.searchParams.set('redirect_uri', redirectUri);
-  authUrl.searchParams.set('response_type', 'code');
-  authUrl.searchParams.set('scope', 'openid email profile');
-  authUrl.searchParams.set('code_challenge', codeChallenge);
-  authUrl.searchParams.set('code_challenge_method', 'S256');
-  authUrl.searchParams.set('state', state);
-  authUrl.searchParams.set('prompt', 'select_account');
-
-  const codePromise = new Promise((resolve, reject) => {
+  const tokenPromise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       if (pendingOAuth && pendingOAuth.state === state) {
         pendingOAuth = null;
@@ -165,27 +153,7 @@ ipcMain.handle('fp-google-oauth', async (event) => {
   });
 
   await shell.openExternal(authUrl.toString());
-  const { code } = await codePromise;
-
-  const params = new URLSearchParams({
-    client_id: DESKTOP_OAUTH_CLIENT_ID,
-    code,
-    code_verifier: codeVerifier,
-    redirect_uri: redirectUri,
-    grant_type: 'authorization_code'
-  });
-  if (DESKTOP_OAUTH_CLIENT_SECRET) params.set('client_secret', DESKTOP_OAUTH_CLIENT_SECRET);
-
-  const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params.toString()
-  });
-  const tokenData = await tokenResp.json().catch(() => ({}));
-  if (!tokenResp.ok || !tokenData.id_token) {
-    throw new Error(tokenData.error_description || tokenData.error || 'Échec échange OAuth2 Google.');
-  }
-  return { idToken: tokenData.id_token, accessToken: tokenData.access_token || null };
+  return await tokenPromise;
 });
 
 ipcMain.on('fp-notify', (_event, { title, body }) => {
