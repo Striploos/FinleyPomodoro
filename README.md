@@ -5,7 +5,7 @@
 <h1 align="center">FlowPomodoro</h1>
 
 <p align="center">
-  Pomodoro Aquarium avec mascotte requin façon Duolingo, pleine conscience (Apple Santé iOS), calendriers Google &amp; Apple, widgets et conformité RGPD.
+  Pomodoro Aquarium avec mascotte requin façon Duolingo, pleine conscience (Apple Santé iOS &amp; Google Health Connect Android), calendriers Google &amp; Apple, widgets et conformité RGPD.
   Disponible sur Web/PWA, iOS, iPadOS, Android, Linux, macOS et Windows.
 </p>
 
@@ -17,38 +17,29 @@
 
 ---
 
-## Fonctionnalités principales
+## Téléchargements
 
-- **Aquarium évolutif** : chaque Pomodoro réussi fait apparaître un poisson aléatoire (`common`, `rare`, `epic`, `legendary`). Tout abandon laisse un poisson mort dans l'aquarium.
-- **Mascotte Requin (Finley) façon Duolingo** : humeurs dynamiques, rappels motivants, compteur de série (*streak*) et **gels de série** (*streak freeze*).
-- **Durée 100 % libre** : minuteur personnalisable de 1 à 180 min + préréglages rapides + modes *Focus*, *Pause* et *Pleine conscience*.
-- **Authentification & Firebase dédié** : connexion Google Sign-In ou e-mail/mot de passe, mode hors-ligne immédiat et synchronisation Cloud Firestore protégée par [firestore.rules](firestore.rules) et [storage.rules](storage.rules).
-- **Calendriers Google & Apple** : ajout direct sur Google Calendar et export `.ics` / pont natif iOS EventKit pour Apple Calendrier.
-- **Santé & Pleine conscience** : respiration guidée + enregistrement des minutes de pleine conscience dans **Apple Santé (HealthKit)** sur iOS.
-- **Statistiques & Notifications** : suivi quotidien, graphique 7 jours, historique des sessions et notifications locales/Web.
-- **Sound Design** : ambiance sonore procédurale (Océan, Bulles, Pluie, Abysses) + effets sonores WAV respectant le mode silencieux.
-- **Widgets & Multi-plateforme** : WidgetKit (iOS/iPadOS), AppWidget (Android), mini-widget flottant (Web/Desktop Electron).
-- **RGPD** : bannière de consentement, export JSON complet et suppression définitive du compte et des données.
+Les dernières versions compilées sont publiées automatiquement dans la section [GitHub Releases](https://github.com/Striploos/FlowPomodoro/releases/latest).
+
+| Plateforme | Format | Téléchargement direct | Emplacement |
+| --- | --- | --- | --- |
+| **Web / PWA** | Navigateur | [striploos.github.io/FlowPomodoro](https://striploos.github.io/FlowPomodoro/) | GitHub Pages |
+| **iPhone & iPad** | `.ipa` (HealthKit + WidgetKit) | [FlowPomodoro.ipa](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.ipa) | Dernière Release |
+| **Android** | `.apk` (Health Connect + AppWidget) | [FlowPomodoro.apk](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.apk) | Dernière Release |
+| **Linux** | `.AppImage` | [FlowPomodoro-Linux-x86_64.AppImage](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage) | Dernière Release |
+| **Linux (Arch / Manjaro)** | `.pacman` | [FlowPomodoro-Linux-x64.pacman](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman) | Dernière Release |
+| **Linux (Debian / Ubuntu)** | `.deb` | [FlowPomodoro-Linux-amd64.deb](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb) | Dernière Release |
+| **macOS** | `.dmg` (Apple Silicon & Intel) | [FlowPomodoro-macOS-universal.dmg](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg) | Dernière Release |
+| **Windows** | `.exe` (Installeur x64) | [FlowPomodoro-Windows-x64.exe](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe) | Dernière Release |
 
 ---
 
-## Architecture du dépôt
+## Fonctionnalités principales
 
-```text
-.
-├── index.html                  # Application principale (SPA / PWA)
-├── i18n.js                     # Traductions (FR / EN)
-├── privacy.html                # Politique de confidentialité & RGPD
-├── sfx/                        # Effets sonores WAV
-├── assets/ & icons/            # Icônes & manifest PWA
-├── desktop/                    # Wrapper Electron (Linux, macOS, Windows)
-├── native/
-│   ├── ios/                    # Ponts HealthKit, EventKit, WidgetKit
-│   └── android/                # AppWidgetProvider Android
-├── scripts/
-│   ├── sync-web.mjs            # Synchronisation vers www/ et desktop/
-│   └── MainActivity.java       # Bridge Android Widget
-├── firestore.rules             # Règles de sécurité Firestore
-├── storage.rules               # Règles de sécurité Storage
-└── .github/workflows/          # Pipelines CI/CD & CodeQL
-```
+- **Aquarium évolutif** : chaque Pomodoro réussi fait apparaître un poisson aléatoire (`common`, `rare`, `epic`, `legendary`, `mythic`) dont la taille et la rareté augmentent avec la série. Tout abandon laisse un poisson mort.
+- **Mascotte Requin (Finley) façon Duolingo** : humeurs dynamiques, compteur de série (*streak*) et gels de série.
+- **Durée 100 % libre** : cliquez directement sur le minuteur circulaire pour régler de 1 à 180 min (*Focus*, *Pause*, *Pleine conscience*).
+- **Authentification & Firebase dédié (`flowpomodoro-2026`)** : Google Sign-In ou e-mail/mot de passe, mode hors-ligne immédiat et synchronisation Cloud Firestore protégée par [firestore.rules](firestore.rules) et [storage.rules](storage.rules).
+- **Santé & Calendriers** : Apple Santé (HealthKit iOS) & Google Health Connect (Android), Google Calendar & Apple Calendar (`.ics` / EventKit).
+- **Wrapped de fin d'année & Notifications** : bilan annuel complet + notifications de cumul hebdomadaire et mensuel.
+- **RGPD** : export JSON, effacement réel des sous-collections Firestore et politique détaillée dans [privacy.html](privacy.html).

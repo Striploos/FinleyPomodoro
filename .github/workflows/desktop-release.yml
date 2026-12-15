@@ -1,10 +1,17 @@
 name: Build Desktop Releases
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
-    paths-ignore: ["**.md"]
-  workflow_dispatch:
+    paths-ignore: ["FlowPomodoro.ipa", "FlowPomodoro.apk", "**.md"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -13,10 +20,13 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
+            platform: linux
             cmd: npm run build:linux
           - os: macos-latest
+            platform: macos
             cmd: npm run build:mac
           - os: windows-latest
+            platform: windows
             cmd: npm run build:win
     runs-on: ${{ matrix.os }}
     steps:
@@ -24,15 +34,46 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libarchive-tools
-      - run: cd desktop && npm install && ${{ matrix.cmd }}
+      - if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools zstd
+      - working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm install --no-audit --no-fund && ${{ matrix.cmd }}
       - uses: actions/upload-artifact@v4
         with:
-          name: FlowPomodoro-${{ matrix.os }}
+          name: desktop-${{ matrix.platform }}
           path: |
             desktop/dist/*.AppImage
             desktop/dist/*.deb
             desktop/dist/*.pacman
             desktop/dist/*.dmg
             desktop/dist/*.exe
+
+  publish-release:
+    needs: build
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publier les installeurs dans la GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(ls -A release-assets 2>/dev/null)" ]; then
+            echo "Aucun installeur généré."
+            exit 0
+          fi
+          TAG=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || echo "v1.0.0")
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "${{ github.repository }}" \
+              --title "FlowPomodoro $TAG" \
+              --notes "Installeurs FlowPomodoro pour Linux (.AppImage, .deb, Arch .pacman), macOS (.dmg universel), Windows (.exe), iOS (.ipa) et Android (.apk)." \
+              --latest
+          fi

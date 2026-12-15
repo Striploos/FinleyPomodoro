@@ -1,0 +1,86 @@
+name: Compiler l'IPA iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths-ignore: ["FlowPomodoro.ipa", "FlowPomodoro.apk", "**.md"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/sync-web.mjs .
+      - name: Installer Capacitor iOS et configurer Podfile
+        run: |
+          npm install --legacy-peer-deps
+          npx cap add ios || true
+          if [ -f assets/icon.png ]; then npx capacitor-assets generate --ios || true; fi
+          npx cap sync ios
+      - name: Configurer AudioSession, HealthKit & Info.plist
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string Enregistre vos minutes de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Ajoute vos sessions de focus à votre calendrier." ios/App/App/Info.plist || true
+          python3 - <<'PY'
+          p = "ios/App/App/AppDelegate.swift"
+          s = open(p).read()
+          if "import AVFoundation" not in s:
+              s = s.replace("import Capacitor", "import Capacitor\nimport AVFoundation", 1)
+          if "AVAudioSession.sharedInstance().setCategory(.ambient" not in s:
+              s = s.replace(
+                  "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {",
+                  "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
+                  "        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])\n"
+                  "        try? AVAudioSession.sharedInstance().setActive(true)",
+                  1,
+              )
+          open(p, "w").write(s)
+          PY
+      - name: Compiler l'application iOS
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Générer FlowPomodoro.ipa
+        run: |
+          APP_PATH=$(find ios/App/build -name "App.app" -type d | head -n 1)
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/FlowPomodoro.app
+          codesign --force --sign - --entitlements native/ios/App.entitlements "Payload/FlowPomodoro.app"
+          zip -qr FlowPomodoro.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowPomodoro-ipa
+          path: FlowPomodoro.ipa
+      - name: Publier FlowPomodoro.ipa dans la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || echo "v1.0.0")
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" FlowPomodoro.ipa --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" FlowPomodoro.ipa \
+              --repo "${{ github.repository }}" \
+              --title "FlowPomodoro $TAG" \
+              --notes "Installeurs FlowPomodoro (Web, iOS, Android, Linux, macOS, Windows)." \
+              --latest
+          fi

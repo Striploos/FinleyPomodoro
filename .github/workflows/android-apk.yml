@@ -1,10 +1,13 @@
 name: Build Android APK
 
 on:
+  workflow_dispatch:
   push:
     branches: ["main"]
-    paths-ignore: ["**.md"]
-  workflow_dispatch:
+    paths-ignore: ["FlowPomodoro.ipa", "FlowPomodoro.apk", "**.md"]
+
+permissions:
+  contents: write
 
 jobs:
   android:
@@ -18,12 +21,28 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm install --legacy-peer-deps
       - run: node scripts/sync-web.mjs .
       - run: npx cap add android && npx cap sync android
       - run: node scripts/setup-android-health.mjs android
       - run: cd android && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk FlowPomodoro.apk
       - uses: actions/upload-artifact@v4
         with:
           name: FlowPomodoro-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: FlowPomodoro.apk
+      - name: Publier FlowPomodoro.apk dans la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || echo "v1.0.0")
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" FlowPomodoro.apk --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" FlowPomodoro.apk \
+              --repo "${{ github.repository }}" \
+              --title "FlowPomodoro $TAG" \
+              --notes "Installeurs FlowPomodoro (Web, iOS, Android, Linux, macOS, Windows)." \
+              --latest
+          fi
