@@ -1716,6 +1716,15 @@
       const provider = new GoogleAuthProvider();
       try {
         const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        if (window.FlowPomodoroDesktop?.googleSignIn) {
+          const res = await window.FlowPomodoroDesktop.googleSignIn();
+          if (res?.idToken) {
+            const cred = GoogleAuthProvider.credential(res.idToken, res.accessToken || null);
+            await signInWithCredential(fb.auth, cred);
+            showToast("Connecté avec Google !");
+            return;
+          }
+        }
         if (isNative) {
           const plugin = window.Capacitor.Plugins?.FirebaseAuthentication;
           if (!plugin) throw new Error("Plugin FirebaseAuthentication indisponible.");
