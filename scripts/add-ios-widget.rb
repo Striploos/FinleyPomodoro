@@ -8,7 +8,9 @@ abort('Widget target already present') if project.targets.any? { |t| t.name == '
 
 widget = project.new_target(:app_extension, 'FlowPomodoroWidget', :ios, '17.0')
 group = project.main_group.new_group('FlowPomodoroWidget', 'FlowPomodoroWidget')
-widget.add_file_references([group.new_reference('FlowPomodoroWidget.swift')])
+activity = group.new_reference('FlowActivity.swift')
+widget.add_file_references([group.new_reference('FlowPomodoroWidget.swift'), activity])
+app.source_build_phase.add_file_reference(activity) # the app starts the Live Activity
 group.new_reference('Info.plist')
 
 app_version = app.build_configurations.first.build_settings['MARKETING_VERSION'] || '1.0'

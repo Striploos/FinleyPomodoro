@@ -27,11 +27,14 @@ import kotlin.jvm.JvmClassMappingKt;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    // Set when the widget's button opened the app; the page takes it once it has loaded.
+    static volatile String pendingWidgetAction = null;
     private ActivityResultLauncher<Set<String>> healthPermissionLauncher;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        takeWidgetAction(getIntent());
         // Phones stay upright; tablets (600dp and wider) keep rotating
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
@@ -118,9 +121,33 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // app already open: hand the tap to the page right away
+        if (takeWidgetAction(intent) && this.bridge != null) {
+            this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript("window.dispatchEvent(new Event('fp-widget-toggle'))", null));
+            pendingWidgetAction = null;
+        }
+    }
+
+    private static boolean takeWidgetAction(Intent intent) {
+        if (intent == null || !"toggle".equals(intent.getStringExtra("action"))) return false;
+        pendingWidgetAction = "toggle";
+        intent.removeExtra("action");
+        return true;
+    }
+
     private static class WidgetBridge {
         private final Context ctx;
         WidgetBridge(Context ctx) { this.ctx = ctx; }
+
+        @JavascriptInterface
+        public String takePendingAction() {
+            String a = pendingWidgetAction;
+            pendingWidgetAction = null;
+            return a == null ? "" : a;
+        }
 
         @JavascriptInterface
         public void updateWidget(String jsonPayload) {
@@ -134,6 +161,12 @@ public class MainActivity extends BridgeActivity {
                 ed.putString("activeCategory", obj.optString("activeCategory", "Focus"));
                 ed.putInt("plannedMinutes", obj.optInt("plannedMinutes", 25));
                 ed.putBoolean("isRunning", obj.optBoolean("isRunning", false));
+                ed.putBoolean("isBreak", obj.optBoolean("isBreak", false));
+                ed.putLong("endsAt", obj.optLong("endsAt", 0));
+                ed.putInt("remainingSeconds", obj.optInt("remainingSeconds", 0));
+                ed.putInt("dailyGoalMinutes", obj.optInt("dailyGoalMinutes", 50));
+                ed.putString("theme", obj.optString("theme", "ocean"));
+                ed.putString("finleySpecies", obj.optString("finleySpecies", "lagon"));
                 ed.apply();
 
                 Intent timerIntent = new Intent(ctx, FlowTimerWidgetProvider.class);

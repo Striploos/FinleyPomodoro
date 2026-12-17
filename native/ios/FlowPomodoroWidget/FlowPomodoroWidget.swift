@@ -1,6 +1,7 @@
 import WidgetKit
 import SwiftUI
 import AppIntents
+import ActivityKit
 import UserNotifications
 
 // Keys shared with FlowBridges.swift (app) through the App Group.
@@ -24,6 +25,7 @@ struct FlowEntry: TimelineEntry {
     let isBreak: Bool
     let endsAt: Date
     let remainingSeconds: Int
+    var theme: String = "ocean"
 
     var finished: Bool { isRunning && endsAt <= date }
 
@@ -44,7 +46,8 @@ struct FlowEntry: TimelineEntry {
             isRunning: d?.bool(forKey: "fp_isRunning") ?? false,
             isBreak: d?.bool(forKey: "fp_isBreak") ?? false,
             endsAt: Date(timeIntervalSince1970: (d?.double(forKey: "fp_endsAtMs") ?? 0) / 1000),
-            remainingSeconds: stored > 0 ? stored : max(1, planned) * 60
+            remainingSeconds: stored > 0 ? stored : max(1, planned) * 60,
+            theme: d?.string(forKey: "fp_theme") ?? "ocean"
         )
     }
 }
@@ -109,14 +112,30 @@ struct ToggleTimerIntent: AppIntent {
     }
 }
 
-// Same flat navy as the app icon and the Wrapped card; break gets a flat deep teal.
-private let deepWater = Color(red: 0.071, green: 0.204, blue: 0.302)   // #12344d
-private let surfaceWater = Color(red: 0.047, green: 0.231, blue: 0.231) // #0c3b3b
-private let streakOrange = Color(red: 1, green: 0.54, blue: 0.24)
-private let breakTeal = Color(red: 0.37, green: 0.92, blue: 0.83)
-
 private func hex(_ v: UInt32) -> Color {
     Color(red: Double(v >> 16 & 0xff) / 255, green: Double(v >> 8 & 0xff) / 255, blue: Double(v & 0xff) / 255)
+}
+
+private let streakOrange = hex(0xff9a3d)
+private let breakMint = hex(0x5eead4)
+
+/// The widget wears the app's theme (Océan, Abysses, Corail, Lagon); the break is always the sunlit teal.
+struct FlowPalette {
+    let bg: Color, bg2: Color, text: Color, muted: Color, accent: Color, chip: Color, onAccent: Color
+
+    static func of(_ entry: FlowEntry) -> FlowPalette {
+        if entry.isBreak {
+            return FlowPalette(bg: hex(0x1d5961), bg2: hex(0x2b7f84), text: .white, muted: .white.opacity(0.8), accent: breakMint, chip: breakMint, onAccent: hex(0x062b2a))
+        }
+        switch entry.theme {
+        case "abyss": return FlowPalette(bg: hex(0x0b1226), bg2: hex(0x0f172a), text: .white, muted: .white.opacity(0.7), accent: hex(0x60a5fa), chip: .white.opacity(0.16), onAccent: hex(0x04122b))
+        case "coral": return FlowPalette(bg: hex(0x1d1027), bg2: hex(0x261336), text: .white, muted: .white.opacity(0.7), accent: hex(0xfb7185), chip: .white.opacity(0.16), onAccent: hex(0x2a0712))
+        case "light": return FlowPalette(bg: hex(0xd9f4f1), bg2: hex(0xb3e8e3), text: hex(0x0f172a), muted: hex(0x0f172a).opacity(0.62), accent: hex(0x0e7490), chip: hex(0x0f172a).opacity(0.1), onAccent: .white)
+        default: return FlowPalette(bg: hex(0x161e28), bg2: hex(0x1c2632), text: .white, muted: .white.opacity(0.7), accent: hex(0x4aa3df), chip: .white.opacity(0.18), onAccent: hex(0x06223a))
+        }
+    }
+
+    var background: LinearGradient { LinearGradient(colors: [bg, bg2], startPoint: .top, endPoint: .bottom) }
 }
 
 /// Finley seen from the front, same shapes and colours as the app (index.html FIN_POSES), simplified for small sizes.
@@ -179,6 +198,50 @@ private func clock(_ seconds: Int) -> String {
     String(format: "%02d:%02d", seconds / 60, seconds % 60)
 }
 
+private func rounded(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
+    .system(size: size, weight: weight, design: .rounded)
+}
+
+/// Live countdown while running, the frozen time otherwise.
+struct TimeLeft: View {
+    var entry: FlowEntry
+    var body: some View {
+        if entry.finished {
+            Text("00:00")
+        } else if entry.isRunning {
+            Text(timerInterval: entry.date...entry.endsAt, countsDown: true)
+        } else {
+            Text(clock(entry.remainingSeconds))
+        }
+    }
+}
+
+/// "Arrêter" on a grey pill while it runs, "Lancer" on the accent otherwise; the app opens once a session is over.
+struct TimerButton: View {
+    var entry: FlowEntry
+    var label: String? = nil
+    var body: some View {
+        let p = FlowPalette.of(entry)
+        if entry.finished {
+            Link(destination: URL(string: "com.flowpomodoro.app://open")!) {
+                pill("Ouvrir", bg: p.accent, fg: p.onAccent)
+            }
+        } else {
+            Button(intent: ToggleTimerIntent()) {
+                if entry.isRunning { pill("Arrêter", bg: p.chip, fg: p.text) }
+                else { pill(label ?? "Lancer", bg: p.accent, fg: p.onAccent) }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func pill(_ t: String, bg: Color, fg: Color) -> some View {
+        Text(t).font(rounded(15)).foregroundStyle(fg)
+            .frame(maxWidth: .infinity).frame(height: 38)
+            .background(Capsule().fill(bg))
+    }
+}
+
 // MARK: Streak widget
 
 struct FlowStreakView: View {
@@ -186,15 +249,18 @@ struct FlowStreakView: View {
     var entry: FlowEntry
 
     var body: some View {
+        let p = FlowPalette.of(FlowEntry.withoutBreak(entry))
         switch family {
         case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
+            Gauge(value: Double(min(entry.focusToday, entry.dailyGoal)), in: 0...Double(entry.dailyGoal)) {
+                Image(systemName: "flame.fill")
+            } currentValueLabel: {
                 VStack(spacing: 0) {
-                    Text("\(entry.streak)").font(.title2.bold().monospacedDigit())
-                    Text("jours").font(.caption2)
+                    Image(systemName: "flame.fill").font(.system(size: 11))
+                    Text("\(entry.streak)").font(rounded(17))
                 }
             }
+            .gaugeStyle(.accessoryCircularCapacity)
             .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
@@ -205,25 +271,32 @@ struct FlowStreakView: View {
         default:
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top) {
-                    Text("Série").font(.system(.caption, design: .rounded).weight(.heavy)).foregroundStyle(.white.opacity(0.7))
+                    FinleyMini(species: entry.species, happy: entry.focusToday > 0).frame(width: 46)
                     Spacer(minLength: 0)
-                    FinleyMini(species: entry.species, happy: entry.focusToday > 0).frame(width: 42)
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(entry.streak)")
-                        .font(.system(size: 48, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(streakOrange)
-                    Text(entry.streak > 1 ? "jours" : "jour").font(.system(.subheadline, design: .rounded).weight(.heavy)).foregroundStyle(streakOrange.opacity(0.85))
+                    Image(systemName: "flame.fill").font(.system(size: 14)).foregroundStyle(streakOrange)
                 }
                 Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(entry.streak)").font(rounded(38).monospacedDigit()).foregroundStyle(p.text)
+                    Text(entry.streak > 1 ? "jours" : "jour").font(rounded(15)).foregroundStyle(p.text)
+                }
                 ProgressView(value: Double(min(entry.focusToday, entry.dailyGoal)), total: Double(entry.dailyGoal))
-                    .tint(hex(0x3d9be0))
+                    .tint(p.accent)
                 Text("\(entry.focusToday) / \(entry.dailyGoal) min, \(entry.fishAlive) poissons")
-                    .font(.caption2).foregroundStyle(.white.opacity(0.8))
+                    .font(rounded(11, .bold)).foregroundStyle(p.muted)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
-            .containerBackground(for: .widget) { deepWater }
+            .containerBackground(for: .widget) { p.background }
         }
+    }
+}
+
+extension FlowEntry {
+    /// The streak card keeps the theme even during a break.
+    static func withoutBreak(_ e: FlowEntry) -> FlowEntry {
+        FlowEntry(date: e.date, streak: e.streak, focusToday: e.focusToday, dailyGoal: e.dailyGoal, fishAlive: e.fishAlive,
+                  sharkName: e.sharkName, species: e.species, activeCategory: e.activeCategory, plannedMinutes: e.plannedMinutes,
+                  isRunning: e.isRunning, isBreak: false, endsAt: e.endsAt, remainingSeconds: e.remainingSeconds, theme: e.theme)
     }
 }
 
@@ -243,44 +316,51 @@ struct FlowStreakWidget: Widget {
 // MARK: Timer widget
 
 struct FlowTimerView: View {
+    @Environment(\.widgetFamily) private var family
     var entry: FlowEntry
 
+    private var title: String { entry.isBreak ? "Pause" : entry.activeCategory }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
-                Text(entry.isBreak ? "Pause" : entry.activeCategory)
-                    .font(.system(.caption, design: .rounded).weight(.heavy))
-                    .foregroundStyle(entry.isBreak ? breakTeal : .white.opacity(0.75))
+        let p = FlowPalette.of(entry)
+        switch family {
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 0) {
+                Text(entry.isRunning ? "\(title), \(entry.sharkName) nage" : title).font(rounded(13, .bold)).lineLimit(1)
+                TimeLeft(entry: entry).font(rounded(26).monospacedDigit()).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { Color.clear }
+        case .systemMedium:
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(entry.isRunning ? "\(title) en cours" : title).font(rounded(13, .bold)).foregroundStyle(p.muted)
+                    TimeLeft(entry: entry).font(rounded(46).monospacedDigit()).foregroundStyle(p.text)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    TimerButton(entry: entry, label: "Lancer \(title)").frame(maxWidth: 140)
+                }
                 Spacer(minLength: 0)
-                FinleyMini(species: entry.species, happy: entry.isRunning).frame(width: 34)
-            }
-            Group {
-                if entry.finished {
-                    Text("Terminé")
-                } else if entry.isRunning {
-                    Text(timerInterval: entry.date...entry.endsAt, countsDown: true)
-                } else {
-                    Text(clock(entry.remainingSeconds))
+                VStack(spacing: 8) {
+                    FinleyMini(species: entry.species, happy: entry.isRunning).frame(width: 64)
+                    Label("\(entry.streak)", systemImage: "flame.fill").font(rounded(14)).foregroundStyle(streakOrange)
                 }
             }
-            .font(.system(size: 38, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundStyle(.white)
-            .minimumScaleFactor(0.6)
-            .lineLimit(1)
-            Spacer(minLength: 0)
-            if entry.finished {
-                Text("Ouvre l'app").font(.caption.bold()).foregroundStyle(.white.opacity(0.8))
-            } else {
-                Button(intent: ToggleTimerIntent()) {
-                    Label(entry.isRunning ? "Arrêter" : "Lancer", systemImage: entry.isRunning ? "pause.fill" : "play.fill")
-                        .font(.caption.bold())
-                        .frame(maxWidth: .infinity)
+            .containerBackground(for: .widget) { p.background }
+        default:
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .top) {
+                    Text(title).font(rounded(13, .bold)).foregroundStyle(p.text)
+                    Spacer(minLength: 0)
+                    if !entry.isBreak { FinleyMini(species: entry.species, happy: entry.isRunning).frame(width: 24) }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(entry.isRunning ? streakOrange : (entry.isBreak ? breakTeal : hex(0x3d9be0)))
+                Spacer(minLength: 0)
+                TimeLeft(entry: entry).font(rounded(40).monospacedDigit()).foregroundStyle(p.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+                TimerButton(entry: entry)
             }
+            .containerBackground(for: .widget) { p.background }
         }
-        .containerBackground(for: .widget) { entry.isBreak ? surfaceWater : deepWater }
     }
 }
 
@@ -292,8 +372,59 @@ struct FlowTimerWidget: Widget {
             FlowTimerView(entry: entry)
         }
         .configurationDisplayName("Minuteur")
-        .description("Lance ou arrête le Pomodoro, le temps défile sur le widget.")
-        .supportedFamilies([.systemSmall])
+        .description("Un appui lance ou arrête le Pomodoro, le temps défile sur le widget.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+// MARK: Live Activity (lock screen, Dynamic Island, StandBy)
+
+struct FlowLiveActivityWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: FlowTimerAttributes.self) { ctx in
+            let s = ctx.state
+            HStack(spacing: 14) {
+                FinleyMini(species: ctx.attributes.species, happy: s.isRunning).frame(width: 52)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(s.isRunning ? "\(s.label), Finley nage" : "\(s.label) en pause").font(rounded(14, .bold)).foregroundStyle(.white.opacity(0.75))
+                    LiveTime(state: s).font(rounded(40).monospacedDigit()).foregroundStyle(.white)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .activityBackgroundTint(s.isBreak ? hex(0x1d5961) : hex(0x161e28))
+            .activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { ctx in
+            let s = ctx.state
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    FinleyMini(species: ctx.attributes.species, happy: s.isRunning).frame(width: 44).padding(.leading, 4)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    LiveTime(state: s).font(rounded(30).monospacedDigit()).frame(maxWidth: 120, alignment: .trailing)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Text(s.isRunning ? "\(s.label), Finley nage avec toi" : "\(s.label) en pause").font(rounded(14, .bold)).foregroundStyle(.secondary)
+                }
+            } compactLeading: {
+                FinleyMini(species: ctx.attributes.species, happy: s.isRunning).frame(width: 20)
+            } compactTrailing: {
+                LiveTime(state: s).font(rounded(14).monospacedDigit()).frame(maxWidth: 52)
+            } minimal: {
+                LiveTime(state: s).font(rounded(11).monospacedDigit()).frame(maxWidth: 34)
+            }
+        }
+    }
+}
+
+struct LiveTime: View {
+    var state: FlowTimerAttributes.ContentState
+    var body: some View {
+        if state.isRunning && state.endsAt > Date() {
+            Text(timerInterval: Date()...state.endsAt, countsDown: true).multilineTextAlignment(.trailing)
+        } else {
+            Text(clock(state.remaining))
+        }
     }
 }
 
@@ -302,5 +433,6 @@ struct FlowPomodoroWidgets: WidgetBundle {
     var body: some Widget {
         FlowStreakWidget()
         FlowTimerWidget()
+        FlowLiveActivityWidget()
     }
 }

@@ -193,6 +193,7 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
         defaults.set(payload["fishDead"] as? Int ?? 0, forKey: "fp_fishDead")
         defaults.set(payload["sharkName"] as? String ?? "Finley", forKey: "fp_sharkName")
         defaults.set(payload["finleySpecies"] as? String ?? "lagon", forKey: "fp_finleySpecies")
+        defaults.set(payload["theme"] as? String ?? "ocean", forKey: "fp_theme")
         let changedAt = number(payload["timerChangedAt"])
         if changedAt >= defaults.double(forKey: "fp_timerChangedAtMs") {
             defaults.set(changedAt, forKey: "fp_timerChangedAtMs")
@@ -202,6 +203,17 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
             defaults.set(payload["isBreak"] as? Bool ?? false, forKey: "fp_isBreak")
             defaults.set(number(payload["endsAt"]), forKey: "fp_endsAtMs")
             defaults.set(Int(number(payload["remainingSeconds"])), forKey: "fp_remainingSec")
+            if #available(iOS 16.2, *) {
+                let running = payload["isRunning"] as? Bool ?? false
+                let remaining = Int(number(payload["remainingSeconds"]))
+                let planned = (payload["plannedMinutes"] as? Int ?? 25) * 60
+                FlowLiveActivity.sync(
+                    active: running || (remaining > 0 && remaining < planned),
+                    state: .init(endsAt: Date(timeIntervalSince1970: number(payload["endsAt"]) / 1000), remaining: remaining,
+                                 isRunning: running, isBreak: payload["isBreak"] as? Bool ?? false,
+                                 label: payload["activeCategory"] as? String ?? "Focus"),
+                    species: payload["finleySpecies"] as? String ?? "lagon")
+            }
         }
         if #available(iOS 14.0, *) {
             WidgetCenter.shared.reloadAllTimelines()

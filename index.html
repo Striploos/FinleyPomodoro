@@ -1589,6 +1589,9 @@
       renderAll();
     }
     window.addEventListener("fp-widget-timer", (e) => adoptWidgetTimer(e.detail));
+    // Android widget button: start or stop, whether the app was already open or just launched by the tap
+    window.addEventListener("fp-widget-toggle", () => toggleStartPause());
+    setTimeout(() => { try { if (window.FlowAndroidWidget?.takePendingAction?.() === "toggle") toggleStartPause(); } catch {} }, 300);
     const pullWidgetTimer = () => { try { window.webkit?.messageHandlers?.FlowWidgetBridge?.postMessage({ action: "pull" }); } catch {} };
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && pullWidgetTimer());
 
@@ -1848,6 +1851,7 @@
         fishDead: state.fish.filter((f) => f.status === "dead").length,
         sharkName: state.profile.sharkName,
         finleySpecies: state.profile.finleySpecies || "lagon",
+        theme: state.settings.theme || "ocean",
         activeCategory: timer.isBreak ? "Pause" : CATEGORY_META[state.settings.activeCategory]?.label || "Focus",
         plannedMinutes: timer.plannedMinutes,
         isRunning: timer.running,

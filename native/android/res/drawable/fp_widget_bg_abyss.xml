@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme "abyss", 80% opaque so the wallpaper shows through -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#CC0B1226" />
+    <corners android:radius="28dp" />
+</shape>
