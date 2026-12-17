@@ -20,6 +20,9 @@ const MIME = {
   '.txt': 'text/plain'
 };
 
+// Keep the data folder of earlier versions, whatever name the installer gives the app.
+app.setPath('userData', path.join(app.getPath('appData'), 'FlowPomodoro'));
+
 let server;
 let mainWindow;
 let localPort = 0;
@@ -66,10 +69,13 @@ function startLocalServer() {
         res.end(data);
       });
     });
-    server.listen(0, '127.0.0.1', () => {
+    // A fixed port keeps the same origin, so localStorage survives restarts; any free port if it is taken.
+    server.once('error', () => server.listen(0, '127.0.0.1'));
+    server.once('listening', () => {
       localPort = server.address().port;
       resolve(localPort);
     });
+    server.listen(47615, '127.0.0.1');
   });
 }
 

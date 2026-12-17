@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["main"]
-    paths-ignore: ["FlowPomodoro.ipa", "FlowPomodoro.apk", "**.md"]
+    paths-ignore: ["**.md"]
 
 permissions:
   contents: write
@@ -151,7 +151,7 @@ jobs:
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
-      - name: Générer FlowPomodoro.ipa
+      - name: Générer FinleyPomodoro.ipa
         run: |
           APP_PATH=$(find ios/App/build -name "App.app" -type d | head -n 1)
           mkdir -p Payload
@@ -162,20 +162,20 @@ jobs:
             codesign --force --sign - --entitlements native/ios/App.entitlements "$appex"
           done
           codesign --force --sign - --entitlements native/ios/App.entitlements "Payload/FlowPomodoro.app"
-          zip -qr FlowPomodoro.ipa Payload
+          zip -qr FinleyPomodoro.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: FlowPomodoro-ipa
-          path: FlowPomodoro.ipa
-      - name: Publier FlowPomodoro.ipa dans la Release
+          name: FinleyPomodoro-ipa
+          path: FinleyPomodoro.ipa
+      - name: Publier FinleyPomodoro.ipa dans la Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || echo "v1.0.0")
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" FlowPomodoro.ipa --clobber --repo "${{ github.repository }}"
+            gh release upload "$TAG" FinleyPomodoro.ipa --clobber --repo "${{ github.repository }}"
           else
-            gh release create "$TAG" FlowPomodoro.ipa \
+            gh release create "$TAG" FinleyPomodoro.ipa \
               --repo "${{ github.repository }}" \
               --title "Finley Pomodoro $TAG" \
               --notes "Installeurs Finley Pomodoro (Web, iOS, Android, Linux, macOS, Windows)." \

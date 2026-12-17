@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.flowpomodoro.desktop",
-    "productName": "FlowPomodoro",
+    "productName": "Finley Pomodoro",
     "directories": {
       "output": "dist"
     },
@@ -41,7 +41,7 @@
       "icon": "assets/icon.png",
       "category": "Utility",
       "maintainer": "Striploos",
-      "artifactName": "FlowPomodoro-Linux-${arch}.${ext}"
+      "artifactName": "FinleyPomodoro-Linux-${arch}.${ext}"
     },
     "mac": {
       "target": [
@@ -54,7 +54,7 @@
       ],
       "icon": "assets/icon.png",
       "category": "public.app-category.productivity",
-      "artifactName": "FlowPomodoro-macOS-${arch}.${ext}"
+      "artifactName": "FinleyPomodoro-macOS-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -66,7 +66,7 @@
         }
       ],
       "icon": "assets/icon.png",
-      "artifactName": "FlowPomodoro-Windows-${arch}.${ext}"
+      "artifactName": "FinleyPomodoro-Windows-${arch}.${ext}"
     }
   }
 }

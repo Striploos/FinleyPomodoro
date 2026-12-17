@@ -24,13 +24,13 @@ Les dernières versions compilées sont publiées automatiquement dans la sectio
 | Plateforme | Format | Téléchargement direct | Emplacement |
 | --- | --- | --- | --- |
 | **Web / PWA** | Navigateur | [striploos.github.io/FinleyPomodoro](https://striploos.github.io/FinleyPomodoro/) | GitHub Pages |
-| **iPhone & iPad** | `.ipa` (HealthKit + WidgetKit) | [FlowPomodoro.ipa](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.ipa) | Dernière Release |
-| **Android** | `.apk` (Health Connect + AppWidget) | [FlowPomodoro.apk](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk) | Dernière Release |
-| **Linux** | `.AppImage` | [FlowPomodoro-Linux-x86_64.AppImage](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage) | Dernière Release |
-| **Linux (Arch / Manjaro)** | `.pacman` | [FlowPomodoro-Linux-x64.pacman](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman) | Dernière Release |
-| **Linux (Debian / Ubuntu)** | `.deb` | [FlowPomodoro-Linux-amd64.deb](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb) | Dernière Release |
-| **macOS** | `.dmg` (Apple Silicon & Intel) | [FlowPomodoro-macOS-universal.dmg](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg) | Dernière Release |
-| **Windows** | `.exe` (Installeur x64) | [FlowPomodoro-Windows-x64.exe](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe) | Dernière Release |
+| **iPhone & iPad** | `.ipa` (HealthKit + WidgetKit) | [FinleyPomodoro.ipa](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.ipa) | Dernière Release |
+| **Android** | `.apk` (Health Connect + AppWidget) | [FinleyPomodoro.apk](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.apk) | Dernière Release |
+| **Linux** | `.AppImage` | [FinleyPomodoro-Linux-x86_64.AppImage](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage) | Dernière Release |
+| **Linux (Arch / Manjaro)** | `.pacman` | [FinleyPomodoro-Linux-x64.pacman](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x64.pacman) | Dernière Release |
+| **Linux (Debian / Ubuntu)** | `.deb` | [FinleyPomodoro-Linux-amd64.deb](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-amd64.deb) | Dernière Release |
+| **macOS** | `.dmg` (Apple Silicon & Intel) | [FinleyPomodoro-macOS-universal.dmg](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-macOS-universal.dmg) | Dernière Release |
+| **Windows** | `.exe` (Installeur x64) | [FinleyPomodoro-Windows-x64.exe](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Windows-x64.exe) | Dernière Release |
 
 ---
 

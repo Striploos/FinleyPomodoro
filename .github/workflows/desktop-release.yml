@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["main"]
-    paths-ignore: ["FlowPomodoro.ipa", "FlowPomodoro.apk", "**.md"]
+    paths-ignore: ["**.md"]
 
 permissions:
   contents: write
@@ -74,6 +74,6 @@ jobs:
             gh release create "$TAG" release-assets/* \
               --repo "${{ github.repository }}" \
               --title "Finley Pomodoro $TAG" \
-              --notes "Installeurs FlowPomodoro pour Linux (.AppImage, .deb, Arch .pacman), macOS (.dmg universel), Windows (.exe), iOS (.ipa) et Android (.apk)." \
+              --notes "Installeurs Finley Pomodoro pour Linux (.AppImage, .deb, Arch .pacman), macOS (.dmg universel), Windows (.exe), iOS (.ipa) et Android (.apk)." \
               --latest
           fi
