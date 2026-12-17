@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.png" alt="FlowPomodoro" width="112" />
+  <img src="assets/icon.png" alt="Finley Pomodoro" width="112" />
 </p>
 
-<h1 align="center">FlowPomodoro</h1>
+<h1 align="center">Finley Pomodoro</h1>
 
 <p align="center">
   Pomodoro Aquarium avec mascotte requin façon Duolingo, pleine conscience (Apple Santé iOS &amp; Google Health Connect Android), calendriers Google &amp; Apple, widgets et conformité RGPD.
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://striploos.github.io/FlowPomodoro/">Ouvrir l'application Web</a> ·
-  <a href="https://github.com/Striploos/FlowPomodoro/releases/latest">Dernière Release</a> ·
+  <a href="https://striploos.github.io/FinleyPomodoro/">Ouvrir l'application Web</a> ·
+  <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest">Dernière Release</a> ·
   <a href="privacy.html">Confidentialité &amp; RGPD</a>
 </p>
 
@@ -19,18 +19,18 @@
 
 ## Téléchargements
 
-Les dernières versions compilées sont publiées automatiquement dans la section [GitHub Releases](https://github.com/Striploos/FlowPomodoro/releases/latest).
+Les dernières versions compilées sont publiées automatiquement dans la section [GitHub Releases](https://github.com/Striploos/FinleyPomodoro/releases/latest).
 
 | Plateforme | Format | Téléchargement direct | Emplacement |
 | --- | --- | --- | --- |
-| **Web / PWA** | Navigateur | [striploos.github.io/FlowPomodoro](https://striploos.github.io/FlowPomodoro/) | GitHub Pages |
-| **iPhone & iPad** | `.ipa` (HealthKit + WidgetKit) | [FlowPomodoro.ipa](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.ipa) | Dernière Release |
-| **Android** | `.apk` (Health Connect + AppWidget) | [FlowPomodoro.apk](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.apk) | Dernière Release |
-| **Linux** | `.AppImage` | [FlowPomodoro-Linux-x86_64.AppImage](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage) | Dernière Release |
-| **Linux (Arch / Manjaro)** | `.pacman` | [FlowPomodoro-Linux-x64.pacman](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman) | Dernière Release |
-| **Linux (Debian / Ubuntu)** | `.deb` | [FlowPomodoro-Linux-amd64.deb](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb) | Dernière Release |
-| **macOS** | `.dmg` (Apple Silicon & Intel) | [FlowPomodoro-macOS-universal.dmg](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg) | Dernière Release |
-| **Windows** | `.exe` (Installeur x64) | [FlowPomodoro-Windows-x64.exe](https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe) | Dernière Release |
+| **Web / PWA** | Navigateur | [striploos.github.io/FinleyPomodoro](https://striploos.github.io/FinleyPomodoro/) | GitHub Pages |
+| **iPhone & iPad** | `.ipa` (HealthKit + WidgetKit) | [FlowPomodoro.ipa](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.ipa) | Dernière Release |
+| **Android** | `.apk` (Health Connect + AppWidget) | [FlowPomodoro.apk](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk) | Dernière Release |
+| **Linux** | `.AppImage` | [FlowPomodoro-Linux-x86_64.AppImage](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage) | Dernière Release |
+| **Linux (Arch / Manjaro)** | `.pacman` | [FlowPomodoro-Linux-x64.pacman](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman) | Dernière Release |
+| **Linux (Debian / Ubuntu)** | `.deb` | [FlowPomodoro-Linux-amd64.deb](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb) | Dernière Release |
+| **macOS** | `.dmg` (Apple Silicon & Intel) | [FlowPomodoro-macOS-universal.dmg](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg) | Dernière Release |
+| **Windows** | `.exe` (Installeur x64) | [FlowPomodoro-Windows-x64.exe](https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe) | Dernière Release |
 
 ---
 

@@ -3,7 +3,7 @@
   "productName": "FlowPomodoro",
   "version": "1.1.0",
   "description": "Finley Pomodoro, minuteur Pomodoro et aquarium (Linux, macOS, Windows)",
-  "homepage": "https://github.com/Striploos/FlowPomodoro",
+  "homepage": "https://github.com/Striploos/FinleyPomodoro",
   "private": true,
   "main": "main.js",
   "author": "Striploos",

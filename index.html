@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://lh3.googleusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <link rel="canonical" href="https://striploos.github.io/FlowPomodoro/" />
+  <link rel="canonical" href="https://striploos.github.io/FinleyPomodoro/" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Finley Pomodoro" />
@@ -17,8 +17,8 @@
   <meta property="og:site_name" content="Finley Pomodoro" />
   <meta property="og:title" content="Finley Pomodoro, minuteur Pomodoro et aquarium" />
   <meta property="og:description" content="Un Pomodoro réussi, un poisson de plus dans ton aquarium. Minuteur gratuit sur le web, PC, iPhone et Android." />
-  <meta property="og:url" content="https://striploos.github.io/FlowPomodoro/" />
-  <meta property="og:image" content="https://striploos.github.io/FlowPomodoro/icons/share.png" />
+  <meta property="og:url" content="https://striploos.github.io/FinleyPomodoro/" />
+  <meta property="og:image" content="https://striploos.github.io/FinleyPomodoro/icons/share.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="fr_FR" />
@@ -556,8 +556,8 @@
         Les échanges passent par GitHub : on y lit chaque ticket, et les failles de sécurité s'y signalent sans être rendues publiques.
       </p>
       <div class="fp-rows">
-        <a href="https://github.com/Striploos/FlowPomodoro/issues" target="_blank" rel="noopener noreferrer" class="fp-row hover:bg-white/5">Signaler un bug ou proposer une idée<span class="text-sm text-slate-400">GitHub</span></a>
-        <a href="https://github.com/Striploos/FlowPomodoro/security" target="_blank" rel="noopener noreferrer" class="fp-row hover:bg-white/5">Signaler une faille en privé<span class="text-sm text-slate-400">GitHub</span></a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/issues" target="_blank" rel="noopener noreferrer" class="fp-row hover:bg-white/5">Signaler un bug ou proposer une idée<span class="text-sm text-slate-400">GitHub</span></a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/security" target="_blank" rel="noopener noreferrer" class="fp-row hover:bg-white/5">Signaler une faille en privé<span class="text-sm text-slate-400">GitHub</span></a>
         <a href="privacy.html" class="fp-row hover:bg-white/5">Politique de confidentialité</a>
       </div>
     </div>
@@ -830,13 +830,13 @@
             <span id="dlBadgeLinux" class="hidden text-sm font-bold text-slate-400">votre pc</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">Arch (.pacman)</a>
-            <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">.deb</a>
-            <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">.AppImage</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">Arch (.pacman)</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">.deb</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">.AppImage</a>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-500/20">
-          <code id="dlLinuxCurl" class="text-[11px] opacity-75 truncate font-mono">curl -fLO "https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage"</code>
+          <code id="dlLinuxCurl" class="text-[11px] opacity-75 truncate font-mono">curl -fLO "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage"</code>
           <button id="copyLinuxCurlBtn" type="button" class="px-3 py-1 rounded-xl apple-glass text-xs font-semibold shrink-0">Copier</button>
         </div>
       </div>
@@ -847,7 +847,7 @@
           <span class="font-bold text-sm">Windows</span>
           <span id="dlBadgeWindows" class="hidden text-sm font-bold text-slate-400">votre pc</span>
         </div>
-        <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.exe</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.exe</a>
       </div>
 
       <!-- macOS -->
@@ -856,7 +856,7 @@
           <span class="font-bold text-sm">macOS</span>
           <span id="dlBadgeMac" class="hidden text-sm font-bold text-slate-400">votre pc</span>
         </div>
-        <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.dmg</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.dmg</a>
       </div>
 
       <!-- Android -->
@@ -865,11 +865,11 @@
           <span class="font-bold text-sm">Android</span>
           <span id="dlBadgeAndroid" class="hidden text-sm font-bold text-slate-400">votre appareil</span>
         </div>
-        <a href="https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.apk" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-emerald-400">.apk</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-emerald-400">.apk</a>
       </div>
 
       <div class="flex justify-end pt-1 border-t border-slate-500/20">
-        <a href="https://github.com/Striploos/FlowPomodoro/releases/latest" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-400 hover:underline">
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-400 hover:underline">
           GitHub Releases
         </a>
       </div>
@@ -2293,7 +2293,7 @@
       if (e.key === "ArrowLeft") showWrappedPage(wrappedPage - 1);
     });
     // Wrapped share card: a 1080x1920 story image, so a share works as an invitation to the app
-    const SHARE_URL = "https://striploos.github.io/FlowPomodoro/";
+    const SHARE_URL = "https://striploos.github.io/FinleyPomodoro/";
     async function drawWrappedCard(w) {
       const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
       const g = c.getContext("2d");
@@ -2501,7 +2501,7 @@
       if (isElectron || isCapacitor) return;
 
       const ua = (navigator.userAgent || "").toLowerCase();
-      const apkUrl = "https://github.com/Striploos/FlowPomodoro/releases/latest/download/FlowPomodoro.apk";
+      const apkUrl = "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk";
 
       if (ua.includes("android")) {
         label.textContent = "Télécharger l'APK";

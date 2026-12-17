@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://striploos.github.io/FlowPomodoro/sitemap.xml
+Sitemap: https://striploos.github.io/FinleyPomodoro/sitemap.xml

@@ -15,7 +15,7 @@ Si vous découvrez une faille de sécurité dans FlowPomodoro (application web, 
 Utilisez le signalement privé GitHub activé sur ce dépôt :
 
 1. Rendez-vous dans l'onglet **Security → Advisories** du dépôt.
-2. Cliquez sur **Report a vulnerability** : [Signaler une vulnérabilité en privé](https://github.com/Striploos/FlowPomodoro/security/advisories/new).
+2. Cliquez sur **Report a vulnerability** : [Signaler une vulnérabilité en privé](https://github.com/Striploos/FinleyPomodoro/security/advisories/new).
 3. Décrivez les étapes de reproduction, l'impact estimé et, si possible, une piste de correction.
 
 ## Architecture et garanties de sécurité

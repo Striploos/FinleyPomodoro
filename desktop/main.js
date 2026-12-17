@@ -110,7 +110,7 @@ async function createWindow() {
         }
       };
     }
-    if (url.startsWith('https://calendar.google.com') || url.startsWith('https://github.com/Striploos/FlowPomodoro')) {
+    if (url.startsWith('https://calendar.google.com') || url.startsWith('https://github.com/Striploos/FinleyPomodoro')) {
       shell.openExternal(url);
     }
     return { action: 'deny' };
@@ -138,7 +138,7 @@ ipcMain.handle('fp-google-oauth', async (event, opts) => {
   }
 
   const state = crypto.randomBytes(16).toString('hex');
-  const authUrl = new URL('https://striploos.github.io/FlowPomodoro/');
+  const authUrl = new URL('https://striploos.github.io/FinleyPomodoro/');
   authUrl.searchParams.set('desktopAuthPort', String(localPort));
   authUrl.searchParams.set('desktopAuthState', state);
   if (opts?.calendar) authUrl.searchParams.set('desktopAuthScope', 'calendar');
