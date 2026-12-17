@@ -238,9 +238,13 @@
     .fp-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.06); }
     .fp-tile > span:first-child { font-size: 13px; font-weight: 800; color: #b5c0cc; }
     .fp-tile > span:last-child { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .fp-seg { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
-    .fp-seg > button { flex: 1; height: 38px; border-radius: 10px; color: #c3ccd6; font-size: 14px; font-weight: 800; }
-    .fp-seg > button[aria-checked="true"] { background: #fff; color: #0f172a; font-weight: 900; }
+    .fp-seg { display: flex; gap: 4px; }
+    .fp-seg > button { flex: 1; min-height: 44px; color: #7d8a99; font-size: 15px; font-weight: 800; transition: color 150ms var(--ease-out); }
+    .fp-seg > button:hover { color: #c3ccd6; }
+    .fp-seg > button[aria-checked="true"] { color: #fff; font-weight: 900; }
+    .fp-pick { opacity: 0.42; transition: opacity 150ms var(--ease-out); }
+    .fp-pick:hover { opacity: 0.7; }
+    .fp-pick[aria-checked="true"] { opacity: 1; }
     .fp-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 800; color: #c3ccd6; }
     .fp-input { height: 44px; width: 100%; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.2); color: var(--text-main); padding: 0 12px; font-size: 15px; font-weight: 700; color-scheme: dark; }
     .fp-rows { display: flex; flex-direction: column; border-radius: 22px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
@@ -262,9 +266,9 @@
     .fp-dl.is-mine { border-top-color: #4aa3df; }
     .fp-fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #9fd8ff; }
     .fp-wrapped { background: #12344d; color: #fff; }
-    body[data-theme="light"] :is(.fp-tile, .fp-rows, .fp-seg) { background: rgba(15, 23, 42, 0.06); }
+    body[data-theme="light"] :is(.fp-tile, .fp-rows) { background: rgba(15, 23, 42, 0.06); }
     body[data-theme="light"] :is(.fp-tile > span:first-child, .fp-label, .fp-seg > button) { color: #475569; }
-    body[data-theme="light"] .fp-seg > button[aria-checked="true"] { background: #0f172a; color: #fff; }
+    body[data-theme="light"] .fp-seg > button[aria-checked="true"] { color: #0f172a; }
     body[data-theme="light"] .fp-input { background: #fff; border-color: rgba(15, 23, 42, 0.15); color-scheme: light; }
     @media (max-width: 639px) { .fp-dialog.fp-sheet > .apple-glass { border-bottom-left-radius: 0; border-bottom-right-radius: 0; } }
     .fp-dialog :is(h2, h3) { font-weight: 800; }
@@ -598,27 +602,27 @@
       </div>
       <div class="space-y-3">
         <h3>Mon poisson de profil</h3>
-        <div id="profileFishPicker" class="flex flex-wrap gap-2"></div>
+        <div id="profileFishPicker" class="flex flex-wrap gap-1" role="radiogroup" aria-label="Poisson de profil"></div>
       </div>
 
       <!-- Notifications -->
       <div class="space-y-2.5">
         <h3>Notifications</h3>
-        <div class="flex flex-wrap gap-2">
-          <button id="enableNotifBtn" class="px-3.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Activer</button>
-          <button id="testNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">Rappel requin</button>
-          <button id="testWeeklyNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">Cumul semaine</button>
-          <button id="testMonthlyNotifBtn" class="px-3.5 py-2 rounded-full apple-glass text-xs font-semibold">Cumul mois</button>
+        <div class="fp-rows">
+          <button id="enableNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Activer les notifications</button>
+          <button id="testNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le rappel de Finley</button>
+          <button id="testWeeklyNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le bilan de la semaine</button>
+          <button id="testMonthlyNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le bilan du mois</button>
         </div>
       </div>
 
       <!-- RGPD -->
       <div class="space-y-2.5">
         <h3>Confidentialité &amp; RGPD</h3>
-        <div class="flex flex-wrap gap-2">
-          <button id="exportDataBtn" class="px-4 py-2 rounded-full apple-glass text-xs font-semibold">Exporter (JSON)</button>
-          <a href="privacy.html" class="px-4 py-2 rounded-full apple-glass text-xs font-semibold">Politique RGPD</a>
-          <button id="deleteAccountBtn" class="px-4 py-2 rounded-full bg-rose-600/25 border border-rose-500/40 text-rose-200 text-xs font-semibold">Supprimer mon compte</button>
+        <div class="fp-rows">
+          <button id="exportDataBtn" type="button" class="fp-row hover:bg-white/5 text-left">Exporter mes données<span class="text-sm text-slate-400">JSON</span></button>
+          <a href="privacy.html" class="fp-row hover:bg-white/5">Politique de confidentialité</a>
+          <button id="deleteAccountBtn" type="button" class="fp-row hover:bg-white/5 text-left text-[#ff8a7a]">Supprimer mon compte</button>
         </div>
       </div>
     </div>
@@ -665,26 +669,34 @@
       </section>
       <section class="flex flex-col gap-3">
         <div class="flex justify-between items-baseline"><h3>Respirer avec Finley</h3><span id="totalMindfulDisplay" class="text-sm font-extrabold text-slate-400">0 min</span></div>
-        <div class="flex items-center gap-4">
-          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
-            <div id="breathCircle" class="w-20 h-20 rounded-full bg-[#5eead4]/20 border-2 border-[#5eead4] flex items-center justify-center">
-              <span id="breathText" class="text-xs font-extrabold">Prêt</span>
-            </div>
-          </div>
-          <div class="flex-1 space-y-2">
-            <button id="toggleBreathBtn" class="fp-chunky w-full tap-target h-12 rounded-2xl font-black" style="--chunk:#2aa597; background:#5eead4; color:#062b2a">Respiration guidée</button>
-            <div class="flex gap-2">
-              <button id="logMindfulBtn" class="fp-chip fp-press flex-1 justify-center !rounded-[14px] text-sm font-extrabold">+5 min</button>
-              <button id="requestHealthKitBtn" class="fp-chip fp-press flex-1 justify-center !rounded-[14px] text-sm font-extrabold">Autoriser Santé</button>
-            </div>
-          </div>
+        <button id="toggleBreathBtn" type="button" class="fp-press flex items-center gap-5 text-left" aria-pressed="false">
+          <span class="w-24 h-24 shrink-0 flex items-center justify-center">
+            <span id="breathCircle" class="w-20 h-20 rounded-full bg-[#5eead4]/15 border-2 border-[#5eead4]/70 flex items-center justify-center">
+              <span id="breathText" class="text-sm font-extrabold text-[#5eead4]">Prêt</span>
+            </span>
+          </span>
+          <span class="flex flex-col gap-1">
+            <span id="breathLabel" class="text-[17px] font-black">Lancer la respiration guidée</span>
+            <span class="text-sm font-semibold text-slate-400">Inspire 5 secondes, expire 5 secondes. Touche le cercle pour arrêter.</span>
+          </span>
+        </button>
+        <div class="fp-rows">
+          <button id="logMindfulBtn" type="button" class="fp-row hover:bg-white/5 text-left">Ajouter 5 minutes de pleine conscience</button>
+          <button id="requestHealthKitBtn" type="button" class="fp-row hover:bg-white/5 text-left">Autoriser l'accès à Santé</button>
         </div>
         <label class="flex items-center justify-between text-[15px] font-extrabold">
           <span>Synchroniser avec Santé</span>
           <input id="healthSyncToggle" type="checkbox" class="fp-switch" checked />
         </label>
       </section>
-      <button id="statsOpenWrappedBtn" class="fp-chunky tap-target h-14 rounded-[18px] font-black text-lg bg-white text-slate-900" style="--chunk:#9fb6c8">Mon Wrapped 2026</button>
+      <button id="statsOpenWrappedBtn" type="button" class="fp-press flex items-center gap-4 pt-5 border-t border-white/10 text-left">
+        <svg id="statsWrappedFinley" viewBox="-20 -36 240 260" class="w-16 shrink-0" aria-hidden="true"></svg>
+        <span class="flex-1 flex flex-col gap-1">
+          <span class="text-[19px] font-black">Ton année 2026 avec Finley</span>
+          <span class="text-sm font-semibold text-slate-400">Tes heures de focus, ton meilleur jour et tes poissons, en quatre pages.</span>
+        </span>
+        <span class="text-[15px] font-extrabold text-[#9fd8ff]">Voir</span>
+      </button>
     </div>
   </dialog>
 
@@ -1076,6 +1088,7 @@
     const FIN_SPECIES = { lagon: "Lagon", baleine: "Requin-baleine", gris: "Gris" };
     const finleyMarkup = (pose, uid) => FIN_POSES[pose].replaceAll("__U__", uid);
     document.getElementById("authFinley").innerHTML = finleyMarkup("salut", "auth");
+    document.getElementById("statsWrappedFinley").innerHTML = finleyMarkup("joie", "swr");
 
     // Steering wander: ease velocity toward a random target, sometimes rest. Used by Finley and every fish.
     function wander(s, speed, pick, now) {
@@ -1884,7 +1897,7 @@
 
       const sp = state.profile.finleySpecies || "lagon";
       document.getElementById("finleySpeciesPicker").innerHTML = Object.entries(FIN_SPECIES).map(([k, label]) => `
-        <button type="button" role="radio" aria-checked="${k === sp}" data-finley="${k}" class="finley-pick-btn fp-press tap-target rounded-2xl p-2 flex flex-col items-center gap-1 text-xs font-bold fp-round ${k === sp ? "bg-sky-500/20 border-2 border-sky-400" : "apple-glass"}">
+        <button type="button" role="radio" aria-checked="${k === sp}" data-finley="${k}" class="finley-pick-btn fp-pick fp-press tap-target p-2 flex flex-col items-center gap-1 text-sm font-extrabold">
           <svg viewBox="-20 -36 240 260" class="w-16 h-auto" aria-hidden="true">${finleyMarkup("salut", "p" + k)}</svg>${label}
         </button>`).join("");
       document.querySelectorAll(".finley-pick-btn").forEach((b) => b.addEventListener("click", () => {
@@ -1895,7 +1908,7 @@
 
       // Profile Fish Picker
       document.getElementById("profileFishPicker").innerHTML = PROFILE_FISH_OPTIONS.map((em) => `
-        <button data-fish="${em}" class="fish-pick-btn tap-target w-11 h-11 rounded-full text-xl flex items-center justify-center transition ${state.profile.fishAvatar === em ? "bg-sky-500/30 border-2 border-sky-400 scale-105" : "apple-glass"}">${em}</button>
+        <button type="button" role="radio" aria-checked="${state.profile.fishAvatar === em}" aria-label="Poisson ${em}" data-fish="${em}" class="fish-pick-btn fp-pick fp-press tap-target w-11 h-11 text-2xl flex items-center justify-center">${em}</button>
       `).join("");
       document.querySelectorAll(".fish-pick-btn").forEach((b) => {
         b.addEventListener("click", () => {
@@ -2084,14 +2097,15 @@
 
     // Breathing & Health
     document.getElementById("toggleBreathBtn").addEventListener("click", () => {
-      const circle = document.getElementById("breathCircle"), text = document.getElementById("breathText"), btn = document.getElementById("toggleBreathBtn");
+      const circle = document.getElementById("breathCircle"), text = document.getElementById("breathText"), btn = document.getElementById("breathLabel");
+      document.getElementById("toggleBreathBtn").setAttribute("aria-pressed", String(!breathActive));
       breathActive = !breathActive;
       if (breathActive) {
-        circle.classList.add("breathe-active"); btn.textContent = "Arrêter";
+        circle.classList.add("breathe-active"); btn.textContent = "Respiration en cours";
         let inh = true; text.textContent = "Inspire…";
         breathInterval = setInterval(() => { inh = !inh; text.textContent = inh ? "Inspire…" : "Expire…"; }, 5000);
       } else {
-        circle.classList.remove("breathe-active"); clearInterval(breathInterval); text.textContent = "Prêt"; btn.textContent = "Respiration guidée";
+        circle.classList.remove("breathe-active"); clearInterval(breathInterval); text.textContent = "Prêt"; btn.textContent = "Lancer la respiration guidée";
       }
     });
     document.getElementById("logMindfulBtn").addEventListener("click", () => { state.stats.mindfulMinutes += 5; syncHealthMindful(5); saveState(); renderAll(); showToast("5 minutes de pleine conscience ajoutées."); });
