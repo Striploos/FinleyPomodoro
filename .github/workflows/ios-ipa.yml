@@ -157,9 +157,10 @@ jobs:
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/FlowPomodoro.app
           test -d Payload/FlowPomodoro.app/PlugIns/FlowPomodoroWidget.appex
-          # nested code first: the widget extension shares the App Group with the app
+          # nested code first: the widget extension shares the App Group, not HealthKit
+          sed '/healthkit/{N;d;}' native/ios/App.entitlements > widget.entitlements
           for appex in Payload/FlowPomodoro.app/PlugIns/*.appex; do
-            codesign --force --sign - --entitlements native/ios/App.entitlements "$appex"
+            codesign --force --sign - --entitlements widget.entitlements "$appex"
           done
           codesign --force --sign - --entitlements native/ios/App.entitlements "Payload/FlowPomodoro.app"
           zip -qr FinleyPomodoro.ipa Payload

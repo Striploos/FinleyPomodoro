@@ -53,7 +53,9 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
         guard let body = message.body as? [String: Any] else { return }
         switch message.name {
         case "FlowHealthBridge":
-            if let minutes = body["minutes"] as? Double {
+            if (body["action"] as? String) == "authorize" {
+                authorizeHealth()
+            } else if let minutes = body["minutes"] as? Double {
                 saveMindfulMinutes(minutes: minutes)
             }
         case "FlowCalendarBridge":
@@ -68,6 +70,25 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
             updateWidgetDefaults(payload: body)
         default:
             break
+        }
+    }
+
+    // Only asks; nothing is written until a session ends
+    private func authorizeHealth() {
+        guard HKHealthStore.isHealthDataAvailable(),
+              let mindfulType = HKObjectType.categoryType(forIdentifier: .mindfulSession) else {
+            notifyJS(type: "health", ok: false, message: "Apple Santé indisponible sur cet appareil.")
+            return
+        }
+        healthStore.requestAuthorization(toShare: [mindfulType], read: []) { [weak self] _, error in
+            guard let self = self else { return }
+            if let error = error {
+                self.notifyJS(type: "health", ok: false, message: error.localizedDescription)
+            } else if self.healthStore.authorizationStatus(for: mindfulType) == .sharingAuthorized {
+                self.notifyJS(type: "health", ok: true, message: "Apple Santé autorisé : chaque séance terminée compte en pleine conscience.")
+            } else {
+                self.notifyJS(type: "health", ok: false, message: "Accès refusé. Réglages, Santé, Accès aux données, Finley Pomodoro.")
+            }
         }
     }
 

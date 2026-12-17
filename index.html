@@ -2298,14 +2298,13 @@
     document.getElementById("logMindfulBtn").addEventListener("click", () => { state.stats.mindfulMinutes += 5; syncHealthMindful(5); saveState(); renderAll(); showToast("5 minutes de pleine conscience ajoutées."); });
     document.getElementById("healthSyncToggle").addEventListener("change", (e) => { state.settings.healthSyncEnabled = e.target.checked; saveState(); });
     document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
+      // the native side answers with a toast (granted, refused, not installed)
       if (window.FlowAndroidHealth?.requestHealthPermissions) {
         window.FlowAndroidHealth.requestHealthPermissions();
-        showToast("Demande d'accès envoyée à Health Connect.");
         return;
       }
       if (window.webkit?.messageHandlers?.FlowHealthBridge) {
-        window.webkit.messageHandlers.FlowHealthBridge.postMessage({ action: "logMindfulMinutes", minutes: 1, startDate: new Date(Date.now() - 60000).toISOString(), endDate: new Date().toISOString() });
-        showToast("Demande d'autorisation Apple Santé envoyée…");
+        window.webkit.messageHandlers.FlowHealthBridge.postMessage({ action: "authorize" });
         return;
       }
       showToast("Apple Santé & Google Health Connect sont actifs sur les applications mobiles iOS et Android.");

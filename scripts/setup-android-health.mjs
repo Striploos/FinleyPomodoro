@@ -55,6 +55,12 @@ if (existsSync(manifestPath)) {
       '            <intent-filter>\n                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />\n            </intent-filter>\n        </activity>'
     );
   }
+  if (!manifest.includes('ViewPermissionUsageActivity')) {
+    manifest = manifest.replace(
+      '</application>',
+      '        <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />\n                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />\n            </intent-filter>\n        </activity-alias>\n    </application>'
+    );
+  }
   if (!manifest.includes('FlowPomodoroWidgetProvider')) {
     manifest = manifest.replace(
       '</application>',

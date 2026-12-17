@@ -42,7 +42,9 @@ public class MainActivity extends BridgeActivity {
 
         healthPermissionLauncher = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract(),
-            granted -> {}
+            granted -> toastJs(granted.contains(mindfulPermission())
+                ? "Health Connect autorisé : chaque séance terminée compte en pleine conscience."
+                : "Accès refusé. Ouvre Health Connect, Autorisations des applis, Finley Pomodoro.")
         );
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
@@ -51,15 +53,33 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private static String mindfulPermission() {
+        return HealthPermission.getWritePermission(JvmClassMappingKt.getKotlinClass(MindfulnessSessionRecord.class));
+    }
+
+    // Shows a message in the page (fp-native-status toast)
+    void toastJs(String msg) {
+        if (this.bridge == null || this.bridge.getWebView() == null) return;
+        String js = "window.dispatchEvent(new CustomEvent('fp-native-status',{detail:{type:'health',message:"
+            + org.json.JSONObject.quote(msg) + "}}))";
+        this.bridge.getWebView().post(() -> this.bridge.getWebView().evaluateJavascript(js, null));
+    }
+
     private void launchHealthPermissionRequest() {
         try {
-            String perm = HealthPermission.getWritePermission(
-                JvmClassMappingKt.getKotlinClass(MindfulnessSessionRecord.class)
-            );
-            if (healthPermissionLauncher != null) {
-                runOnUiThread(() -> healthPermissionLauncher.launch(Collections.singleton(perm)));
+            int status = HealthConnectClient.getSdkStatus(this);
+            if (status != HealthConnectClient.SDK_AVAILABLE) {
+                toastJs(status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED
+                    ? "Mets à jour Health Connect depuis le Play Store, puis réessaie."
+                    : "Health Connect n'est pas disponible sur ce téléphone.");
+                return;
             }
-        } catch (Exception ignored) {}
+            if (healthPermissionLauncher != null) {
+                runOnUiThread(() -> healthPermissionLauncher.launch(Collections.singleton(mindfulPermission())));
+            }
+        } catch (Exception e) {
+            toastJs("Health Connect : " + e.getMessage());
+        }
     }
 
     private static class HealthConnectBridge {
@@ -114,7 +134,12 @@ public class MainActivity extends BridgeActivity {
                             return EmptyCoroutineContext.INSTANCE;
                         }
                         @Override
-                        public void resumeWith(Object result) {}
+                        public void resumeWith(Object result) {
+                            // kotlin.Result.Failure: usually the permission was not granted
+                            if (result != null && result.getClass().getName().equals("kotlin.Result$Failure")) {
+                                activity.toastJs("Health Connect n'a pas enregistré la séance : autorise l'accès dans Profil.");
+                            }
+                        }
                     });
                 } catch (Exception ignored) {}
             });
