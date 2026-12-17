@@ -13,6 +13,16 @@
   <meta name="format-detection" content="telephone=no" />
   <meta name="description" content="FlowPomodoro : Pomodoro Aquarium avec mascotte requin, pleine conscience iOS/Android, calendriers Google/Apple et conformité RGPD." />
   <meta name="theme-color" content="#0d1219" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlowPomodoro" />
+  <meta property="og:title" content="FlowPomodoro, minuteur Pomodoro et aquarium" />
+  <meta property="og:description" content="Un Pomodoro réussi, un poisson de plus dans ton aquarium. Minuteur gratuit sur le web, PC, iPhone et Android." />
+  <meta property="og:url" content="https://striploos.github.io/FlowPomodoro/" />
+  <meta property="og:image" content="https://striploos.github.io/FlowPomodoro/icons/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -2265,10 +2275,69 @@
       if (e.key === "ArrowRight") showWrappedPage(wrappedPage + 1);
       if (e.key === "ArrowLeft") showWrappedPage(wrappedPage - 1);
     });
-    document.getElementById("copyWrappedBtn").addEventListener("click", () => {
+    // Wrapped share card: a 1080x1920 story image, so a share works as an invitation to the app
+    const SHARE_URL = "https://striploos.github.io/FlowPomodoro/";
+    async function drawWrappedCard(w) {
+      const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+      const g = c.getContext("2d");
+      await document.fonts.load('900 80px Nunito').catch(() => {});
+      const F = (wt, px) => `${wt} ${px}px Nunito, ui-rounded, system-ui, sans-serif`;
+      g.fillStyle = "#12344d"; g.fillRect(0, 0, 1080, 1920);
+      g.fillStyle = "#0e2a3f"; g.beginPath(); g.ellipse(540, 1990, 900, 330, 0, 0, Math.PI * 2); g.fill();
+      // Finley in the player's species: CSS variables do not exist inside an <img>, so inline them
+      const probe = document.createElement("div"); probe.dataset.finley = state.profile.finleySpecies || "lagon"; document.body.append(probe);
+      const cs = getComputedStyle(probe);
+      const svg = finleyMarkup("joie", "share").replace(/var\((--f-[a-z]+)\)/g, (_, v) => cs.getPropertyValue(v).trim());
+      probe.remove();
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -36 240 260" width="480" height="520">${svg}</svg>`);
+      await img.decode().catch(() => {});
+      g.textBaseline = "alphabetic"; g.fillStyle = "#9fd8ff"; g.font = F(800, 40);
+      g.fillText("FlowPomodoro", 96, 150);
+      g.fillStyle = "#fff"; g.font = F(900, 150); g.fillText(w.year, 96, 300);
+      if (img.complete && img.naturalWidth) g.drawImage(img, 560, 130, 440, 477);
+      const name = state.profile.sharkName || "Finley";
+      g.fillStyle = "#fff"; g.font = F(900, 210);
+      g.fillText(`${String(w.totalHours).replace(".", ",")} h`, 90, 820);
+      g.fillStyle = "#c3d6e4"; g.font = F(800, 50);
+      g.fillText(`de focus cette année avec ${name}`, 96, 900);
+      const rows = [
+        ["Pomodoros réussis", String(w.completedCount)],
+        ["Meilleure série", `${w.bestStreak} jour${w.bestStreak > 1 ? "s" : ""}`],
+        ["Poissons dans l'aquarium", String(w.aliveCount)],
+        ["Moment préféré", w.bestTime],
+      ];
+      let y = 1040;
+      for (const [k, v] of rows) {
+        g.fillStyle = "rgba(255,255,255,0.16)"; g.fillRect(96, y, 888, 3);
+        g.fillStyle = "#c3d6e4"; g.font = F(800, 46); g.textAlign = "left"; g.fillText(k, 96, y + 100);
+        g.fillStyle = "#fff"; g.font = F(900, 62); g.textAlign = "right"; g.fillText(v, 984, y + 102);
+        y += 150;
+      }
+      g.textAlign = "left";
+      g.fillStyle = "#fff"; g.font = F(900, 54); g.fillText("Nage avec moi", 96, 1730);
+      g.fillStyle = "#9fd8ff"; g.font = F(800, 40); g.fillText(SHARE_URL.replace("https://", "").replace(/\/$/, ""), 96, 1795);
+      return new Promise((res) => c.toBlob(res, "image/png"));
+    }
+    document.getElementById("copyWrappedBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget; btn.disabled = true;
       const w = buildWrappedData();
-      navigator.clipboard?.writeText(`FlowPomodoro Wrapped ${w.year} : ${w.totalHours}h focus, ${w.bestTime} (${w.personality}), ${w.aliveCount} poissons vivants, série max ${w.bestStreak}j`);
-      showToast("Bilan copié dans le presse-papiers.");
+      const text = `Mon année ${w.year} sur FlowPomodoro : ${String(w.totalHours).replace(".", ",")} h de focus, ${w.completedCount} Pomodoros et ${w.aliveCount} poissons dans mon aquarium.`;
+      try {
+        const blob = await drawWrappedCard(w);
+        const file = new File([blob], `flowpomodoro-${w.year}.png`, { type: "image/png" });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], text: `${text} ${SHARE_URL}` });
+        } else {
+          // shortcut: no Web Share (desktop, Android WebView) → save the image and copy the caption; add @capacitor/share if Android needs the share sheet
+          const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          await navigator.clipboard?.writeText(`${text} ${SHARE_URL}`).catch(() => {});
+          showToast("Image enregistrée et légende copiée : colle-la avec l'image sur ton réseau.");
+        }
+      } catch (err) {
+        if (err?.name !== "AbortError") showToast("Le partage n'a pas marché, réessaie dans un instant.");
+      } finally { btn.disabled = false; }
     });
 
     // RGPD (aucun traceur non essentiel : pas de bandeau bloquant au démarrage)
