@@ -1,7 +1,7 @@
 (function () {
   const TRANSLATIONS = {
     fr: {
-      appTitle: "FlowPomodoro",
+      appTitle: "Finley Pomodoro",
       subtitle: "Focus • Aquarium • Pleine conscience",
       tabFocus: "Focus",
       tabAquarium: "Aquarium",
@@ -29,7 +29,7 @@
       deleteAccount: "Supprimer mon compte et mes données"
     },
     en: {
-      appTitle: "FlowPomodoro",
+      appTitle: "Finley Pomodoro",
       subtitle: "Focus • Aquarium • Mindfulness",
       tabFocus: "Focus",
       tabAquarium: "Aquarium",

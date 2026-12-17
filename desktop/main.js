@@ -38,7 +38,7 @@ function startLocalServer() {
         const state = reqUrl.searchParams.get('state');
         const err = reqUrl.searchParams.get('error');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end('<!doctype html><html><body style="font-family:system-ui;background:#071928;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><p>Connexion terminée. Vous pouvez fermer cet onglet et revenir sur FlowPomodoro.</p></body></html>');
+        res.end('<!doctype html><html><body style="font-family:system-ui;background:#071928;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><p>Connexion terminée. Vous pouvez fermer cet onglet et revenir sur Finley Pomodoro.</p></body></html>');
         if (pendingOAuth && state === pendingOAuth.state) {
           clearTimeout(pendingOAuth.timer);
           const { resolve: ok, reject: fail } = pendingOAuth;
@@ -84,7 +84,7 @@ async function createWindow() {
     minHeight: 560,
     autoHideMenuBar: true,
     backgroundColor: '#071928',
-    title: 'FlowPomodoro',
+    title: 'Finley Pomodoro',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -159,7 +159,7 @@ ipcMain.handle('fp-google-oauth', async (event, opts) => {
 
 ipcMain.on('fp-notify', (_event, { title, body }) => {
   if (Notification.isSupported()) {
-    new Notification({ title: title || 'FlowPomodoro', body: body || '' }).show();
+    new Notification({ title: title || 'Finley Pomodoro', body: body || '' }).show();
   }
 });
 

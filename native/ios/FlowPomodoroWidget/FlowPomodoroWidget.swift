@@ -76,7 +76,7 @@ struct FlowProvider: TimelineProvider {
 // Runs inside the widget process (iOS 17+): starts or pauses the countdown without opening the app.
 struct ToggleTimerIntent: AppIntent {
     static var title: LocalizedStringResource = "Lancer ou arrêter le Pomodoro"
-    static var description = IntentDescription("Démarre ou met en pause le minuteur FlowPomodoro.")
+    static var description = IntentDescription("Démarre ou met en pause le minuteur Finley Pomodoro.")
 
     func perform() async throws -> some IntentResult {
         guard let d = FlowShared.defaults else { return .result() }
@@ -99,7 +99,7 @@ struct ToggleTimerIntent: AppIntent {
             d.set(nowMs + Double(seconds) * 1000, forKey: "fp_endsAtMs")
             let content = UNMutableNotificationContent()
             content.title = entry.isBreak ? "Pause terminée" : "Pomodoro terminé"
-            content.body = entry.isBreak ? "On replonge ?" : "Ouvre FlowPomodoro pour accueillir ton poisson."
+            content.body = entry.isBreak ? "On replonge ?" : "Ouvre Finley Pomodoro pour accueillir ton poisson."
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(max(1, seconds)), repeats: false)
             try? await center.add(UNNotificationRequest(identifier: FlowShared.notificationId, content: content, trigger: trigger))

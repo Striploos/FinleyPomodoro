@@ -1,6 +1,6 @@
 {
   "appId": "com.flowpomodoro.app",
-  "appName": "FlowPomodoro",
+  "appName": "Finley Pomodoro",
   "webDir": "www",
   "packageClassList": [
     "FirebaseAuthenticationPlugin",

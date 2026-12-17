@@ -2,7 +2,7 @@
   "name": "flowpomodoro-desktop",
   "productName": "FlowPomodoro",
   "version": "1.1.0",
-  "description": "FlowPomodoro — Pomodoro Aquarium & Pleine Conscience (Linux, macOS, Windows)",
+  "description": "Finley Pomodoro, minuteur Pomodoro et aquarium (Linux, macOS, Windows)",
   "homepage": "https://github.com/Striploos/FlowPomodoro",
   "private": true,
   "main": "main.js",

@@ -173,7 +173,7 @@ jobs:
           else
             gh release create "$TAG" FlowPomodoro.ipa \
               --repo "${{ github.repository }}" \
-              --title "FlowPomodoro $TAG" \
-              --notes "Installeurs FlowPomodoro (Web, iOS, Android, Linux, macOS, Windows)." \
+              --title "Finley Pomodoro $TAG" \
+              --notes "Installeurs Finley Pomodoro (Web, iOS, Android, Linux, macOS, Windows)." \
               --latest
           fi

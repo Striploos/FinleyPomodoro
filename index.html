@@ -8,14 +8,14 @@
   <link rel="canonical" href="https://striploos.github.io/FlowPomodoro/" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="FlowPomodoro" />
+  <meta name="apple-mobile-web-app-title" content="Finley Pomodoro" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="FlowPomodoro : Pomodoro Aquarium avec mascotte requin, pleine conscience iOS/Android, calendriers Google/Apple et conformité RGPD." />
+  <meta name="description" content="Finley Pomodoro : Pomodoro Aquarium avec mascotte requin, pleine conscience iOS/Android, calendriers Google/Apple et conformité RGPD." />
   <meta name="theme-color" content="#0d1219" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="FlowPomodoro" />
-  <meta property="og:title" content="FlowPomodoro, minuteur Pomodoro et aquarium" />
+  <meta property="og:site_name" content="Finley Pomodoro" />
+  <meta property="og:title" content="Finley Pomodoro, minuteur Pomodoro et aquarium" />
   <meta property="og:description" content="Un Pomodoro réussi, un poisson de plus dans ton aquarium. Minuteur gratuit sur le web, PC, iPhone et Android." />
   <meta property="og:url" content="https://striploos.github.io/FlowPomodoro/" />
   <meta property="og:image" content="https://striploos.github.io/FlowPomodoro/icons/share.png" />
@@ -26,7 +26,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>FlowPomodoro, minuteur Pomodoro et aquarium</title>
+  <title>Finley Pomodoro, minuteur Pomodoro et aquarium</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,15 +80,15 @@
       --panel: #1d1027;
     }
     body[data-theme="light"] {
-      --bg-surface: #f2f6fa;
-      --bg-sky: #e0f2fe;
-      --bg-water: #bae6fd;
-      --bg-deep: #e6eef5; --bg-floor: #d3dee8; --bg-rock: #c0cedb;
+      --bg-surface: #7fd3cf;
+      --bg-sky: #d9f4f1;
+      --bg-water: #b3e8e3;
+      --bg-deep: #4fb6b6; --bg-floor: #e3ebe6; --bg-rock: #c6d6cf;
       --bg-card: #ffffff;
       --border-hairline: rgba(15, 23, 42, 0.1);
       --text-main: #0f172a;
       --text-muted: rgba(15, 23, 42, 0.62);
-      --accent: #0284c7;
+      --accent: #0e7490;
       --panel: #ffffff; --panel-line: rgba(15, 23, 42, 0.12);
     }
     html { scroll-behavior: smooth; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.35) transparent; }
@@ -376,7 +376,7 @@
       <div class="fin-flip"><div class="fin-react"><div class="fin-bob"><svg id="finleySvg" viewBox="-20 -36 240 260" class="w-full h-auto"></svg></div></div></div>
     </div>
 
-    <h1 class="sr-only">FlowPomodoro, minuteur Pomodoro et aquarium</h1>
+    <h1 class="sr-only">Finley Pomodoro, minuteur Pomodoro et aquarium</h1>
 
     <!-- Top bar: today's goal, streak, menu (piste D) -->
     <header class="relative z-30 w-full max-w-5xl mx-auto px-5 pt-[max(1.25rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
@@ -444,7 +444,7 @@
         </div>
       </div>
 
-      <p id="sharkSpeech" class="fp-say mt-7 lg:hidden"></p>
+      <p id="sharkSpeech" class="hidden fp-say mt-7 lg:hidden"></p>
       <span id="sharkNameTitle" class="sr-only">Finley</span>
 
       <!-- Open water where Finley swims -->
@@ -816,7 +816,7 @@
     <div class="apple-glass rounded-3xl max-w-xl w-full p-6 space-y-4 modal-panel">
       <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
         <div class="flex items-baseline gap-2">
-          <h2 id="download-title" class="text-lg font-bold tracking-tight">FlowPomodoro pour ordinateur &amp; mobile</h2>
+          <h2 id="download-title" class="text-lg font-bold tracking-tight">Finley Pomodoro pour ordinateur &amp; mobile</h2>
           <span class="text-xs opacity-60">v1.1.0</span>
         </div>
         <button id="closeDownloadBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center shrink-0" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -880,7 +880,7 @@
   <dialog id="desktopAuthModal" class="fp-dialog" aria-labelledby="desktop-auth-title">
     <div class="apple-glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 modal-panel">
       <svg id="authFinley" viewBox="-20 -36 240 260" class="w-24 mx-auto" aria-hidden="true"></svg>
-      <h2 id="desktop-auth-title" class="text-lg font-bold">Connexion à FlowPomodoro PC</h2>
+      <h2 id="desktop-auth-title" class="text-lg font-bold">Connexion à Finley Pomodoro PC</h2>
       <p class="text-xs opacity-75">Cliquez ci-dessous pour autoriser la connexion Google et revenir automatiquement sur l'application PC.</p>
       <button id="desktopAuthConfirmBtn" type="button" class="tap-target w-full py-3 rounded-full bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
         <span>G</span> Continuer avec Google
@@ -1303,7 +1303,7 @@
     function updateTimerUI() {
       const txt = formatSec(timer.remainingSeconds);
       document.getElementById("timerDisplay").textContent = txt;
-      document.title = timer.running ? `${txt} | FlowPomodoro` : "FlowPomodoro, minuteur Pomodoro et aquarium";
+      document.title = timer.running ? `${txt} | Finley Pomodoro` : "Finley Pomodoro, minuteur Pomodoro et aquarium";
 
 
       const startBtn = document.getElementById("startPauseBtn");
@@ -1779,7 +1779,7 @@
       const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       document.getElementById("calStartInput").value = local;
       document.getElementById("calDurationInput").value = categoryMinutes();
-      document.getElementById("calTitleInput").value = `FlowPomodoro, ${CATEGORY_META[state.settings.activeCategory || "focus"]?.label || "Focus"}`;
+      document.getElementById("calTitleInput").value = `Finley Pomodoro, ${CATEGORY_META[state.settings.activeCategory || "focus"]?.label || "Focus"}`;
     }
 
     // ---- NOTIFICATIONS & WIDGET BRIDGE ----
@@ -2163,7 +2163,7 @@
       if (!fb.auth) return showToast("Connexion indisponible hors ligne.");
       e.currentTarget.disabled = true;
       try { await connectGoogleCalendar(); await refreshCalendar(); }
-      catch (err) { if (err.code !== "auth/popup-closed-by-user") showToast(err.code === "auth/user-mismatch" ? "Choisissez le compte Google déjà connecté à FlowPomodoro." : err.message || "Connexion Google Agenda impossible."); }
+      catch (err) { if (err.code !== "auth/popup-closed-by-user") showToast(err.code === "auth/user-mismatch" ? "Choisissez le compte Google déjà connecté à Finley Pomodoro." : err.message || "Connexion Google Agenda impossible."); }
       finally { e.currentTarget.disabled = false; }
     });
     document.getElementById("calCreateForm").addEventListener("submit", (e) => {
@@ -2310,7 +2310,7 @@
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -36 240 260" width="480" height="520">${svg}</svg>`);
       await img.decode().catch(() => {});
       g.textBaseline = "alphabetic"; g.fillStyle = "#9fd8ff"; g.font = F(800, 40);
-      g.fillText("FlowPomodoro", 96, 150);
+      g.fillText("Finley Pomodoro", 96, 150);
       g.fillStyle = "#fff"; g.font = F(900, 150); g.fillText(w.year, 96, 300);
       if (img.complete && img.naturalWidth) g.drawImage(img, 560, 130, 440, 477);
       const name = state.profile.sharkName || "Finley";
@@ -2339,7 +2339,7 @@
     document.getElementById("copyWrappedBtn").addEventListener("click", async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
       const w = buildWrappedData();
-      const text = `Mon année ${w.year} sur FlowPomodoro : ${String(w.totalHours).replace(".", ",")} h de focus, ${w.completedCount} Pomodoros et ${w.aliveCount} poissons dans mon aquarium.`;
+      const text = `Mon année ${w.year} sur Finley Pomodoro : ${String(w.totalHours).replace(".", ",")} h de focus, ${w.completedCount} Pomodoros et ${w.aliveCount} poissons dans mon aquarium.`;
       try {
         const blob = await drawWrappedCard(w);
         const file = new File([blob], `flowpomodoro-${w.year}.png`, { type: "image/png" });

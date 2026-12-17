@@ -73,7 +73,7 @@ jobs:
           else
             gh release create "$TAG" release-assets/* \
               --repo "${{ github.repository }}" \
-              --title "FlowPomodoro $TAG" \
+              --title "Finley Pomodoro $TAG" \
               --notes "Installeurs FlowPomodoro pour Linux (.AppImage, .deb, Arch .pacman), macOS (.dmg universel), Windows (.exe), iOS (.ipa) et Android (.apk)." \
               --latest
           fi
