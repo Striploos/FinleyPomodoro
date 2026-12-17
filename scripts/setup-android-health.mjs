@@ -18,7 +18,12 @@ if (existsSync(varsPath)) {
     const num = Number(m.split('=')[1].trim());
     return num < 26 ? 'minSdkVersion = 26' : m;
   });
+  // Google Play requires targetSdk 36 (Capacitor 7 template ships 35)
+  vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36').replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36');
   writeFileSync(varsPath, vars);
+  const propsPath = join(androidDir, 'gradle.properties');
+  const props = existsSync(propsPath) ? readFileSync(propsPath, 'utf8') : '';
+  if (!props.includes('suppressUnsupportedCompileSdk')) writeFileSync(propsPath, props + '\nandroid.suppressUnsupportedCompileSdk=36\n');
 }
 
 // Add Health Connect dependency in app/build.gradle
