@@ -194,6 +194,7 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
         defaults.set(payload["sharkName"] as? String ?? "Finley", forKey: "fp_sharkName")
         defaults.set(payload["finleySpecies"] as? String ?? "lagon", forKey: "fp_finleySpecies")
         defaults.set(payload["theme"] as? String ?? "ocean", forKey: "fp_theme")
+        defaults.set(payload["lastFocusDate"] as? String ?? "", forKey: "fp_lastFocusDate")
         let changedAt = number(payload["timerChangedAt"])
         if changedAt >= defaults.double(forKey: "fp_timerChangedAtMs") {
             defaults.set(changedAt, forKey: "fp_timerChangedAtMs")

@@ -129,6 +129,7 @@ service cloud.firestore {
           && validOptBool(data.settings, 'muted')
           && validOptBool(data.settings, 'healthSyncEnabled')
           && validOptBool(data.settings, 'notificationsEnabled')
+          && validOptString(data.settings, 'reminderTime', 5)
           && (!('theme' in data.settings) || data.settings.theme in ['ocean', 'abyss', 'coral', 'light'])
           && (!('calendarProvider' in data.settings) || data.settings.calendarProvider in ['none', 'google', 'apple'])
           && validOptString(data.settings, 'activeCategory', 32)

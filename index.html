@@ -640,6 +640,7 @@
         <h3>Notifications</h3>
         <div class="fp-rows">
           <button id="enableNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Activer les notifications</button>
+          <label class="fp-row">Rappel quotidien<input id="reminderTime" type="time" value="18:00" class="bg-transparent text-sm font-bold text-right" aria-label="Heure du rappel quotidien" /></label>
           <button id="testNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le rappel de Finley</button>
           <button id="testWeeklyNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le bilan de la semaine</button>
           <button id="testMonthlyNotifBtn" type="button" class="fp-row hover:bg-white/5 text-left">Tester le bilan du mois</button>
@@ -1462,7 +1463,7 @@
       } else {
         state.stats.streak = 1;
       }
-      state.stats.lastFocusDate = today;
+      state.stats.lastFocusDate = today; scheduleDailyReminders(); // today is done: drop tonight's reminder
       if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
       if (!state.stats.activeDays.includes(today)) state.stats.activeDays.push(today);
     }
@@ -1843,6 +1844,40 @@
       } catch {}
     }
 
+    // ---- DAILY REMINDER ----
+    // Phones: the next 7 reminders are booked ahead (the app may stay closed), today's skipped once a session is done.
+    // Browser and computer: checked every minute while the app is open.
+    const REMINDER_IDS = [7001, 7002, 7003, 7004, 7005, 7006, 7007];
+    const reminderText = () => {
+      const streak = state.stats.streak || 0;
+      return streak > 0 ? `Ta série de ${streak} jour${streak > 1 ? "s" : ""} m'attend. Un Pomodoro avant ce soir ?` : "Je tourne en rond dans mon bocal. On fait un Pomodoro aujourd'hui ?";
+    };
+    function reminderAt(dayOffset) {
+      const [h, m] = (state.settings.reminderTime || "18:00").split(":").map(Number);
+      const d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0);
+      return d;
+    }
+    async function scheduleDailyReminders() {
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (!LN) return;
+      try {
+        await LN.cancel({ notifications: REMINDER_IDS.map((id) => ({ id })) });
+        if (!state.settings.notificationsEnabled) return;
+        const doneToday = state.stats.lastFocusDate === todayKey();
+        const notifications = REMINDER_IDS.map((id, i) => ({ id, title: "Finley t'attend", body: reminderText(), schedule: { at: reminderAt(i) } }))
+          .filter((n, i) => n.schedule.at > new Date() && !(i === 0 && doneToday));
+        if (notifications.length) await LN.schedule({ notifications });
+      } catch {}
+    }
+    setInterval(() => {
+      if (window.Capacitor?.Plugins?.LocalNotifications || state.stats.lastFocusDate === todayKey() || timer.running) return;
+      if (new Date() < reminderAt(0) || localStorage.getItem("fp_reminded") === todayKey()) return;
+      localStorage.setItem("fp_reminded", todayKey());
+      notifyUser("Finley t'attend", reminderText());
+    }, 60000);
+    document.addEventListener("visibilitychange", () => document.hidden && scheduleDailyReminders());
+    document.getElementById("reminderTime").addEventListener("change", (e) => { state.settings.reminderTime = e.target.value || "18:00"; saveState(); scheduleDailyReminders(); });
+
     function syncWidgetBridge() {
       const payload = {
         streak: state.stats.streak, focusMinutesToday: state.stats.focusMinutesToday,
@@ -1852,6 +1887,7 @@
         sharkName: state.profile.sharkName,
         finleySpecies: state.profile.finleySpecies || "lagon",
         theme: state.settings.theme || "ocean",
+        lastFocusDate: state.stats.lastFocusDate || "",
         activeCategory: timer.isBreak ? "Pause" : CATEGORY_META[state.settings.activeCategory]?.label || "Focus",
         plannedMinutes: timer.plannedMinutes,
         isRunning: timer.running,
@@ -1943,6 +1979,7 @@
     }
 
     function renderAll() {
+      document.getElementById("reminderTime").value = state.settings.reminderTime || "18:00";
       rollDay();
       document.body.setAttribute("data-theme", state.settings.theme || "ocean");
       document.getElementById("muteBtn").textContent = state.settings.muted ? "Coupés" : "Activés";
@@ -2325,6 +2362,12 @@
     }
 
     document.getElementById("enableNotifBtn").addEventListener("click", async () => {
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (LN) {
+        const p = await LN.requestPermissions().catch(() => ({}));
+        state.settings.notificationsEnabled = p.display === "granted"; saveState(); scheduleDailyReminders();
+        return showToast(p.display === "granted" ? "Notifications activées." : "Notifications refusées dans les réglages du téléphone.");
+      }
       if ("Notification" in window) { const p = await Notification.requestPermission(); state.settings.notificationsEnabled = p === "granted"; saveState(); showToast(p === "granted" ? "Notifications activées." : "Notifications refusées dans le navigateur."); }
     });
     document.getElementById("testNotifBtn").addEventListener("click", () => { state.settings.notificationsEnabled = true; notifyUser("Finley", "Prêt pour un Pomodoro ?"); showToast("Rappel envoyé."); });
@@ -2755,6 +2798,7 @@
     initDownloadButton();
     checkPeriodicSummaries();
     pullWidgetTimer();
+    scheduleDailyReminders();
     resetCalendarForm();
     refreshCalendar();
     setTimeout(nudgeIfIdle, 1500);

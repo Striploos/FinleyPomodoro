@@ -26,6 +26,14 @@ struct FlowEntry: TimelineEntry {
     let endsAt: Date
     let remainingSeconds: Int
     var theme: String = "ocean"
+    var lastFocusDate: String = ""
+
+    /// Finley smiles once today's Pomodoro is done (or one is running), and is sad until then.
+    var doneToday: Bool {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
+        return lastFocusDate == f.string(from: date)
+    }
+    var finleyHappy: Bool { doneToday || isRunning }
 
     var finished: Bool { isRunning && endsAt <= date }
 
@@ -47,7 +55,8 @@ struct FlowEntry: TimelineEntry {
             isBreak: d?.bool(forKey: "fp_isBreak") ?? false,
             endsAt: Date(timeIntervalSince1970: (d?.double(forKey: "fp_endsAtMs") ?? 0) / 1000),
             remainingSeconds: stored > 0 ? stored : max(1, planned) * 60,
-            theme: d?.string(forKey: "fp_theme") ?? "ocean"
+            theme: d?.string(forKey: "fp_theme") ?? "ocean",
+            lastFocusDate: d?.string(forKey: "fp_lastFocusDate") ?? ""
         )
     }
 }
@@ -71,6 +80,9 @@ struct FlowProvider: TimelineProvider {
         if entry.isRunning && entry.endsAt > now {
             entries.append(FlowEntry.load(at: entry.endsAt))
         }
+        // At midnight a new day starts with nothing done: Finley turns sad again.
+        let midnight = Calendar.current.startOfDay(for: now).addingTimeInterval(86400)
+        entries.append(FlowEntry.load(at: midnight))
         let next = Calendar.current.date(byAdding: .minute, value: 30, to: now) ?? now
         completion(Timeline(entries: entries, policy: .after(next)))
     }
@@ -166,8 +178,14 @@ struct FinleyMini: View {
                 Ellipse().fill(c.light).frame(width: 46 * u, height: 30 * u).offset(y: 24 * u)
                 Capsule().fill(c.light).frame(width: 62 * u, height: 30 * u).offset(y: -12 * u)
                 HStack(spacing: 6 * u) { eye(u); eye(u) }.offset(y: -12 * u)
-                Capsule().fill(Color(red: 0.055, green: 0.133, blue: 0.2))
-                    .frame(width: (happy ? 16 : 12) * u, height: (happy ? 8 : 4) * u).offset(y: 9 * u)
+                if happy {
+                    Capsule().fill(Color(red: 0.055, green: 0.133, blue: 0.2)).frame(width: 16 * u, height: 8 * u).offset(y: 9 * u)
+                } else {
+                    // frown and a tear
+                    Frown().stroke(Color(red: 0.055, green: 0.133, blue: 0.2), style: StrokeStyle(lineWidth: 3.5 * u, lineCap: .round))
+                        .frame(width: 16 * u, height: 6 * u).offset(y: 11 * u)
+                    Capsule().fill(hex(0x5ab4ff)).frame(width: 5 * u, height: 12 * u).offset(x: -14 * u, y: 4 * u)
+                }
             }
             .frame(width: g.size.width, height: g.size.height)
         }
@@ -180,6 +198,15 @@ struct FinleyMini: View {
             Circle().fill(.white).frame(width: 22 * u, height: 22 * u)
             Circle().fill(Color(red: 0.055, green: 0.133, blue: 0.2)).frame(width: 11 * u, height: 11 * u).offset(y: 2 * u)
         }
+    }
+}
+
+private struct Frown: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.maxY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.maxY), control: CGPoint(x: r.midX, y: r.minY - r.height))
+        return p
     }
 }
 
@@ -271,7 +298,7 @@ struct FlowStreakView: View {
         default:
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top) {
-                    FinleyMini(species: entry.species, happy: entry.focusToday > 0).frame(width: 46)
+                    FinleyMini(species: entry.species, happy: entry.finleyHappy).frame(width: 46)
                     Spacer(minLength: 0)
                     Image(systemName: "flame.fill").font(.system(size: 14)).foregroundStyle(streakOrange)
                 }
@@ -296,7 +323,8 @@ extension FlowEntry {
     static func withoutBreak(_ e: FlowEntry) -> FlowEntry {
         FlowEntry(date: e.date, streak: e.streak, focusToday: e.focusToday, dailyGoal: e.dailyGoal, fishAlive: e.fishAlive,
                   sharkName: e.sharkName, species: e.species, activeCategory: e.activeCategory, plannedMinutes: e.plannedMinutes,
-                  isRunning: e.isRunning, isBreak: false, endsAt: e.endsAt, remainingSeconds: e.remainingSeconds, theme: e.theme)
+                  isRunning: e.isRunning, isBreak: false, endsAt: e.endsAt, remainingSeconds: e.remainingSeconds, theme: e.theme,
+                  lastFocusDate: e.lastFocusDate)
     }
 }
 
@@ -341,7 +369,7 @@ struct FlowTimerView: View {
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 8) {
-                    FinleyMini(species: entry.species, happy: entry.isRunning).frame(width: 64)
+                    FinleyMini(species: entry.species, happy: entry.finleyHappy).frame(width: 64)
                     Label("\(entry.streak)", systemImage: "flame.fill").font(rounded(14)).foregroundStyle(streakOrange)
                 }
             }
@@ -351,7 +379,7 @@ struct FlowTimerView: View {
                 HStack(alignment: .top) {
                     Text(title).font(rounded(13, .bold)).foregroundStyle(p.text)
                     Spacer(minLength: 0)
-                    if !entry.isBreak { FinleyMini(species: entry.species, happy: entry.isRunning).frame(width: 24) }
+                    if !entry.isBreak { FinleyMini(species: entry.species, happy: entry.finleyHappy).frame(width: 24) }
                 }
                 Spacer(minLength: 0)
                 TimeLeft(entry: entry).font(rounded(40).monospacedDigit()).foregroundStyle(p.text)

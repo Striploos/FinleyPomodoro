@@ -167,6 +167,7 @@ public class MainActivity extends BridgeActivity {
                 ed.putInt("dailyGoalMinutes", obj.optInt("dailyGoalMinutes", 50));
                 ed.putString("theme", obj.optString("theme", "ocean"));
                 ed.putString("finleySpecies", obj.optString("finleySpecies", "lagon"));
+                ed.putString("lastFocusDate", obj.optString("lastFocusDate", ""));
                 ed.apply();
 
                 Intent timerIntent = new Intent(ctx, FlowTimerWidgetProvider.class);

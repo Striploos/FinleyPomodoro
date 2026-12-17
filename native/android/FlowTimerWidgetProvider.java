@@ -30,10 +30,13 @@ public class FlowTimerWidgetProvider extends AppWidgetProvider {
         String theme = isBreak ? "break" : p.getString("theme", "ocean");
         String species = p.getString("finleySpecies", "lagon");
         boolean light = "light".equals(theme);
+        // Finley smiles once today's Pomodoro is done (or one is running), sad until then
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        boolean happy = running || today.equals(p.getString("lastFocusDate", ""));
 
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.fp_widget);
         v.setInt(R.id.widget_root, "setBackgroundResource", res(context, "fp_widget_bg_" + theme, R.drawable.fp_widget_bg_ocean));
-        v.setImageViewResource(R.id.widget_finley, res(context, "fp_finley_" + species, R.drawable.fp_finley_lagon));
+        v.setImageViewResource(R.id.widget_finley, res(context, "fp_finley_" + species + (happy ? "_happy" : "_sad"), R.drawable.fp_finley_lagon_sad));
         int ink = light ? 0xFF0F172A : 0xFFFFFFFF;
         v.setTextColor(R.id.widget_title, ink);
         v.setTextColor(R.id.widget_chrono, ink);

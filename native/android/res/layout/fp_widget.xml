@@ -15,7 +15,7 @@
         android:layout_marginEnd="14dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
-        android:src="@drawable/fp_finley_lagon" />
+        android:src="@drawable/fp_finley_lagon_sad" />
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
