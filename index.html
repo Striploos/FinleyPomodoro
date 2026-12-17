@@ -306,6 +306,7 @@
     .fp-faq > p { margin: -6px 0 18px; max-width: 60ch; font-size: 15px; font-weight: 600; line-height: 1.55; color: #c3ccd6; }
     .fp-dl { padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
     .fp-dl.is-mine { border-top-color: #4aa3df; }
+    .fp-dl.is-mine .fp-chip:first-child { background: #4aa3df; border-color: #4aa3df; color: #04223a; }
     .fp-fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #9fd8ff; }
     .fp-wrapped { background: #12344d; color: #fff; }
     body[data-theme="light"] :is(.fp-tile, .fp-rows) { background: rgba(15, 23, 42, 0.06); }
@@ -475,7 +476,7 @@
       <div id="categoryPanel" class="fp-menu modal-panel absolute inset-x-0 mx-auto w-[min(20rem,calc(100vw-2rem))] p-2 flex flex-col gap-1.5">
           <button type="button" data-cat="study" class="cat-option fp-press" style="--dot:#22b8b0; --on:#16716c">
             <span class="w-9 h-9 shrink-0 rounded-full" style="background:#22b8b0"></span>
-            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Study</span><span id="catDurStudy" class="cat-dur text-sm font-bold tabular-nums">25 min</span></span>
+            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Étude</span><span id="catDurStudy" class="cat-dur text-sm font-bold tabular-nums">25 min</span></span>
           </button>
           <button type="button" data-cat="focus" class="cat-option fp-press" style="--dot:#f6dd6e; --on:#b2652a">
             <span class="w-9 h-9 shrink-0 rounded-full" style="background:#f6dd6e"></span>
@@ -483,11 +484,11 @@
           </button>
           <button type="button" data-cat="read" class="cat-option fp-press" style="--dot:#d4cf1f; --on:#77750f">
             <span class="w-9 h-9 shrink-0 rounded-full" style="background:#d4cf1f"></span>
-            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Read</span><span id="catDurRead" class="cat-dur text-sm font-bold tabular-nums">25 min</span></span>
+            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Lecture</span><span id="catDurRead" class="cat-dur text-sm font-bold tabular-nums">25 min</span></span>
           </button>
           <button type="button" data-cat="fitness" class="cat-option fp-press" style="--dot:#d9a42e; --on:#80601a">
             <span class="w-9 h-9 shrink-0 rounded-full" style="background:#d9a42e"></span>
-            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Fitness</span><span id="catDurFitness" class="cat-dur text-sm font-bold tabular-nums">10 min</span></span>
+            <span class="flex flex-col text-left"><span class="text-[17px] font-extrabold">Sport</span><span id="catDurFitness" class="cat-dur text-sm font-bold tabular-nums">10 min</span></span>
           </button>
       </div>
     </div>
@@ -556,7 +557,7 @@
   <dialog id="contactModal" class="fp-dialog" aria-labelledby="contact-title">
     <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 modal-panel">
       <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
-        <h2 id="contact-title" tabindex="-1" autofocus class="text-lg font-bold">Contact &amp; Support</h2>
+        <h2 id="contact-title" tabindex="-1" autofocus class="text-[22px] font-black">Nous écrire</h2>
         <button id="closeContactBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center shrink-0" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <p class="text-[15px] font-semibold leading-relaxed text-slate-300">
@@ -591,28 +592,27 @@
         <span id="fbConfigState" class="sr-only">flowpomodoro-2026</span>
 
         <div id="authLoggedOutBox" class="space-y-3">
-          <button id="googleSignInBtn" class="tap-target w-full py-2.5 rounded-full border border-slate-500/30 bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
-            <span>G</span> Continuer avec Google
+          <button id="googleSignInBtn" type="button" class="fp-chunky fp-press tap-target w-full h-12 rounded-2xl bg-white text-slate-900 font-black flex items-center justify-center gap-2.5" style="--chunk:#9fb6c8">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Continuer avec Google
           </button>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="authEmailInput" name="email" autocomplete="email" spellcheck="false" type="email" placeholder="Adresse e-mail" class="px-3.5 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
+            <input id="authEmailInput" name="email" autocomplete="email" spellcheck="false" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" class="fp-input" />
             <div class="relative flex items-center">
-              <input id="authPasswordInput" name="password" autocomplete="current-password" type="password" placeholder="Mot de passe" class="w-full pr-16 px-3.5 py-2 rounded-xl bg-slate-900/40 border border-slate-500/30 text-sm" />
-              <button id="togglePwdBtn" type="button" class="absolute right-2 text-[11px] opacity-75 hover:opacity-100 px-2 py-1 rounded-lg">Afficher</button>
+              <input id="authPasswordInput" name="password" autocomplete="current-password" type="password" placeholder="Mot de passe" aria-label="Mot de passe" class="fp-input !pr-20" />
+              <button id="togglePwdBtn" type="button" class="absolute right-1 h-9 px-3 rounded-lg text-[13px] font-extrabold text-slate-300 hover:bg-white/10">Afficher</button>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="emailSignInBtn" class="py-2 rounded-full bg-sky-500 text-slate-950 font-semibold text-xs">Connexion</button>
-            <button id="emailSignUpBtn" class="py-2 rounded-full apple-glass font-semibold text-xs">Créer un compte</button>
+            <button id="emailSignInBtn" type="button" class="fp-chunky fp-press tap-target h-12 rounded-2xl font-black" style="--chunk:#2f6f9c; background:#4aa3df; color:#04223a">Se connecter</button>
+            <button id="emailSignUpBtn" type="button" class="fp-chip fp-press tap-target h-12 justify-center rounded-2xl font-extrabold">Créer un compte</button>
           </div>
         </div>
 
-        <div id="authLoggedInBox" class="hidden flex items-center justify-between bg-slate-900/30 rounded-2xl p-3.5">
+        <div id="authLoggedInBox" class="hidden flex items-center justify-between gap-3 bg-white/5 rounded-[22px] p-3.5">
           <div>
-            <div id="userDisplayEmail" class="font-semibold text-sky-300 text-sm"></div>
-            <div id="userDisplayUid" class="text-[11px] opacity-60 font-mono"></div>
+            <div id="userDisplayEmail" class="font-extrabold text-[15px] truncate"></div>
           </div>
-          <button id="signOutBtn" class="px-4 py-2 rounded-full apple-glass text-rose-300 text-xs font-semibold">Déconnexion</button>
+          <button id="signOutBtn" type="button" class="fp-chip fp-press tap-target px-4 shrink-0 text-sm font-extrabold text-[#ff8a7a]">Se déconnecter</button>
         </div>
       </div>
 
@@ -717,9 +717,9 @@
         </button>
         <div class="fp-rows">
           <button id="logMindfulBtn" type="button" class="fp-row hover:bg-white/5 text-left">Ajouter 5 minutes de pleine conscience</button>
-          <button id="requestHealthKitBtn" type="button" class="fp-row hover:bg-white/5 text-left">Autoriser l'accès à Santé</button>
+          <button id="requestHealthKitBtn" type="button" class="fp-row hover:bg-white/5 text-left" data-native-only>Relier à Santé<span id="healthState" class="text-sm text-slate-400"></span></button>
         </div>
-        <label class="flex items-center justify-between text-[15px] font-extrabold">
+        <label class="flex items-center justify-between text-[15px] font-extrabold" data-native-only>
           <span>Synchroniser avec Santé</span>
           <input id="healthSyncToggle" type="checkbox" class="fp-switch" checked />
         </label>
@@ -773,9 +773,9 @@
       <h2 id="success-title" tabindex="-1" autofocus class="text-3xl font-black">Pomodoro réussi !</h2>
       <p id="successText" class="-mt-2 text-sm font-bold opacity-75"></p>
       <div class="grid grid-cols-3 gap-2 w-full">
-        <div class="fp-stat" style="--c:#f2b84b"><span>TEMPS</span><span id="successTime"></span></div>
-        <div class="fp-stat" style="--c:#ff8a3d"><span>SÉRIE</span><span id="successStreak"></span></div>
-        <div class="fp-stat" style="--c:#4aa3df"><span>OBJECTIF</span><span id="successGoal"></span></div>
+        <div class="fp-stat" style="--c:#f2b84b"><span>Temps</span><span id="successTime"></span></div>
+        <div class="fp-stat" style="--c:#ff8a3d"><span>Série</span><span id="successStreak"></span></div>
+        <div class="fp-stat" style="--c:#4aa3df"><span>Objectif</span><span id="successGoal"></span></div>
       </div>
       <button id="successBreakBtn" type="button" class="fp-chunky tap-target w-full h-14 mt-2 rounded-2xl font-black text-lg" style="--chunk:#2aa597; background:#5eead4; color:#062b2a">Lancer la pause de 5 min</button>
       <button id="successLaterBtn" type="button" class="tap-target w-full h-12 font-extrabold opacity-75 hover:opacity-100">Plus tard</button>
@@ -831,80 +831,48 @@
     <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
   </div>
 
-  <!-- Download Modal (NojiFlow style) -->
+  <!-- Download: the visitor's own system is marked; every file comes from the latest release -->
   <dialog id="downloadModal" class="fp-dialog" aria-labelledby="download-title">
-    <div class="apple-glass rounded-3xl max-w-xl w-full p-6 space-y-4 modal-panel">
-      <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
-        <div class="flex items-baseline gap-2">
-          <h2 id="download-title" tabindex="-1" autofocus class="text-lg font-bold tracking-tight">Finley Pomodoro pour ordinateur &amp; mobile</h2>
-          <span class="text-xs opacity-60">v1.1.0</span>
-        </div>
+    <div class="apple-glass rounded-[28px] max-w-xl w-full p-6 flex flex-col gap-2 modal-panel">
+      <div class="flex items-center justify-between gap-3 pb-2">
+        <h2 id="download-title" tabindex="-1" autofocus class="text-[22px] font-black">Installer Finley Pomodoro</h2>
         <button id="closeDownloadBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center shrink-0" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-
-      <!-- Linux -->
-      <div id="dlRowLinux" class="fp-dl space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm">Linux</span>
-            <span id="dlBadgeLinux" class="hidden text-sm font-bold text-slate-400">votre pc</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x64.pacman" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">Arch (.pacman)</a>
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-amd64.deb" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">.deb</a>
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">.AppImage</a>
-          </div>
+      <div id="dlRowLinux" class="fp-dl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[17px] font-black">Linux <span id="dlBadgeLinux" class="hidden text-sm font-extrabold text-[#9fd8ff]">ton ordinateur</span></span>
+          <div class="flex flex-wrap gap-2"><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">AppImage</a><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-amd64.deb" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">.deb</a><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x64.pacman" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">Arch</a></div>
         </div>
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-500/20">
-          <code id="dlLinuxCurl" class="text-[11px] opacity-75 truncate font-mono">curl -fLO "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage"</code>
-          <button id="copyLinuxCurlBtn" type="button" class="px-3 py-1 rounded-xl apple-glass text-xs font-semibold shrink-0">Copier</button>
+        <div class="flex items-center gap-2 rounded-xl bg-black/20 pl-3">
+          <code id="dlLinuxCurl" class="flex-1 min-w-0 text-[12px] text-slate-300 truncate font-mono">curl -fLO "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage"</code>
+          <button id="copyLinuxCurlBtn" type="button" class="tap-target px-4 text-sm font-extrabold text-[#9fd8ff] shrink-0">Copier</button>
         </div>
       </div>
-
-      <!-- Windows -->
-      <div id="dlRowWindows" class="fp-dl flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-sm">Windows</span>
-          <span id="dlBadgeWindows" class="hidden text-sm font-bold text-slate-400">votre pc</span>
-        </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Windows-x64.exe" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.exe</a>
-      </div>
-
-      <!-- macOS -->
-      <div id="dlRowMac" class="fp-dl flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-sm">macOS</span>
-          <span id="dlBadgeMac" class="hidden text-sm font-bold text-slate-400">votre pc</span>
-        </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-macOS-universal.dmg" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.dmg</a>
-      </div>
-
-      <!-- iPhone: the .ipa, or the web app on the home screen; the guide covers both -->
-      <div id="dlRowIos" class="fp-dl flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-sm">iPhone &amp; iPad</span>
-          <span id="dlBadgeIos" class="hidden text-sm font-bold text-slate-400">votre appareil</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <a href="install.html" class="px-3.5 py-1.5 rounded-xl apple-glass hover:border-sky-400">Guide d'installation</a>
-          <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.ipa" class="px-3.5 py-1.5 rounded-xl apple-glass hover:border-sky-400">.ipa</a>
+      <div id="dlRowWindows" class="fp-dl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[17px] font-black">Windows <span id="dlBadgeWindows" class="hidden text-sm font-extrabold text-[#9fd8ff]">ton ordinateur</span></span>
+          <div class="flex flex-wrap gap-2"><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Windows-x64.exe" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">Télécharger</a></div>
         </div>
       </div>
-
-      <!-- Android -->
-      <div id="dlRowAndroid" class="fp-dl flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-sm">Android</span>
-          <span id="dlBadgeAndroid" class="hidden text-sm font-bold text-slate-400">votre appareil</span>
+      <div id="dlRowMac" class="fp-dl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[17px] font-black">macOS <span id="dlBadgeMac" class="hidden text-sm font-extrabold text-[#9fd8ff]">ton ordinateur</span></span>
+          <div class="flex flex-wrap gap-2"><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-macOS-universal.dmg" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">Télécharger</a></div>
         </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.apk" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-emerald-400">.apk</a>
       </div>
-
-      <div class="flex justify-end pt-1 border-t border-slate-500/20">
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-400 hover:underline">
-          GitHub Releases
-        </a>
+      <div id="dlRowIos" class="fp-dl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[17px] font-black">iPhone et iPad <span id="dlBadgeIos" class="hidden text-sm font-extrabold text-[#9fd8ff]">ton appareil</span></span>
+          <div class="flex flex-wrap gap-2"><a href="install.html" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">Comment installer</a><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.ipa" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">.ipa</a></div>
+        </div>
       </div>
+      <div id="dlRowAndroid" class="fp-dl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[17px] font-black">Android <span id="dlBadgeAndroid" class="hidden text-sm font-extrabold text-[#9fd8ff]">ton appareil</span></span>
+          <div class="flex flex-wrap gap-2"><a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.apk" class="fp-chip fp-press tap-target px-4 text-sm font-extrabold">Télécharger</a></div>
+        </div>
+      </div>
+      <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest" target="_blank" rel="noopener noreferrer" class="self-end tap-target inline-flex items-center text-sm font-extrabold text-[#9fd8ff] hover:underline">Toutes les versions sur GitHub</a>
     </div>
   </dialog>
 
@@ -912,16 +880,16 @@
   <dialog id="desktopAuthModal" class="fp-dialog" aria-labelledby="desktop-auth-title">
     <div class="apple-glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 modal-panel">
       <svg id="authFinley" viewBox="-20 -36 240 260" class="w-24 mx-auto" aria-hidden="true"></svg>
-      <h2 id="desktop-auth-title" tabindex="-1" autofocus class="text-lg font-bold">Connexion à Finley Pomodoro PC</h2>
-      <p class="text-xs opacity-75">Cliquez ci-dessous pour autoriser la connexion Google et revenir automatiquement sur l'application PC.</p>
-      <button id="desktopAuthConfirmBtn" type="button" class="tap-target w-full py-3 rounded-full bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
-        <span>G</span> Continuer avec Google
+      <h2 id="desktop-auth-title" tabindex="-1" autofocus class="text-[22px] font-black">Connexion avec Google</h2>
+      <p class="text-sm font-semibold text-slate-300">Google s'ouvre dans ton navigateur ; une fois connecté, tu reviens ici tout seul.</p>
+      <button id="desktopAuthConfirmBtn" type="button" class="fp-chunky fp-press tap-target w-full h-12 rounded-2xl bg-white text-slate-900 font-black flex items-center justify-center gap-2.5" style="--chunk:#9fb6c8">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Continuer avec Google
       </button>
     </div>
   </dialog>
 
   <!-- Toast Notification -->
-  <div id="toast" popover="manual" role="status" class="apple-glass px-4 py-3 rounded-2xl text-sm font-medium border border-sky-400/40 max-w-sm"></div>
+  <div id="toast" popover="manual" role="status" class="apple-glass px-4 py-3 rounded-2xl text-[15px] font-bold max-w-sm"></div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1006,10 +974,10 @@
     }
 
     const CATEGORY_META = {
-      study: { label: "Study", emoji: "📚", defaultMin: 25 },
+      study: { label: "Étude", emoji: "📚", defaultMin: 25 },
       focus: { label: "Focus", emoji: "🎯", defaultMin: 25 },
-      read: { label: "Read", emoji: "📖", defaultMin: 25 },
-      fitness: { label: "Fitness", emoji: "💪", defaultMin: 10 }
+      read: { label: "Lecture", emoji: "📖", defaultMin: 25 },
+      fitness: { label: "Sport", emoji: "💪", defaultMin: 10 }
     };
 
     let state = loadState();
@@ -1049,6 +1017,17 @@
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
+
+    // Firebase errors arrive in English with their code; people get a sentence
+    const AUTH_ERR = {
+      "auth/invalid-credential": "E-mail ou mot de passe incorrect.", "auth/wrong-password": "E-mail ou mot de passe incorrect.",
+      "auth/user-not-found": "Aucun compte avec cet e-mail.", "auth/invalid-email": "Cette adresse e-mail n'est pas valide.",
+      "auth/email-already-in-use": "Un compte existe déjà avec cet e-mail : connecte-toi.", "auth/weak-password": "Choisis un mot de passe d'au moins 6 caractères.",
+      "auth/missing-password": "Écris ton mot de passe.", "auth/too-many-requests": "Trop d'essais. Réessaie dans quelques minutes.",
+      "auth/network-request-failed": "Pas de connexion Internet.", "auth/popup-closed-by-user": "Connexion annulée.", "auth/cancelled-popup-request": "Connexion annulée.",
+      "auth/popup-blocked": "Ton navigateur a bloqué la fenêtre Google. Autorise-la, puis réessaie.",
+    };
+    const errText = (e, fallback) => AUTH_ERR[e?.code] || fallback;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1442,7 +1421,7 @@
       clearInterval(timer.intervalId);
       Object.assign(timer, { running: false, startedAt: null, isBreak: false, remote: false, remainingSeconds: categoryMinutes() * 60, plannedMinutes: categoryMinutes() });
       renderAll();
-      showToast("Session terminée sur ton autre appareil.");
+      showToast("Séance terminée sur ton autre appareil.");
     }
 
     function spawnRandomFish(status, durationMinutes) {
@@ -1548,13 +1527,13 @@
       if (state.stats.streak > 0) {
         if (state.stats.streakFreezes > 0) {
           state.stats.streakFreezes -= 1;
-          showToast("Session abandonnée : 1 poisson mort (gel de série utilisé).");
+          showToast("Séance abandonnée : un poisson est mort. Un gel a protégé ta série.");
         } else {
           state.stats.streak = 0;
-          showToast("Session abandonnée : 1 poisson mort et série réinitialisée.");
+          showToast("Séance abandonnée : un poisson est mort et ta série repart à zéro.");
         }
       } else {
-        showToast("Session abandonnée : un poisson mort flotte dans l'aquarium.");
+        showToast("Séance abandonnée : un poisson mort flotte dans l'aquarium.");
       }
       playSfx("fail");
 
@@ -1629,8 +1608,14 @@
 
     window.addEventListener("fp-native-status", (e) => {
       const d = e?.detail;
+      if (d?.type === "health") {
+        clearTimeout(healthAskTimer);
+        const st = document.getElementById("healthState");
+        if (st) st.textContent = d.ok ? "Relié" : "";
+      }
       if (d?.message) showToast(d.message);
     });
+    let healthAskTimer = 0;
 
     // ---- AGENDA: Google Calendar API (web, PC, Android) or EventKit (iOS), .ics otherwise ----
     const CAL_SCOPE = "https://www.googleapis.com/auth/calendar.events";
@@ -1814,7 +1799,7 @@
       a.download = "flowpomodoro.ics";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      showToast("Fichier .ics téléchargé.");
+      showToast("Fichier .ics téléchargé, ouvre-le dans ton agenda.");
     }
 
     async function createCalendarEvent(title, start, minutes) {
@@ -1835,7 +1820,7 @@
         refreshCalendar();
       } catch (e) {
         setCalEvents(calEvents.filter((x) => x.id !== temp.id));
-        showToast(e.code === "gcal-auth" ? "Reconnectez Google Agenda puis réessayez." : e.message);
+        showToast(e.code === "gcal-auth" ? "Reconnecte Google Agenda, puis réessaie." : e.message);
       }
     }
 
@@ -1939,7 +1924,7 @@
           watchCloudTimer(user?.uid);
           if (user) await loadFromFirestore(user.uid);
         });
-      } catch (e) { showToast("Erreur Firebase : " + e.message); }
+      } catch (e) { showToast(errText(e, "Le compte ne répond pas. Réessaie dans un instant.")); }
     }
 
     async function syncProfileToFirestore() {
@@ -1976,7 +1961,6 @@
         document.getElementById("authStatusSub").textContent = "Ton aquarium est sauvegardé dans le cloud.";
         outBox.classList.add("hidden"); inBox.classList.remove("hidden");
         document.getElementById("userDisplayEmail").textContent = fb.user.email || "Compte Google";
-        document.getElementById("userDisplayUid").textContent = `UID: ${fb.user.uid}`;
       } else {
         badge.textContent = "Pas encore connecté"; syncBadge.textContent = "Local";
         document.getElementById("authStatusSub").textContent = "Connecte-toi pour garder ton aquarium partout.";
@@ -2142,8 +2126,8 @@
 
     // ---- EVENTS ----
     document.getElementById("timerCircleBtn").addEventListener("click", () => {
-      if (timer.isBreak) return showToast("Passez la pause pour changer la durée.");
-      if (timer.running || timer.startedAt) return showToast("Mettez d'abord le minuteur en pause.");
+      if (timer.isBreak) return showToast("Passe la pause pour changer la durée.");
+      if (timer.running || timer.startedAt) return showToast("Mets d'abord le minuteur en pause.");
       openRuler();
     });
     // ---- Duration ruler ----
@@ -2213,7 +2197,7 @@
 
 
     document.getElementById("categoryMenuBtn").addEventListener("click", () => {
-      if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
+      if (timer.running) return showToast("Mets d'abord le minuteur en pause.");
       const menu = document.getElementById("categoryMenu");
       // the panel opens right under the button it came from
       document.getElementById("categoryPanel").style.top = `${document.getElementById("categoryMenuBtn").getBoundingClientRect().bottom + 8}px`;
@@ -2224,7 +2208,7 @@
     document.getElementById("categoryMenu").addEventListener("click", (e) => { if (!e.target.closest("#categoryPanel")) e.currentTarget.classList.add("hidden"); });
     document.querySelectorAll(".cat-option").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (timer.running) return showToast("Mettez d'abord le minuteur en pause.");
+        if (timer.running) return showToast("Mets d'abord le minuteur en pause.");
         const cat = btn.dataset.cat;
         state.settings.activeCategory = cat;
         timer.mode = cat;
@@ -2265,7 +2249,7 @@
       const goal = state.profile.dailyGoalMinutes || 50;
       if (state.stats.focusMinutesToday < goal) {
         const rem = goal - state.stats.focusMinutesToday;
-        return showToast(`Validez votre objectif du jour (${rem} min restantes) pour nettoyer les poissons morts.`);
+        return showToast(`Atteins ton objectif du jour (encore ${rem} min) pour nettoyer les poissons morts.`);
       }
       state.fish = state.fish.filter((f) => f.status !== "dead");
       saveState();
@@ -2298,17 +2282,17 @@
     document.getElementById("logMindfulBtn").addEventListener("click", () => { state.stats.mindfulMinutes += 5; syncHealthMindful(5); saveState(); renderAll(); showToast("5 minutes de pleine conscience ajoutées."); });
     document.getElementById("healthSyncToggle").addEventListener("change", (e) => { state.settings.healthSyncEnabled = e.target.checked; saveState(); });
     document.getElementById("requestHealthKitBtn").addEventListener("click", () => {
-      // the native side answers with a toast (granted, refused, not installed)
-      if (window.FlowAndroidHealth?.requestHealthPermissions) {
-        window.FlowAndroidHealth.requestHealthPermissions();
-        return;
-      }
-      if (window.webkit?.messageHandlers?.FlowHealthBridge) {
-        window.webkit.messageHandlers.FlowHealthBridge.postMessage({ action: "authorize" });
-        return;
-      }
-      showToast("Apple Santé & Google Health Connect sont actifs sur les applications mobiles iOS et Android.");
+      const ios = window.webkit?.messageHandlers?.FlowHealthBridge, android = window.FlowAndroidHealth?.requestHealthPermissions;
+      if (!ios && !android) return showToast("Santé se relie depuis l'app iPhone ou Android.");
+      // the native side answers (granted, refused, missing); silence means an app too old for it
+      clearTimeout(healthAskTimer);
+      healthAskTimer = setTimeout(() => showToast(ios
+        ? "Apple Santé ne répond pas. Installe la dernière version de l'app, puis réessaie."
+        : "Health Connect ne répond pas. Mets l'app à jour depuis le Play Store, puis réessaie."), 6000);
+      if (android) window.FlowAndroidHealth.requestHealthPermissions();
+      else ios.postMessage({ action: "authorize" });
     });
+    if (!window.Capacitor?.isNativePlatform?.()) document.querySelectorAll("[data-native-only]").forEach((el) => el.classList.add("hidden"));
 
     document.getElementById("calRefreshBtn").addEventListener("click", () => refreshCalendar());
     document.querySelectorAll(".cal-opt").forEach((b) => b.addEventListener("click", () => {
@@ -2322,7 +2306,7 @@
       if (!fb.auth) return showToast("Connexion indisponible hors ligne.");
       e.currentTarget.disabled = true;
       try { await connectGoogleCalendar(); await refreshCalendar(); }
-      catch (err) { if (err.code !== "auth/popup-closed-by-user") showToast(err.code === "auth/user-mismatch" ? "Choisissez le compte Google déjà connecté à Finley Pomodoro." : err.message || "Connexion Google Agenda impossible."); }
+      catch (err) { if (err.code !== "auth/popup-closed-by-user") showToast(err.code === "auth/user-mismatch" ? "Choisis le compte Google déjà connecté à Finley Pomodoro." : err.message || "Connexion Google Agenda impossible."); }
       finally { e.currentTarget.disabled = false; }
     });
     document.getElementById("calCreateForm").addEventListener("submit", (e) => {
@@ -2358,7 +2342,7 @@
       if (!force && localStorage.getItem("fp_last_weekly_notif") === wk) return;
       const m = getWeeklyFocusMinutes();
       notifyUser("Bilan de la semaine", `${m} minutes de focus cette semaine.`);
-      showToast(`Cumul semaine : ${m} min (${(m / 60).toFixed(1)}h)`);
+      showToast(`Cette semaine : ${m} min de focus.`);
       localStorage.setItem("fp_last_weekly_notif", wk);
     }
     function sendMonthlySummaryNotif(force = false) {
@@ -2366,7 +2350,7 @@
       if (!force && localStorage.getItem("fp_last_monthly_notif") === ym) return;
       const m = getMonthlyFocusMinutes(ym);
       notifyUser("Bilan du mois", `${m} minutes de focus ce mois-ci.`);
-      showToast(`Cumul du mois : ${m} min (${(m / 60).toFixed(1)}h)`);
+      showToast(`Ce mois-ci : ${m} min de focus.`);
       localStorage.setItem("fp_last_monthly_notif", ym);
     }
     function checkPeriodicSummaries() {
@@ -2544,14 +2528,14 @@
         } catch (e) {
           // Don't claim deletion when Firebase refused it (often auth/requires-recent-login).
           return showToast(e.code === "auth/requires-recent-login"
-            ? "Reconnectez-vous puis réessayez pour supprimer le compte."
+            ? "Reconnecte-toi, puis réessaie pour supprimer le compte."
             : "Suppression incomplète : " + (e.message || e.code));
         }
       }
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState();
       renderAll();
-      showToast("Compte et données supprimés (RGPD).");
+      showToast("Ton compte et tes données sont supprimés.");
     });
 
     document.getElementById("togglePwdBtn").addEventListener("click", () => {
@@ -2577,7 +2561,7 @@
       try {
         const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
         if (window.FlowPomodoroDesktop?.googleSignIn) {
-          showToast("Ouverture de Google dans votre navigateur…");
+          showToast("Google s'ouvre dans ton navigateur…");
           const res = await window.FlowPomodoroDesktop.googleSignIn();
           if (res?.idToken || res?.accessToken) {
             const cred = GoogleAuthProvider.credential(res.idToken || null, res.accessToken || null);
@@ -2607,7 +2591,7 @@
           try { await signInWithRedirect(fb.auth, provider); return; } catch {}
         }
         if (e.code !== "auth/popup-closed-by-user") {
-          showToast("Erreur Google : " + (e.message || e.code || "échec"));
+          showToast(errText(e, "La connexion Google n'a pas marché. Réessaie."));
         }
       } finally {
         googleAuthInFlight = false;
@@ -2616,11 +2600,11 @@
     });
     document.getElementById("emailSignInBtn").addEventListener("click", async () => {
       try { await signInWithEmailAndPassword(fb.auth, document.getElementById("authEmailInput").value.trim(), document.getElementById("authPasswordInput").value); }
-      catch (e) { showToast("Erreur connexion : " + e.message); }
+      catch (e) { showToast(errText(e, "Connexion impossible. Vérifie l'e-mail et le mot de passe.")); }
     });
     document.getElementById("emailSignUpBtn").addEventListener("click", async () => {
       try { await createUserWithEmailAndPassword(fb.auth, document.getElementById("authEmailInput").value.trim(), document.getElementById("authPasswordInput").value); }
-      catch (e) { showToast("Erreur inscription : " + e.message); }
+      catch (e) { showToast(errText(e, "Création du compte impossible. Réessaie.")); }
     });
     document.getElementById("signOutBtn").addEventListener("click", () => fb.auth && signOut(fb.auth));
 
@@ -2652,7 +2636,7 @@
           location.href = `http://127.0.0.1:${encodeURIComponent(desktopPort)}/oauth/callback?id_token=${encodeURIComponent(cred?.idToken || "")}&access_token=${encodeURIComponent(cred?.accessToken || "")}&state=${encodeURIComponent(desktopState)}`;
         } catch (err) {
           btn.disabled = false;
-          showToast("Connexion Google : " + (err.message || err.code));
+          showToast(errText(err, "La connexion Google n'a pas marché. Réessaie."));
         }
       });
     }
@@ -2708,7 +2692,7 @@
       const cmd = document.getElementById("dlLinuxCurl").textContent;
       navigator.clipboard?.writeText(cmd);
       const b = document.getElementById("copyLinuxCurlBtn");
-      b.textContent = "Commande copiée.";
+      b.textContent = "Copié";
       setTimeout(() => { b.textContent = "Copier"; }, 1800);
     });
 
