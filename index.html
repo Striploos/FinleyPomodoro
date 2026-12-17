@@ -333,6 +333,8 @@
     .fp-stat > span:first-child { background: var(--c); color: #1a1205; font-size: 11px; font-weight: 900; padding: 3px 0; letter-spacing: .04em; }
     .fp-stat > span:last-child { font-size: 20px; font-weight: 900; padding: 10px 0; }
     .fp-seabed { position: absolute; left: 0; bottom: -1px; width: 100%; height: auto; max-height: 190px; pointer-events: none; }
+    /* wide screens: the sand runs edge to edge; past 1745px the drawing is cropped at the top, never shrunk */
+    .fp-seabed-wide { height: min(190px, 10.9vw); }
     .fp-weed { transform-box: fill-box; transform-origin: 50% 100%; animation: fpWeed 4.5s ease-in-out infinite alternate; }
     @keyframes fpWeed { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
     .fin-hop { animation: finHop 1.3s var(--ease-out) infinite; }
@@ -385,7 +387,7 @@
 
     <!-- Sea floor from the design board: seaweed and sand; the page below continues in the floor colour -->
     <svg class="fp-seabed sm:hidden" viewBox="0 0 390 130" aria-hidden="true"><path class="fp-weed" d="M44 120 Q30 80 46 50 Q58 26 48 4 Q70 30 60 62 Q52 90 60 120Z" fill="#1f5a4a"/><path class="fp-weed" d="M74 122 Q66 96 78 76 Q88 60 80 44 Q98 64 90 86 Q84 104 90 122Z" fill="#287060" style="animation-delay:-1.6s"/><path class="fp-weed" d="M330 120 Q318 90 334 64 Q344 46 336 28 Q356 52 348 78 Q342 100 350 120Z" fill="#1f5a4a" style="animation-delay:-3s"/><path d="M0 108 Q90 90 190 104 Q290 118 390 98 L390 131 L0 131Z" style="fill:var(--bg-floor)"/><ellipse cx="250" cy="112" rx="16" ry="7" style="fill:var(--bg-rock)"/><ellipse cx="130" cy="118" rx="10" ry="5" style="fill:var(--bg-rock)"/></svg>
-    <svg class="fp-seabed hidden sm:block" viewBox="0 0 1194 130" aria-hidden="true"><path class="fp-weed" d="M44 120 Q30 80 46 50 Q58 26 48 4 Q70 30 60 62 Q52 90 60 120Z" fill="#1f5a4a"/><path class="fp-weed" d="M74 122 Q66 96 78 76 Q88 60 80 44 Q98 64 90 86 Q84 104 90 122Z" fill="#287060" style="animation-delay:-1.6s"/><path class="fp-weed" d="M1130 120 Q1118 90 1134 64 Q1144 46 1136 28 Q1156 52 1148 78 Q1142 100 1150 120Z" fill="#1f5a4a" style="animation-delay:-2.2s"/><path class="fp-weed" d="M620 122 Q612 96 624 76 Q634 60 626 44 Q644 64 636 86 Q630 104 636 122Z" fill="#287060" style="animation-delay:-0.8s"/><path class="fp-weed" d="M330 120 Q318 90 334 64 Q344 46 336 28 Q356 52 348 78 Q342 100 350 120Z" fill="#1f5a4a" style="animation-delay:-3s"/><path d="M0 108 Q200 86 420 104 Q700 124 900 100 Q1060 86 1194 102 L1194 131 L0 131Z" style="fill:var(--bg-floor)"/><ellipse cx="250" cy="112" rx="16" ry="7" style="fill:var(--bg-rock)"/><ellipse cx="130" cy="118" rx="10" ry="5" style="fill:var(--bg-rock)"/></svg>
+    <svg class="fp-seabed fp-seabed-wide hidden sm:block" viewBox="0 0 1194 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="fp-weed" d="M44 120 Q30 80 46 50 Q58 26 48 4 Q70 30 60 62 Q52 90 60 120Z" fill="#1f5a4a"/><path class="fp-weed" d="M74 122 Q66 96 78 76 Q88 60 80 44 Q98 64 90 86 Q84 104 90 122Z" fill="#287060" style="animation-delay:-1.6s"/><path class="fp-weed" d="M1130 120 Q1118 90 1134 64 Q1144 46 1136 28 Q1156 52 1148 78 Q1142 100 1150 120Z" fill="#1f5a4a" style="animation-delay:-2.2s"/><path class="fp-weed" d="M620 122 Q612 96 624 76 Q634 60 626 44 Q644 64 636 86 Q630 104 636 122Z" fill="#287060" style="animation-delay:-0.8s"/><path class="fp-weed" d="M330 120 Q318 90 334 64 Q344 46 336 28 Q356 52 348 78 Q342 100 350 120Z" fill="#1f5a4a" style="animation-delay:-3s"/><path d="M0 108 Q200 86 420 104 Q700 124 900 100 Q1060 86 1194 102 L1194 131 L0 131Z" style="fill:var(--bg-floor)"/><ellipse cx="250" cy="112" rx="16" ry="7" style="fill:var(--bg-rock)"/><ellipse cx="130" cy="118" rx="10" ry="5" style="fill:var(--bg-rock)"/></svg>
 
     <!-- Finley, the mascot: swims at random, reacts to sessions (see FINLEY) -->
     <div id="finley" aria-hidden="true" data-mood="waiting">
@@ -396,7 +398,7 @@
     <h1 class="sr-only">Finley Pomodoro, minuteur Pomodoro et aquarium</h1>
 
     <!-- Top bar: today's goal, streak, menu (piste D) -->
-    <header class="relative z-30 w-full max-w-5xl mx-auto px-5 pt-[max(1.25rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
+    <header class="relative z-30 w-full max-w-5xl 2xl:max-w-none mx-auto px-5 2xl:px-10 pt-[max(1.25rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
       <span class="text-[15px] font-bold text-slate-300 lg:hidden">Objectif : <span id="todayGoalLabel" class="tabular-nums">0 / 50 min</span></span>
       <span class="hidden lg:inline text-[15px] font-bold text-slate-300">Raccourci : Espace pour lancer</span>
       <div class="flex items-center gap-2">
@@ -848,13 +850,13 @@
             <span id="dlBadgeLinux" class="hidden text-sm font-bold text-slate-400">votre pc</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x64.pacman" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">Arch (.pacman)</a>
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-amd64.deb" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">.deb</a>
-            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">.AppImage</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x64.pacman" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">Arch (.pacman)</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-amd64.deb" class="px-3 py-1.5 rounded-xl apple-glass hover:border-sky-400">.deb</a>
+            <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">.AppImage</a>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-500/20">
-          <code id="dlLinuxCurl" class="text-[11px] opacity-75 truncate font-mono">curl -fLO "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Linux-x86_64.AppImage"</code>
+          <code id="dlLinuxCurl" class="text-[11px] opacity-75 truncate font-mono">curl -fLO "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Linux-x86_64.AppImage"</code>
           <button id="copyLinuxCurlBtn" type="button" class="px-3 py-1 rounded-xl apple-glass text-xs font-semibold shrink-0">Copier</button>
         </div>
       </div>
@@ -865,7 +867,7 @@
           <span class="font-bold text-sm">Windows</span>
           <span id="dlBadgeWindows" class="hidden text-sm font-bold text-slate-400">votre pc</span>
         </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-Windows-x64.exe" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.exe</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-Windows-x64.exe" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.exe</a>
       </div>
 
       <!-- macOS -->
@@ -874,7 +876,19 @@
           <span class="font-bold text-sm">macOS</span>
           <span id="dlBadgeMac" class="hidden text-sm font-bold text-slate-400">votre pc</span>
         </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro-macOS-universal.dmg" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.dmg</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro-macOS-universal.dmg" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-sky-400">.dmg</a>
+      </div>
+
+      <!-- iPhone: the .ipa, or the web app on the home screen; the guide covers both -->
+      <div id="dlRowIos" class="fp-dl flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm">iPhone &amp; iPad</span>
+          <span id="dlBadgeIos" class="hidden text-sm font-bold text-slate-400">votre appareil</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <a href="install.html" class="px-3.5 py-1.5 rounded-xl apple-glass hover:border-sky-400">Guide d'installation</a>
+          <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.ipa" class="px-3.5 py-1.5 rounded-xl apple-glass hover:border-sky-400">.ipa</a>
+        </div>
       </div>
 
       <!-- Android -->
@@ -883,7 +897,7 @@
           <span class="font-bold text-sm">Android</span>
           <span id="dlBadgeAndroid" class="hidden text-sm font-bold text-slate-400">votre appareil</span>
         </div>
-        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-emerald-400">.apk</a>
+        <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.apk" class="px-3.5 py-1.5 rounded-xl apple-glass text-xs font-semibold hover:border-emerald-400">.apk</a>
       </div>
 
       <div class="flex justify-end pt-1 border-t border-slate-500/20">
@@ -2654,9 +2668,14 @@
       if (isElectron || isCapacitor) return;
 
       const ua = (navigator.userAgent || "").toLowerCase();
-      const apkUrl = "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FlowPomodoro.apk";
+      const apkUrl = "https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.apk";
 
-      if (ua.includes("android")) {
+      if (/iphone|ipad/.test(ua) || (ua.includes("mac") && navigator.maxTouchPoints > 1)) {
+        label.textContent = "Installer sur iPhone";
+        document.getElementById("dlBadgeIos").classList.remove("hidden");
+        document.getElementById("dlRowIos").classList.add("is-mine");
+        btn.addEventListener("click", () => document.getElementById("downloadModal").showModal());
+      } else if (ua.includes("android")) {
         label.textContent = "Télécharger l'APK";
         btn.addEventListener("click", () => { window.location.href = apkUrl; });
       } else {

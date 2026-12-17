@@ -167,7 +167,7 @@ struct FinleyMini: View {
     var body: some View {
         // The app's own drawing, kept in colour even when iOS tints or clears the widget
         if let img = UIImage(named: "fp_finley_\(species)_\(happy ? "happy" : "sad")") {
-            Image(uiImage: img).resizable().scaledToFit().keepColours().accessibilityHidden(true)
+            Image(uiImage: img).keepColours().resizable().scaledToFit().accessibilityHidden(true)
         } else {
             shapes
         }
@@ -212,8 +212,9 @@ struct FinleyMini: View {
 }
 
 extension Image {
-    @ViewBuilder func keepColours() -> some View {
-        if #available(iOS 18.0, *) { self.widgetAccentedRenderingMode(.fullColor) } else { self }
+    func keepColours() -> Image {
+        if #available(iOS 18.0, *) { return self.widgetAccentedRenderingMode(.fullColor) }
+        return self
     }
 }
 

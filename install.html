@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installer Finley Pomodoro sur iPhone | Finley Pomodoro</title>
+  <meta name="description" content="Deux façons d'avoir Finley Pomodoro sur iPhone : l'app web sur l'écran d'accueil, ou l'app complète avec ses widgets, installée depuis un PC Windows, Linux ou un Mac." />
+  <link rel="canonical" href="https://striploos.github.io/FinleyPomodoro/install.html" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#12344d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif; }
+    .step { counter-increment: step; position: relative; padding-left: 2.75rem; }
+    .step::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #1c3a52; color: #8ccdf5; font-weight: 800; display: grid; place-items: center; font-size: .9rem; }
+    ol.steps { counter-reset: step; }
+    .tab[aria-selected="true"] { background: #3d9be0; color: #06223a; }
+    a { text-underline-offset: 3px; }
+  </style>
+</head>
+<body class="bg-[#0d1219] text-slate-100 min-h-screen antialiased">
+  <main class="max-w-3xl mx-auto px-6 py-12 space-y-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div class="flex items-center gap-4">
+        <img src="icons/icon-192.png" alt="" class="w-14 h-14 rounded-2xl" />
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Finley Pomodoro sur iPhone</h1>
+          <p class="text-slate-400 mt-1">Deux façons de l'installer, selon ce que tu veux.</p>
+        </div>
+      </div>
+      <a href="./index.html" class="self-start sm:self-auto shrink-0 px-4 py-2 rounded-full bg-[#3d9be0] hover:bg-[#5aaee8] text-[#06223a] font-extrabold text-sm">Retour à l'app</a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <a href="#web" class="block rounded-3xl bg-white/5 hover:bg-white/10 p-5">
+        <span class="block text-lg font-extrabold">App web</span>
+        <span class="block text-slate-400 mt-1">Une minute, rien à brancher. Le minuteur, l'aquarium et le compte cloud, sans les widgets.</span>
+      </a>
+      <a href="#ipa" class="block rounded-3xl bg-white/5 hover:bg-white/10 p-5">
+        <span class="block text-lg font-extrabold">App complète (.ipa)</span>
+        <span class="block text-slate-400 mt-1">Widgets, Dynamic Island, Apple Santé. Il faut un ordinateur et un identifiant Apple.</span>
+      </a>
+    </div>
+
+    <section id="web" class="space-y-4 scroll-mt-6">
+      <h2 class="text-2xl font-extrabold">L'app web sur l'écran d'accueil</h2>
+      <ol class="steps space-y-4 text-slate-300 leading-relaxed">
+        <li class="step">Ouvre <a href="https://striploos.github.io/FinleyPomodoro/" class="text-sky-300 underline">striploos.github.io/FinleyPomodoro</a> dans <strong>Safari</strong>.</li>
+        <li class="step">Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut), en bas de l'écran ou dans la barre d'adresse.</li>
+        <li class="step">Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>. Si l'option n'apparaît pas, fais défiler la liste vers le bas.</li>
+        <li class="step">Finley est sur ton écran d'accueil et s'ouvre en plein écran, comme une app.</li>
+      </ol>
+      <p class="text-sm text-slate-400">Pour les rappels quotidiens, ouvre l'app depuis l'écran d'accueil, puis Profil, Activer les notifications (iOS 16.4 ou plus récent).</p>
+    </section>
+
+    <section id="ipa" class="space-y-5 scroll-mt-6">
+      <h2 class="text-2xl font-extrabold">L'app complète, depuis un ordinateur</h2>
+      <p class="text-slate-300 leading-relaxed">
+        L'app n'est pas sur l'App Store : on l'installe soi-même avec un outil qui la signe avec ton identifiant Apple.
+        Avec un compte Apple gratuit, l'app fonctionne <strong>7 jours</strong> ; il suffit ensuite de refaire l'installation (tes données restent).
+      </p>
+      <a href="https://github.com/Striploos/FinleyPomodoro/releases/latest/download/FinleyPomodoro.ipa" class="inline-flex items-center gap-2 px-5 h-12 rounded-full bg-[#3d9be0] hover:bg-[#5aaee8] text-[#06223a] font-extrabold">Télécharger FinleyPomodoro.ipa</a>
+
+      <div class="flex gap-1.5 p-1 rounded-full bg-white/5 w-fit text-sm font-extrabold" role="tablist" aria-label="Ton ordinateur">
+        <button type="button" class="tab px-4 h-10 rounded-full" role="tab" aria-selected="true" aria-controls="os-windows" id="tab-windows">Windows</button>
+        <button type="button" class="tab px-4 h-10 rounded-full" role="tab" aria-selected="false" aria-controls="os-mac" id="tab-mac">macOS</button>
+        <button type="button" class="tab px-4 h-10 rounded-full" role="tab" aria-selected="false" aria-controls="os-linux" id="tab-linux">Linux</button>
+      </div>
+
+      <div id="os-windows" role="tabpanel" aria-labelledby="tab-windows" class="space-y-3">
+        <ol class="steps space-y-4 text-slate-300 leading-relaxed">
+          <li class="step">Installe <strong>iTunes</strong> et <strong>iCloud</strong> depuis le site d'Apple (pas la version du Microsoft Store), pour que Windows reconnaisse l'iPhone.</li>
+          <li class="step">Télécharge <a href="https://github.com/claration/impactor/releases/latest" class="text-sky-300 underline" rel="noopener">Impactor</a> (fichier <code>Impactor-windows-…-setup.exe</code>) et installe-le.</li>
+          <li class="step">Branche l'iPhone en USB, déverrouille-le et touche <strong>Faire confiance</strong>.</li>
+          <li class="step">Dans Impactor, connecte-toi avec ton identifiant Apple, choisis <code>FinleyPomodoro.ipa</code> et lance l'installation.</li>
+        </ol>
+        <p class="text-sm text-slate-400">Autre outil possible sous Windows : <a href="https://sideloadly.io" class="text-sky-300 underline" rel="noopener">Sideloadly</a>, même principe.</p>
+      </div>
+
+      <div id="os-mac" role="tabpanel" aria-labelledby="tab-mac" class="space-y-3" hidden>
+        <ol class="steps space-y-4 text-slate-300 leading-relaxed">
+          <li class="step">Télécharge <a href="https://github.com/claration/impactor/releases/latest" class="text-sky-300 underline" rel="noopener">Impactor</a> (fichier <code>Impactor-macos-universal.dmg</code>), ouvre-le et glisse l'app dans Applications.</li>
+          <li class="step">Branche l'iPhone en USB, déverrouille-le et touche <strong>Faire confiance</strong>.</li>
+          <li class="step">Dans Impactor, connecte-toi avec ton identifiant Apple, choisis <code>FinleyPomodoro.ipa</code> et lance l'installation.</li>
+        </ol>
+        <p class="text-sm text-slate-400">Autre outil possible sur Mac : <a href="https://sideloadly.io" class="text-sky-300 underline" rel="noopener">Sideloadly</a>, même principe.</p>
+      </div>
+
+      <div id="os-linux" role="tabpanel" aria-labelledby="tab-linux" class="space-y-3" hidden>
+        <ol class="steps space-y-4 text-slate-300 leading-relaxed">
+          <li class="step">Installe <code>usbmuxd</code>, le service qui parle à l'iPhone (par exemple <code>sudo apt install usbmuxd</code> ou <code>sudo pacman -S usbmuxd</code>).</li>
+          <li class="step">Télécharge <a href="https://github.com/claration/impactor/releases/latest" class="text-sky-300 underline" rel="noopener">Impactor</a> (fichier <code>Impactor-linux-x86_64.appimage</code>), rends-le exécutable (<code>chmod +x</code>) et lance-le.</li>
+          <li class="step">Branche l'iPhone en USB, déverrouille-le et touche <strong>Faire confiance</strong>.</li>
+          <li class="step">Dans Impactor, connecte-toi avec ton identifiant Apple, choisis <code>FinleyPomodoro.ipa</code> et lance l'installation.</li>
+        </ol>
+      </div>
+
+      <div class="rounded-3xl bg-white/5 p-5 space-y-3">
+        <h3 class="text-lg font-extrabold">Ensuite, sur l'iPhone</h3>
+        <ol class="steps space-y-4 text-slate-300 leading-relaxed">
+          <li class="step">Réglages, Confidentialité et sécurité, <strong>Mode développeur</strong> : active-le et laisse l'iPhone redémarrer (iOS 16 ou plus récent).</li>
+          <li class="step">Réglages, Général, <strong>VPN et gestion de l'appareil</strong> : touche ton identifiant Apple, puis <strong>Faire confiance</strong>.</li>
+          <li class="step">Ouvre Finley Pomodoro. Pour les widgets, appuie longtemps sur l'écran d'accueil, puis <strong>Modifier</strong>, <strong>Ajouter un widget</strong>.</li>
+        </ol>
+      </div>
+
+      <p class="text-sm text-slate-400 leading-relaxed">
+        Impactor et Sideloadly sont des outils tiers : ton identifiant Apple sert à signer l'app auprès d'Apple. Si tu préfères, crée un identifiant Apple à part pour ça.
+        Un compte gratuit permet au plus 3 apps installées de cette façon en même temps.
+      </p>
+    </section>
+  </main>
+  <script>
+    // Tabs: the visitor's own system first
+    const tabs = [...document.querySelectorAll('[role=tab]')];
+    const show = (t) => tabs.forEach((b) => { const on = b === t; b.setAttribute('aria-selected', on); document.getElementById(b.getAttribute('aria-controls')).hidden = !on; });
+    tabs.forEach((b) => b.addEventListener('click', () => show(b)));
+    const ua = navigator.userAgent.toLowerCase();
+    if (/macintosh|mac os x/.test(ua) && !/iphone|ipad/.test(ua)) show(document.getElementById('tab-mac'));
+    else if (/linux/.test(ua) && !/android/.test(ua)) show(document.getElementById('tab-linux'));
+  </script>
+</body>
+</html>

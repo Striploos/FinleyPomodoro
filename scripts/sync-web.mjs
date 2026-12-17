@@ -13,6 +13,7 @@ const WEB_FILES = [
   'index.html',
   'i18n.js',
   'privacy.html',
+  'install.html',
   'robots.txt',
   'sitemap.xml',
   'manifest.webmanifest',
