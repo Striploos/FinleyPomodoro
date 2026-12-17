@@ -8,6 +8,7 @@ mkdirSync(javaDir, { recursive: true });
 cpSync('scripts/MainActivity.java', join(javaDir, 'MainActivity.java'));
 cpSync('native/android/FlowPomodoroWidgetProvider.java', join(javaDir, 'FlowPomodoroWidgetProvider.java'));
 cpSync('native/android/FlowTimerWidgetProvider.java', join(javaDir, 'FlowTimerWidgetProvider.java'));
+cpSync('native/android/res', join(androidDir, 'app', 'src', 'main', 'res'), { recursive: true });
 
 // Ensure minSdkVersion >= 26 for Health Connect
 const varsPath = join(androidDir, 'variables.gradle');
@@ -52,7 +53,7 @@ if (existsSync(manifestPath)) {
   if (!manifest.includes('FlowPomodoroWidgetProvider')) {
     manifest = manifest.replace(
       '</application>',
-      '        <receiver android:name=".FlowPomodoroWidgetProvider" android:exported="true">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n        </receiver>\n        <receiver android:name=".FlowTimerWidgetProvider" android:exported="true">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n        </receiver>\n    </application>'
+      '        <receiver android:name=".FlowPomodoroWidgetProvider" android:exported="true">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n            <meta-data android:name="android.appwidget.provider" android:resource="@xml/fp_widget_info" />\n        </receiver>\n        <receiver android:name=".FlowTimerWidgetProvider" android:exported="true">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n            <meta-data android:name="android.appwidget.provider" android:resource="@xml/fp_widget_info" />\n        </receiver>\n    </application>'
     );
   }
   writeFileSync(manifestPath, manifest);

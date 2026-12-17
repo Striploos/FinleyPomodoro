@@ -109,13 +109,9 @@ struct ToggleTimerIntent: AppIntent {
     }
 }
 
-// Piste D: dark water, rounded heavy type, Finley in the corner.
-private let deepWater = LinearGradient(
-    colors: [Color(red: 0.051, green: 0.071, blue: 0.098), Color(red: 0.106, green: 0.145, blue: 0.192)],
-    startPoint: .top, endPoint: .bottom)
-private let surfaceWater = LinearGradient(
-    colors: [Color(red: 0.07, green: 0.20, blue: 0.22), Color(red: 0.106, green: 0.145, blue: 0.192)],
-    startPoint: .top, endPoint: .bottom)
+// Same flat navy as the app icon and the Wrapped card; break gets a flat deep teal.
+private let deepWater = Color(red: 0.071, green: 0.204, blue: 0.302)   // #12344d
+private let surfaceWater = Color(red: 0.047, green: 0.231, blue: 0.231) // #0c3b3b
 private let streakOrange = Color(red: 1, green: 0.54, blue: 0.24)
 private let breakTeal = Color(red: 0.37, green: 0.92, blue: 0.83)
 

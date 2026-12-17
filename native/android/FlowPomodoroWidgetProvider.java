@@ -25,10 +25,10 @@ public class FlowPomodoroWidgetProvider extends AppWidgetProvider {
                 context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
-            RemoteViews views = new RemoteViews(context.getPackageName(), android.R.layout.simple_list_item_2);
-            views.setTextViewText(android.R.id.text1, "🦈 FlowPomodoro — 🔥 " + streak + "j");
-            views.setTextViewText(android.R.id.text2, focusToday + " min aujourd'hui • 🐠 " + fishAlive);
-            views.setOnClickPendingIntent(android.R.id.text1, pendingIntent);
+            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.fp_widget);
+            views.setTextViewText(R.id.widget_title, "Série de " + streak + (streak > 1 ? " jours" : " jour"));
+            views.setTextViewText(R.id.widget_sub, focusToday + " min aujourd'hui, " + fishAlive + " poissons");
+            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
             appWidgetManager.updateAppWidget(widgetId, views);
         }
     }

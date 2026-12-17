@@ -23,11 +23,10 @@ public class FlowTimerWidgetProvider extends AppWidgetProvider {
                 context, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
 
-            RemoteViews views = new RemoteViews(context.getPackageName(), android.R.layout.simple_list_item_2);
-            views.setTextViewText(android.R.id.text1, "⏱️ " + cat + " • " + mins + ":00");
-            views.setTextViewText(android.R.id.text2, running ? "⏸ Toucher pour arrêter" : "▶ Toucher pour lancer");
-            views.setOnClickPendingIntent(android.R.id.text1, pendingIntent);
-            views.setOnClickPendingIntent(android.R.id.text2, pendingIntent);
+            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.fp_widget);
+            views.setTextViewText(R.id.widget_title, cat + "  " + mins + ":00");
+            views.setTextViewText(R.id.widget_sub, running ? "Toucher pour mettre en pause" : "Toucher pour lancer");
+            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
             appWidgetManager.updateAppWidget(widgetId, views);
         }
     }
