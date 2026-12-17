@@ -112,6 +112,8 @@
     button { transition-timing-function: var(--ease-out); }
     button:active { transform: scale(0.97); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    /* a dialog focuses its title on open (not its first button), so no ring shows on touch */
+    [autofocus][tabindex="-1"]:focus { outline: none; }
     @keyframes fpShimmer {
       0% { background-position: -200% 0; }
       100% { background-position: 200% 0; }
@@ -552,7 +554,7 @@
   <dialog id="contactModal" class="fp-dialog" aria-labelledby="contact-title">
     <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 modal-panel">
       <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
-        <h2 id="contact-title" class="text-lg font-bold">Contact &amp; Support</h2>
+        <h2 id="contact-title" tabindex="-1" autofocus class="text-lg font-bold">Contact &amp; Support</h2>
         <button id="closeContactBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center shrink-0" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <p class="text-[15px] font-semibold leading-relaxed text-slate-300">
@@ -571,7 +573,7 @@
     <div class="apple-glass fp-panel max-w-2xl w-full">
       <span class="fp-grab" aria-hidden="true"></span>
       <div class="flex items-center justify-between gap-3">
-        <h2 id="profile-title" class="text-[28px] font-black">Profil</h2>
+        <h2 id="profile-title" tabindex="-1" autofocus class="text-[28px] font-black">Profil</h2>
         <button id="closeProfileBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="flex items-center gap-3.5 p-3.5 rounded-[22px] bg-white/5">
@@ -664,7 +666,7 @@
     <div class="apple-glass fp-panel max-w-2xl w-full">
       <span class="fp-grab" aria-hidden="true"></span>
       <div class="flex items-center justify-between gap-3">
-        <h2 id="stats-title" class="text-[28px] font-black">Tes statistiques</h2>
+        <h2 id="stats-title" tabindex="-1" autofocus class="text-[28px] font-black">Tes statistiques</h2>
         <div class="flex items-center gap-2"><button type="button" data-close class="fp-chip fp-press tap-target w-11 justify-center" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -736,7 +738,7 @@
     <div class="apple-glass fp-panel max-w-2xl w-full">
       <span class="fp-grab" aria-hidden="true"></span>
       <div class="flex items-center justify-between gap-3">
-        <h2 id="agenda-title" class="text-[28px] font-black">Mon agenda</h2>
+        <h2 id="agenda-title" tabindex="-1" autofocus class="text-[28px] font-black">Mon agenda</h2>
         <div class="flex items-center gap-2"><button id="calRefreshBtn" type="button" class="fp-chip fp-press tap-target px-3.5 text-sm font-extrabold">Actualiser</button><button type="button" data-close class="fp-chip fp-press tap-target w-11 justify-center" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       </div>
       <div class="fp-seg" role="radiogroup" aria-label="Agenda utilisé">
@@ -766,7 +768,7 @@
   <dialog id="successModal" class="fp-dialog fp-sheet" aria-labelledby="success-title">
     <div class="apple-glass max-w-md w-full p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-4 text-center">
       <svg id="successFinley" viewBox="-20 -36 240 260" class="w-40 h-auto fin-hop" aria-hidden="true"></svg>
-      <h2 id="success-title" class="text-3xl font-black">Pomodoro réussi !</h2>
+      <h2 id="success-title" tabindex="-1" autofocus class="text-3xl font-black">Pomodoro réussi !</h2>
       <p id="successText" class="-mt-2 text-sm font-bold opacity-75"></p>
       <div class="grid grid-cols-3 gap-2 w-full">
         <div class="fp-stat" style="--c:#f2b84b"><span>TEMPS</span><span id="successTime"></span></div>
@@ -782,7 +784,7 @@
   <dialog id="confirmModal" class="fp-dialog fp-sheet" aria-labelledby="confirm-text">
     <div class="apple-glass max-w-sm w-full p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-4 text-center modal-panel">
       <svg id="confirmFinley" viewBox="-20 -36 240 260" class="w-28 h-auto" aria-hidden="true"></svg>
-      <p id="confirm-text" class="text-lg font-extrabold leading-snug"></p>
+      <p id="confirm-text" tabindex="-1" autofocus class="text-lg font-extrabold leading-snug"></p>
       <div class="grid grid-cols-2 gap-2 w-full">
         <button id="confirmNoBtn" type="button" class="fp-chip fp-press tap-target h-12 justify-center font-extrabold">Continuer</button>
         <button id="confirmYesBtn" type="button" class="fp-press tap-target h-12 rounded-full font-extrabold" style="background:#ff8a7a;color:#2a0b06"></button>
@@ -797,7 +799,7 @@
         <div id="wrappedBars" class="flex-1 grid grid-flow-col auto-cols-fr gap-1"></div>
         <button id="closeWrappedBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <h2 id="wrappedTitle" class="text-[40px] sm:text-[46px] font-black leading-[1.05]" aria-live="polite"></h2>
+      <h2 id="wrappedTitle" tabindex="-1" autofocus class="text-[40px] sm:text-[46px] font-black leading-[1.05]" aria-live="polite"></h2>
       <p id="wrappedSub" class="-mt-2 text-[19px] font-bold leading-snug text-[#d7ecfa]"></p>
       <button id="wrappedNextBtn" type="button" class="flex-1 min-h-[200px] flex items-center justify-center" aria-label="Page suivante">
         <svg id="wrappedFinley" viewBox="-20 -36 240 260" class="w-48 fin-hop" aria-hidden="true"></svg>
@@ -832,7 +834,7 @@
     <div class="apple-glass rounded-3xl max-w-xl w-full p-6 space-y-4 modal-panel">
       <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
         <div class="flex items-baseline gap-2">
-          <h2 id="download-title" class="text-lg font-bold tracking-tight">Finley Pomodoro pour ordinateur &amp; mobile</h2>
+          <h2 id="download-title" tabindex="-1" autofocus class="text-lg font-bold tracking-tight">Finley Pomodoro pour ordinateur &amp; mobile</h2>
           <span class="text-xs opacity-60">v1.1.0</span>
         </div>
         <button id="closeDownloadBtn" type="button" class="fp-chip fp-press tap-target w-11 justify-center shrink-0" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -896,7 +898,7 @@
   <dialog id="desktopAuthModal" class="fp-dialog" aria-labelledby="desktop-auth-title">
     <div class="apple-glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 modal-panel">
       <svg id="authFinley" viewBox="-20 -36 240 260" class="w-24 mx-auto" aria-hidden="true"></svg>
-      <h2 id="desktop-auth-title" class="text-lg font-bold">Connexion à Finley Pomodoro PC</h2>
+      <h2 id="desktop-auth-title" tabindex="-1" autofocus class="text-lg font-bold">Connexion à Finley Pomodoro PC</h2>
       <p class="text-xs opacity-75">Cliquez ci-dessous pour autoriser la connexion Google et revenir automatiquement sur l'application PC.</p>
       <button id="desktopAuthConfirmBtn" type="button" class="tap-target w-full py-3 rounded-full bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition flex items-center justify-center gap-2">
         <span>G</span> Continuer avec Google
@@ -2231,7 +2233,6 @@
       document.getElementById("confirm-text").textContent = text;
       document.getElementById("confirmYesBtn").textContent = yesLabel;
       d.showModal();
-      document.getElementById("confirmNoBtn").focus();
       return new Promise((resolve) => {
         const done = (v) => { d.removeEventListener("close", onClose); d.close(); resolve(v); };
         const onClose = () => done(false);

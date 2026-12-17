@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import UIKit
 import AppIntents
 import ActivityKit
 import UserNotifications
@@ -164,6 +165,15 @@ struct FinleyMini: View {
     }
 
     var body: some View {
+        // The app's own drawing, kept in colour even when iOS tints or clears the widget
+        if let img = UIImage(named: "fp_finley_\(species)_\(happy ? "happy" : "sad")") {
+            Image(uiImage: img).resizable().scaledToFit().keepColours().accessibilityHidden(true)
+        } else {
+            shapes
+        }
+    }
+
+    private var shapes: some View {
         GeometryReader { g in
             let u = g.size.width / 100
             let c = palette
@@ -198,6 +208,12 @@ struct FinleyMini: View {
             Circle().fill(.white).frame(width: 22 * u, height: 22 * u)
             Circle().fill(Color(red: 0.055, green: 0.133, blue: 0.2)).frame(width: 11 * u, height: 11 * u).offset(y: 2 * u)
         }
+    }
+}
+
+extension Image {
+    @ViewBuilder func keepColours() -> some View {
+        if #available(iOS 18.0, *) { self.widgetAccentedRenderingMode(.fullColor) } else { self }
     }
 }
 
@@ -245,6 +261,7 @@ struct TimeLeft: View {
 
 /// "Arrêter" on a grey pill while it runs, "Lancer" on the accent otherwise; the app opens once a session is over.
 struct TimerButton: View {
+    @Environment(\.widgetRenderingMode) private var mode
     var entry: FlowEntry
     var label: String? = nil
     var body: some View {
@@ -262,10 +279,18 @@ struct TimerButton: View {
         }
     }
 
-    private func pill(_ t: String, bg: Color, fg: Color) -> some View {
-        Text(t).font(rounded(15)).foregroundStyle(fg)
-            .frame(maxWidth: .infinity).frame(height: 38)
-            .background(Capsule().fill(bg))
+    // Tinted / clear widgets draw everything in one colour: a filled pill would swallow its label,
+    // so there the pill is a faint glass and the label keeps the full tint.
+    @ViewBuilder private func pill(_ t: String, bg: Color, fg: Color) -> some View {
+        if mode == .fullColor {
+            Text(t).font(rounded(15)).foregroundStyle(fg)
+                .frame(maxWidth: .infinity).frame(height: 38)
+                .background(Capsule().fill(bg))
+        } else {
+            Text(t).font(rounded(15)).widgetAccentable()
+                .frame(maxWidth: .infinity).frame(height: 38)
+                .background(Capsule().fill(.white.opacity(0.18)))
+        }
     }
 }
 

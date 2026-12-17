@@ -11,6 +11,10 @@ group = project.main_group.new_group('FlowPomodoroWidget', 'FlowPomodoroWidget')
 activity = group.new_reference('FlowActivity.swift')
 widget.add_file_references([group.new_reference('FlowPomodoroWidget.swift'), activity])
 app.source_build_phase.add_file_reference(activity) # the app starts the Live Activity
+# Finley drawings (happy / sad, three species), loaded with UIImage(named:)
+Dir.glob('ios/App/FlowPomodoroWidget/Finley/*.png').sort.each do |png|
+  widget.resources_build_phase.add_file_reference(group.new_reference("Finley/#{File.basename(png)}"))
+end
 group.new_reference('Info.plist')
 
 app_version = app.build_configurations.first.build_settings['MARKETING_VERSION'] || '1.0'
