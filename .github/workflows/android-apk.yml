@@ -26,12 +26,37 @@ jobs:
       - run: node scripts/sync-web.mjs .
       - run: npx cap add android && npx capacitor-assets generate --android && npx cap sync android
       - run: node scripts/setup-android-health.mjs android
+      - name: Numéro de version (Google Play refuse deux envois avec le même versionCode)
+        run: |
+          VN=$(node -p "require('./package.json').version")
+          sed -i -E "s/versionCode [0-9]+/versionCode $((100 + ${{ github.run_number }}))/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
       - run: cd android && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk FlowPomodoro.apk
       - uses: actions/upload-artifact@v4
         with:
           name: FlowPomodoro-APK
           path: FlowPomodoro.apk
+      - name: AAB signé pour Google Play
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          [ -z "$KS" ] && { echo "Pas de clé de publication : AAB ignoré"; exit 0; }
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cd android && ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
+            -Pandroid.injected.signing.store.password="$KS_PW" \
+            -Pandroid.injected.signing.key.alias="$KS_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KS_PW"
+          cp app/build/outputs/bundle/release/app-release.aab ../FinleyPomodoro.aab
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinleyPomodoro-AAB
+          path: FinleyPomodoro.aab
+          if-no-files-found: ignore
       - name: Publier FlowPomodoro.apk dans la Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
