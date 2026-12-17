@@ -125,7 +125,7 @@ async function createWindow() {
   await mainWindow.loadURL(`${baseUrl}/index.html`);
 }
 
-ipcMain.handle('fp-google-oauth', async (event) => {
+ipcMain.handle('fp-google-oauth', async (event, opts) => {
   const senderUrl = event?.senderFrame?.url || '';
   if (!baseUrl || !senderUrl.startsWith(baseUrl)) {
     throw new Error('Origine IPC non autorisée.');
@@ -141,6 +141,7 @@ ipcMain.handle('fp-google-oauth', async (event) => {
   const authUrl = new URL('https://striploos.github.io/FlowPomodoro/');
   authUrl.searchParams.set('desktopAuthPort', String(localPort));
   authUrl.searchParams.set('desktopAuthState', state);
+  if (opts?.calendar) authUrl.searchParams.set('desktopAuthScope', 'calendar');
 
   const tokenPromise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {

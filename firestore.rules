@@ -119,6 +119,7 @@ service cloud.firestore {
           && validOptString(data.profile, 'name', 100)
           && validOptString(data.profile, 'bio', 300)
           && validOptString(data.profile, 'sharkName', 40)
+          && (!('finleySpecies' in data.profile) || data.profile.finleySpecies in ['lagon', 'baleine', 'gris'])
           && (!('dailyGoalMinutes' in data.profile) || validNumber(data.profile.dailyGoalMinutes, 5, 1440))
         ))
         && (!('settings' in data) || (

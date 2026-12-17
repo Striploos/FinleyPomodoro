@@ -126,7 +126,16 @@ public class MainActivity extends BridgeActivity {
                 ed.putInt("streak", obj.optInt("streak", 0));
                 ed.putInt("fishAlive", obj.optInt("fishAlive", 0));
                 ed.putInt("focusMinutesToday", obj.optInt("focusMinutesToday", 0));
+                // read by FlowTimerWidgetProvider
+                ed.putString("activeCategory", obj.optString("activeCategory", "Focus"));
+                ed.putInt("plannedMinutes", obj.optInt("plannedMinutes", 25));
+                ed.putBoolean("isRunning", obj.optBoolean("isRunning", false));
                 ed.apply();
+
+                Intent timerIntent = new Intent(ctx, FlowTimerWidgetProvider.class);
+                timerIntent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                timerIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, AppWidgetManager.getInstance(ctx).getAppWidgetIds(new ComponentName(ctx, FlowTimerWidgetProvider.class)));
+                ctx.sendBroadcast(timerIntent);
 
                 Intent intent = new Intent(ctx, FlowPomodoroWidgetProvider.class);
                 intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);

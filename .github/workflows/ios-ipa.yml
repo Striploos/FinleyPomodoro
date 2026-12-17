@@ -66,15 +66,17 @@ jobs:
           PLIST_CONTENT: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: |
           cp native/ios/FlowBridges.swift ios/App/App/FlowBridges.swift
+          rm -rf ios/App/FlowPomodoroWidget && cp -R native/ios/FlowPomodoroWidget ios/App/FlowPomodoroWidget
+          ruby scripts/add-ios-widget.rb
           ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.first; g = p.main_group.find_subpath("App", true); f = g.new_reference("FlowBridges.swift"); t.source_build_phase.add_file_reference(f); p.save'
 
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.flowpomodoro.app" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 com.flowpomodoro.app" ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Ajoute vos sessions de focus à votre calendrier." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string Affiche votre agenda et y ajoute vos sessions de focus." ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSCalendarsWriteOnlyAccessUsageDescription string Ajoute vos sessions de focus à Apple Calendrier." ios/App/App/Info.plist || true
-          /usr/libexec/PlistBuddy -c "Add :NSCalendarsFullAccessUsageDescription string Ajoute vos sessions de focus à Apple Calendrier." ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsFullAccessUsageDescription string Affiche vos prochains rendez-vous pour caler vos Pomodoros, et y ajoute vos sessions." ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string Enregistre vos minutes de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string Lit votre statut de pleine conscience dans Apple Santé." ios/App/App/Info.plist || true
 
@@ -150,6 +152,11 @@ jobs:
           APP_PATH=$(find ios/App/build -name "App.app" -type d | head -n 1)
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/FlowPomodoro.app
+          test -d Payload/FlowPomodoro.app/PlugIns/FlowPomodoroWidget.appex
+          # nested code first: the widget extension shares the App Group with the app
+          for appex in Payload/FlowPomodoro.app/PlugIns/*.appex; do
+            codesign --force --sign - --entitlements native/ios/App.entitlements "$appex"
+          done
           codesign --force --sign - --entitlements native/ios/App.entitlements "Payload/FlowPomodoro.app"
           zip -qr FlowPomodoro.ipa Payload
       - uses: actions/upload-artifact@v4

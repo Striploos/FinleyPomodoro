@@ -36,12 +36,17 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
         }
     }
 
-    private func notifyJS(type: String, ok: Bool, message: String) {
+    // JSON-encoded detail: system messages may contain quotes, backslashes or line breaks.
+    private func dispatch(_ name: String, _ detail: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: detail),
+              let json = String(data: data, encoding: .utf8) else { return }
         DispatchQueue.main.async { [weak self] in
-            let safeMsg = message.replacingOccurrences(of: "'", with: "\\'")
-            let js = "window.dispatchEvent(new CustomEvent('fp-native-status', { detail: { type: '\(type)', ok: \(ok ? "true" : "false"), message: '\(safeMsg)' } }));"
-            self?.attachedWebView?.evaluateJavaScript(js, completionHandler: nil)
+            self?.attachedWebView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('\(name)', { detail: \(json) }));", completionHandler: nil)
         }
+    }
+
+    private func notifyJS(type: String, ok: Bool, message: String) {
+        dispatch("fp-native-status", ["type": type, "ok": ok, "message": message])
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -52,7 +57,9 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
                 saveMindfulMinutes(minutes: minutes)
             }
         case "FlowCalendarBridge":
-            if let title = body["title"] as? String,
+            if (body["action"] as? String) == "list" {
+                listCalendarEvents(days: (body["days"] as? NSNumber)?.intValue ?? 7)
+            } else if let title = body["title"] as? String,
                let startIso = body["startDate"] as? String,
                let endIso = body["endDate"] as? String {
                 addAppleCalendarEvent(title: title, startIso: startIso, endIso: endIso)
@@ -101,10 +108,11 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
             return
         }
 
-        let saveEventBlock: (Bool, Error?) -> Void = { [weak self] granted, err in
+        requestCalendarAccess { [weak self] granted, err in
             guard let self = self else { return }
             guard granted else {
                 self.notifyJS(type: "calendar", ok: false, message: err?.localizedDescription ?? "Accès au calendrier refusé dans Réglages iOS.")
+                self.dispatch("fp-calendar-created", ["ok": false])
                 return
             }
             let event = EKEvent(eventStore: self.eventStore)
@@ -114,30 +122,87 @@ final class FlowNativeBridge: NSObject, WKScriptMessageHandler {
             event.calendar = self.eventStore.defaultCalendarForNewEvents
             do {
                 try self.eventStore.save(event, span: .thisEvent)
-                self.notifyJS(type: "calendar", ok: true, message: "Session ajoutée à Apple Calendrier !")
+                self.notifyJS(type: "calendar", ok: true, message: "Ajouté à Apple Calendrier.")
+                self.dispatch("fp-calendar-created", ["ok": true])
             } catch {
                 self.notifyJS(type: "calendar", ok: false, message: error.localizedDescription)
+                self.dispatch("fp-calendar-created", ["ok": false])
             }
         }
+    }
 
+    // Reading the agenda needs full access (iOS 17+); one prompt then covers reading and adding.
+    private func requestCalendarAccess(_ done: @escaping (Bool, Error?) -> Void) {
         if #available(iOS 17.0, *) {
-            eventStore.requestWriteOnlyAccessToEvents(completion: saveEventBlock)
+            eventStore.requestFullAccessToEvents(completion: done)
         } else {
-            eventStore.requestAccess(to: .event, completion: saveEventBlock)
+            eventStore.requestAccess(to: .event, completion: done)
         }
+    }
+
+    private func listCalendarEvents(days: Int) {
+        requestCalendarAccess { [weak self] granted, err in
+            guard let self = self else { return }
+            guard granted else {
+                self.notifyJS(type: "calendar", ok: false, message: err?.localizedDescription ?? "Autorisez l'accès complet au calendrier dans Réglages iOS.")
+                self.dispatch("fp-calendar-events", ["ok": false, "events": []])
+                return
+            }
+            let start = Calendar.current.startOfDay(for: Date())
+            let end = Calendar.current.date(byAdding: .day, value: max(1, min(31, days)), to: start) ?? start
+            let predicate = self.eventStore.predicateForEvents(withStart: start, end: end, calendars: nil)
+            let iso = ISO8601DateFormatter()
+            let events: [[String: Any]] = self.eventStore.events(matching: predicate)
+                .sorted { $0.startDate < $1.startDate }
+                .prefix(50)
+                .map { e in
+                    ["id": e.eventIdentifier ?? UUID().uuidString,
+                     "title": e.title ?? "",
+                     "start": iso.string(from: e.startDate),
+                     "end": iso.string(from: e.endDate),
+                     "allDay": e.isAllDay]
+                }
+            self.dispatch("fp-calendar-events", ["ok": true, "events": events])
+        }
+    }
+
+    private func number(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
+
+    // The widget's ToggleTimerIntent writes the same keys; fp_timerChangedAtMs decides who is newer.
+    private func pushTimerState(_ d: UserDefaults) {
+        dispatch("fp-widget-timer", [
+            "isRunning": d.bool(forKey: "fp_isRunning"),
+            "isBreak": d.bool(forKey: "fp_isBreak"),
+            "endsAt": d.double(forKey: "fp_endsAtMs"),
+            "remainingSeconds": d.integer(forKey: "fp_remainingSec"),
+            "plannedMinutes": d.integer(forKey: "fp_plannedMinutes"),
+            "changedAt": d.double(forKey: "fp_timerChangedAtMs")
+        ])
     }
 
     private func updateWidgetDefaults(payload: [String: Any]) {
         guard let defaults = UserDefaults(suiteName: appGroup) else { return }
+        if (payload["action"] as? String) == "pull" {
+            pushTimerState(defaults)
+            return
+        }
         defaults.set(payload["streak"] as? Int ?? 0, forKey: "fp_streak")
         defaults.set(payload["focusMinutesToday"] as? Int ?? 0, forKey: "fp_focusToday")
         defaults.set(payload["dailyGoalMinutes"] as? Int ?? 50, forKey: "fp_dailyGoal")
         defaults.set(payload["fishAlive"] as? Int ?? 0, forKey: "fp_fishAlive")
         defaults.set(payload["fishDead"] as? Int ?? 0, forKey: "fp_fishDead")
         defaults.set(payload["sharkName"] as? String ?? "Finley", forKey: "fp_sharkName")
-        defaults.set(payload["activeCategory"] as? String ?? "Focus", forKey: "fp_activeCategory")
-        defaults.set(payload["plannedMinutes"] as? Int ?? 25, forKey: "fp_plannedMinutes")
-        defaults.set(payload["isRunning"] as? Bool ?? false, forKey: "fp_isRunning")
+        defaults.set(payload["finleySpecies"] as? String ?? "lagon", forKey: "fp_finleySpecies")
+        let changedAt = number(payload["timerChangedAt"])
+        if changedAt >= defaults.double(forKey: "fp_timerChangedAtMs") {
+            defaults.set(changedAt, forKey: "fp_timerChangedAtMs")
+            defaults.set(payload["activeCategory"] as? String ?? "Focus", forKey: "fp_activeCategory")
+            defaults.set(payload["plannedMinutes"] as? Int ?? 25, forKey: "fp_plannedMinutes")
+            defaults.set(payload["isRunning"] as? Bool ?? false, forKey: "fp_isRunning")
+            defaults.set(payload["isBreak"] as? Bool ?? false, forKey: "fp_isBreak")
+            defaults.set(number(payload["endsAt"]), forKey: "fp_endsAtMs")
+            defaults.set(Int(number(payload["remainingSeconds"])), forKey: "fp_remainingSec")
+        }
         if #available(iOS 14.0, *) {
             WidgetCenter.shared.reloadAllTimelines()
         }
