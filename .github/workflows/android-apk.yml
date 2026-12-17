@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm install --legacy-peer-deps
       - run: node scripts/sync-web.mjs .
-      - run: npx cap add android && npx cap sync android
+      - run: npx cap add android && npx capacitor-assets generate --android && npx cap sync android
       - run: node scripts/setup-android-health.mjs android
       - run: cd android && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk FlowPomodoro.apk
