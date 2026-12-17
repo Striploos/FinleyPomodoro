@@ -35,6 +35,11 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         takeWidgetAction(getIntent());
+        // Health Connect's "privacy policy" links land on the bundled policy page
+        String action = getIntent() != null ? getIntent().getAction() : null;
+        if ("androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE".equals(action) || "android.intent.action.VIEW_PERMISSION_USAGE".equals(action)) {
+            if (this.bridge != null && this.bridge.getWebView() != null) this.bridge.getWebView().loadUrl("https://localhost/privacy.html");
+        }
         // Phones stay upright; tablets (600dp and wider) keep rotating
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
