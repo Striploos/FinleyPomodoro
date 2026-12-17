@@ -32,6 +32,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Phones stay upright; tablets (600dp and wider) keep rotating
+        if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        }
 
         healthPermissionLauncher = registerForActivityResult(
             PermissionController.createRequestPermissionResultContract(),

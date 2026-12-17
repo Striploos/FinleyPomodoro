@@ -187,6 +187,19 @@ service cloud.firestore {
         && request.resource.data.id == resource.data.id;
     }
 
+    // Live timer shared by the user's devices
+    match /artifacts/{appId}/users/{userId}/timer/{docId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && docId == 'live'
+        && request.resource.data.keys().hasOnly(['changedAt', 'isRunning', 'isBreak', 'plannedMinutes', 'endsAt', 'remainingSeconds', 'mode'])
+        && validNumber(request.resource.data.changedAt, 0, 9999999999999)
+        && validNumber(request.resource.data.endsAt, 0, 9999999999999)
+        && validNumber(request.resource.data.plannedMinutes, 0, 1440)
+        && validNumber(request.resource.data.remainingSeconds, 0, 86400)
+        && request.resource.data.isRunning is bool && request.resource.data.isBreak is bool
+        && request.resource.data.mode is string && request.resource.data.mode.size() <= 32;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
