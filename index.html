@@ -1196,6 +1196,25 @@
         for (let i = 0; i < 16; i++) bubbles.push({ temp: true, x: (finley.x + el.offsetWidth * (0.3 + Math.random() * 0.5)) / c.width, y: (finley.y + el.offsetHeight * 0.4) / c.height, r: 2 + Math.random() * 4, s: 0.003 + Math.random() * 0.004 });
       }
     }
+    // Tap the tank: a fish darts away from the finger, Finley answers.
+    const FINLEY_TAPS = ["Hé, ça chatouille !", "Je nage, je nage.", "On s'y remet ?", "Coucou !", "Pas les nageoires !", "Encore un Pomodoro ?"];
+    document.getElementById("homeHero").addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a, input, select, textarea, label, [role=dialog]")) return;
+      const f = document.getElementById("finley").getBoundingClientRect();
+      if (e.clientX > f.left && e.clientX < f.right && e.clientY > f.top && e.clientY < f.bottom) {
+        finleyReact(Math.random() < 0.5 ? "celebrate" : "dance", FINLEY_TAPS[Math.floor(Math.random() * FINLEY_TAPS.length)], 2500);
+        return;
+      }
+      const c = document.getElementById("aquariumCanvas").getBoundingClientRect();
+      const px = e.clientX - c.left, py = e.clientY - c.top, now = Date.now();
+      for (const s of swimState.values()) {
+        if (s.dead || Math.hypot(s.x - px, s.y - py) > 40) continue;
+        const away = s.x < px ? -1 : 1;
+        s.tx = Math.min(c.width - 30, Math.max(30, s.x + away * (140 + Math.random() * 120)));
+        s.ty = s.y + (Math.random() - 0.5) * 80;
+        s.rest = 0; s.boost = now + 900;
+      }
+    });
     // Like a daily reminder: once an hour at most, while nothing is done today.
     function nudgeIfIdle() {
       if (state.stats.lastFocusDate === todayKey() || timer.running || document.hidden) return;
@@ -1274,7 +1293,7 @@
           pickFish(s); s.x = s.tx; s.y = s.ty; pickFish(s);
           swimState.set(f.id, s);
         }
-        if (!reduceMotion.matches) wander(s, s.speed, pickFish, now);
+        if (!reduceMotion.matches) wander(s, s.boost > now ? s.speed * 5 : s.speed, pickFish, now);
         if (Math.abs(s.vx) > 0.05) s.dir += ((s.vx < 0 ? -1 : 1) - s.dir) * 0.08;
         const bob = Math.sin(t * (s.dead ? 1 : 1.4) + s.phase) * (s.dead ? 2 : 3);
 
