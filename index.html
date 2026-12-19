@@ -1198,7 +1198,14 @@
     }
     // Tap the tank: a fish darts away from the finger, Finley answers.
     const FINLEY_TAPS = ["Hé, ça chatouille !", "Je nage, je nage.", "On s'y remet ?", "Coucou !", "Pas les nageoires !", "Encore un Pomodoro ?"];
-    document.getElementById("homeHero").addEventListener("pointerdown", (e) => {
+    let lastTankTap = 0;
+    const onTankTap = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      if (!pt || Date.now() - lastTankTap < 400) return;
+      const h = document.getElementById("homeHero").getBoundingClientRect();
+      if (pt.clientY < h.top || pt.clientY > h.bottom || pt.clientX < h.left || pt.clientX > h.right) return;
+      lastTankTap = Date.now();
+      e = { target: e.target, clientX: pt.clientX, clientY: pt.clientY };
       if (e.target.closest("button, a, input, select, textarea, label, [role=dialog]")) return;
       const f = document.getElementById("finley").getBoundingClientRect();
       if (e.clientX > f.left && e.clientX < f.right && e.clientY > f.top && e.clientY < f.bottom) {
@@ -1214,7 +1221,10 @@
         s.ty = s.y + (Math.random() - 0.5) * 80;
         s.rest = 0; s.boost = now + 900;
       }
-    });
+    };
+    // iOS WKWebView: touchstart as well, pointer events alone did not reach the tank there.
+    document.addEventListener("touchstart", onTankTap, { capture: true, passive: true });
+    document.addEventListener("pointerdown", onTankTap, true);
     // Like a daily reminder: once an hour at most, while nothing is done today.
     function nudgeIfIdle() {
       if (state.stats.lastFocusDate === todayKey() || timer.running || document.hidden) return;
