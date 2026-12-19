@@ -11,11 +11,11 @@
   <meta name="apple-mobile-web-app-title" content="Finley Pomodoro" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="Finley Pomodoro : Pomodoro Aquarium avec mascotte requin, pleine conscience iOS/Android, calendriers Google/Apple et conformité RGPD." />
+  <meta name="description" content="Minuteur Pomodoro gratuit en français : chaque séance terminée ajoute un poisson à ton aquarium. Web, Windows, Mac, Linux, Android et iPhone." />
   <meta name="theme-color" content="#0d1219" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Finley Pomodoro" />
-  <meta property="og:title" content="Finley Pomodoro, minuteur Pomodoro et aquarium" />
+  <meta property="og:title" content="Finley Pomodoro : minuteur Pomodoro gratuit avec aquarium" />
   <meta property="og:description" content="Un Pomodoro réussi, un poisson de plus dans ton aquarium. Minuteur gratuit sur le web, PC, iPhone et Android." />
   <meta property="og:url" content="https://striploos.github.io/FinleyPomodoro/" />
   <meta property="og:image" content="https://striploos.github.io/FinleyPomodoro/icons/share.png" />
@@ -26,7 +26,8 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Finley Pomodoro, minuteur Pomodoro et aquarium</title>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Finley Pomodoro", "url": "https://striploos.github.io/FinleyPomodoro/", "description": "Minuteur Pomodoro gratuit : chaque séance terminée ajoute un poisson à ton aquarium.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS", "inLanguage": "fr", "image": "https://striploos.github.io/FinleyPomodoro/icons/share.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "downloadUrl": "https://github.com/Striploos/FinleyPomodoro/releases/latest", "author": {"@type": "Organization", "name": "Striploos", "url": "https://github.com/Striploos"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Finley Pomodoro est-il gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Le minuteur est gratuit sur le web, Windows, Mac, Linux, Android et iPhone."}}, {"@type": "Question", "name": "Sur quels appareils marche Finley Pomodoro ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans le navigateur, et en application pour Windows, macOS, Linux, Android et iPhone. Le minuteur se synchronise entre tes appareils quand tu es connecté."}}, {"@type": "Question", "name": "Comment marche la méthode Pomodoro dans Finley ?", "acceptedAnswer": {"@type": "Answer", "text": "Tu choisis une durée et une catégorie (Étude, Focus, Lecture, Sport), puis tu lances la séance. Une séance terminée ajoute un poisson à ton aquarium ; abandonner fait perdre ce poisson."}}, {"@type": "Question", "name": "Mes données de santé sont-elles envoyées sur un serveur ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Après ton accord, la durée de chaque séance est enregistrée en minutes de pleine conscience dans Apple Santé ou Health Connect, sur ton téléphone. Finley ne lit aucune donnée de santé."}}, {"@type": "Question", "name": "Comment obtenir des poissons plus rares ?", "acceptedAnswer": {"@type": "Answer", "text": "Plus ta série de jours est longue, plus les poissons sont grands et plus les espèces rares sont probables."}}, {"@type": "Question", "name": "Comment supprimer mon compte et mes données ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans Profil, touche « Supprimer mon compte » : ton compte, tes séances et tes données locales sont effacés."}}]}]}</script>
+  <title>Finley Pomodoro : minuteur Pomodoro gratuit avec aquarium</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -396,7 +397,7 @@
       <div class="fin-flip"><div class="fin-react"><div class="fin-bob"><svg id="finleySvg" viewBox="-20 -36 240 260" class="w-full h-auto"></svg></div></div></div>
     </div>
 
-    <h1 class="sr-only">Finley Pomodoro, minuteur Pomodoro et aquarium</h1>
+    <h1 class="sr-only">Finley Pomodoro, le minuteur Pomodoro gratuit avec un aquarium</h1>
 
     <!-- Top bar: today's goal, streak, menu (piste D) -->
     <header class="relative z-30 w-full max-w-5xl 2xl:max-w-none mx-auto px-5 2xl:px-10 pt-[max(1.25rem,env(safe-area-inset-top))] flex items-center justify-between gap-2">
@@ -524,18 +525,31 @@
     <!-- 4. FAQ & INFOS (Web uniquement) -->
     <section id="faqSection" class="space-y-2">
       <h2 class="text-[28px] font-black">Questions fréquentes</h2>
-      <p class="text-sm font-bold text-slate-400 pb-2">Mise à jour le 15 décembre 2026</p>
+      <p class="text-sm font-bold text-slate-400 pb-2">Mise à jour le 19 décembre 2026</p>
+      <p class="text-slate-300 pb-2">Finley Pomodoro est un minuteur Pomodoro gratuit : tu choisis une durée, tu te concentres, et chaque séance terminée fait naître un poisson dans ton aquarium. Il marche dans le navigateur, sur PC, Mac, Linux, Android et iPhone.</p>
       <details class="fp-faq">
-        <summary>Comment obtenir des poissons plus grands et plus rares ?</summary>
-        <p>Plus votre série quotidienne (streak) est longue, plus la taille en centimètres et la probabilité d'obtenir des espèces rares, épiques, légendaires ou mythiques augmentent.</p>
+        <summary>Finley Pomodoro est-il gratuit ?</summary>
+        <p>Oui. Le minuteur est gratuit sur le web, Windows, Mac, Linux, Android et iPhone.</p>
+      </details>
+      <details class="fp-faq">
+        <summary>Sur quels appareils marche Finley Pomodoro ?</summary>
+        <p>Dans le navigateur, et en application pour Windows, macOS, Linux, Android et iPhone. Le minuteur se synchronise entre tes appareils quand tu es connecté.</p>
+      </details>
+      <details class="fp-faq">
+        <summary>Comment marche la méthode Pomodoro dans Finley ?</summary>
+        <p>Tu choisis une durée et une catégorie (Étude, Focus, Lecture, Sport), puis tu lances la séance. Une séance terminée ajoute un poisson à ton aquarium ; abandonner fait perdre ce poisson.</p>
       </details>
       <details class="fp-faq">
         <summary>Mes données de santé sont-elles envoyées sur un serveur ?</summary>
-        <p>Non. Votre temps de Pomodoro est synchronisé localement avec Apple Santé (iOS), Google Health Connect et Samsung Health (Android) après votre autorisation explicite.</p>
+        <p>Non. Après ton accord, la durée de chaque séance est enregistrée en minutes de pleine conscience dans Apple Santé ou Health Connect, sur ton téléphone. Finley ne lit aucune donnée de santé.</p>
       </details>
       <details class="fp-faq">
-        <summary>Comment supprimer définitivement mes données (RGPD) ?</summary>
-        <p>Ouvrez votre profil en haut à droite puis cliquez sur « Supprimer mon compte » : votre compte Firebase, vos documents Firestore et vos données locales sont effacés immédiatement.</p>
+        <summary>Comment obtenir des poissons plus rares ?</summary>
+        <p>Plus ta série de jours est longue, plus les poissons sont grands et plus les espèces rares sont probables.</p>
+      </details>
+      <details class="fp-faq">
+        <summary>Comment supprimer mon compte et mes données ?</summary>
+        <p>Dans Profil, touche « Supprimer mon compte » : ton compte, tes séances et tes données locales sont effacés.</p>
       </details>
     </section>
   </main></div>
@@ -1343,7 +1357,7 @@
     function updateTimerUI() {
       const txt = formatSec(timer.remainingSeconds);
       document.getElementById("timerDisplay").textContent = txt;
-      document.title = timer.running ? `${txt} | Finley Pomodoro` : "Finley Pomodoro, minuteur Pomodoro et aquarium";
+      document.title = timer.running ? `${txt} | Finley Pomodoro` : "Finley Pomodoro : minuteur Pomodoro gratuit avec aquarium";
 
 
       const startBtn = document.getElementById("startPauseBtn");
