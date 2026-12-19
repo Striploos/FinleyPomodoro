@@ -1,6 +1,6 @@
-const V = 'flowpomodoro-v5';
-const SHELL = ['./', 'index.html', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
-const CDN = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'cdn.jsdelivr.net'];
+const V = 'flowpomodoro-v6';
+const SHELL = ['./', 'index.html', 'privacy.html', 'tw.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (r.mode === 'navigate') {
-    const cacheKey = u.pathname.endsWith('privacy.html') ? 'privacy.html' : 'index.html';
+    const cacheKey = u.pathname.split('/').pop() || 'index.html'; // each page under its own key, so a visit to another page never replaces the app shell
     e.respondWith(
       fetch(r)
         .then((res) => {

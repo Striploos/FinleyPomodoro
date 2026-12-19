@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>À propos de Finley Pomodoro</title>
+  <meta name="description" content="Finley Pomodoro est un minuteur Pomodoro gratuit et open source, pensé en français, publié par Striploos sur GitHub." />
+  <link rel="canonical" href="https://striploos.github.io/FinleyPomodoro/a-propos.html" />
+  <meta property="og:title" content="À propos de Finley Pomodoro" />
+  <meta property="og:description" content="Finley Pomodoro est un minuteur Pomodoro gratuit et open source, pensé en français, publié par Striploos sur GitHub." />
+  <meta property="og:image" content="https://striploos.github.io/FinleyPomodoro/icons/share.png" />
+  <meta property="og:locale" content="fr_FR" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#12344d" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Finley Pomodoro","item":"https://striploos.github.io/FinleyPomodoro/"},{"@type":"ListItem","position":2,"name":"À propos","item":"https://striploos.github.io/FinleyPomodoro/a-propos.html"}]},{"@context":"https://schema.org","@type":"Organization","name":"Striploos","url":"https://github.com/Striploos","sameAs":["https://github.com/Striploos"]}]</script>
+  <style>
+    body { font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif; }
+    .step { counter-increment: step; position: relative; padding-left: 2.75rem; }
+    .step::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: #1c3a52; color: #8ccdf5; font-weight: 800; display: grid; place-items: center; font-size: .9rem; }
+    ol.steps { counter-reset: step; }
+    .tab[aria-selected="true"] { background: #3d9be0; color: #06223a; }
+    a { text-underline-offset: 3px; }
+  </style>
+  <link rel="stylesheet" href="tw.css" />
+</head>
+<body class="bg-[#0d1219] text-slate-100 min-h-screen antialiased">
+  <main class="max-w-3xl mx-auto px-6 py-12 space-y-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div class="flex items-center gap-4">
+        <img src="icons/icon-192.png" alt="" class="w-14 h-14 rounded-2xl" />
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">À propos</h1>
+          <p class="text-slate-400 mt-1">Qui fait Finley Pomodoro, et pourquoi.</p>
+        </div>
+      </div>
+      <a href="./index.html" class="self-start sm:self-auto shrink-0 px-4 py-2 rounded-full bg-[#3d9be0] hover:bg-[#5aaee8] text-[#06223a] font-extrabold text-sm">Lancer le minuteur</a>
+    </div>
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold">Qui fait Finley Pomodoro</h2>
+      <p class="text-slate-300 leading-relaxed">Finley Pomodoro est un projet indépendant publié par Striploos. L'application est pensée en français d'abord, pour les élèves, les étudiants et toutes les personnes qui veulent mieux se concentrer.</p>
+      <p class="text-slate-300 leading-relaxed">Le code source est public sur <a href="https://github.com/Striploos/FinleyPomodoro" class="text-sky-300 underline">GitHub</a>, sous licence MIT : tout le monde peut vérifier ce que fait l'app.</p>
+    </section>
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold">Finley, le requin</h2>
+      <p class="text-slate-300 leading-relaxed">Finley est la mascotte de l'app, un petit requin dessiné pour elle. Il nage dans ton aquarium, te parle pendant les séances et existe en trois espèces au choix dans ton profil.</p>
+    </section>
+    <section class="space-y-4">
+      <h2 class="text-2xl font-extrabold">Nous écrire</h2>
+      <p class="text-slate-300 leading-relaxed">Pour un bug ou une idée, ouvre un ticket sur <a href="https://github.com/Striploos/FinleyPomodoro/issues" class="text-sky-300 underline">GitHub</a>. Une faille de sécurité se signale en privé depuis <a href="https://github.com/Striploos/FinleyPomodoro/security" class="text-sky-300 underline">l'onglet sécurité</a>.</p>
+    </section>
+    <nav aria-label="Pages" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-slate-400 border-t border-white/10 pt-6">
+      <a href="./index.html" class="hover:text-white">Minuteur</a>
+      <a href="./methode-pomodoro.html" class="hover:text-white">Méthode Pomodoro</a>
+      <a href="./fonctionnalites.html" class="hover:text-white">Fonctions et appareils</a>
+      <a href="./install.html" class="hover:text-white">Installer sur iPhone</a>
+      <a href="./a-propos.html" class="hover:text-white">À propos</a>
+      <a href="./privacy.html" class="hover:text-white">Confidentialité</a>
+    </nav>
+  </main>
+</body>
+</html>

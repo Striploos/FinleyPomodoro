@@ -9,7 +9,6 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <meta name="theme-color" content="#12344d" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif; }
     .step { counter-increment: step; position: relative; padding-left: 2.75rem; }
@@ -18,6 +17,7 @@
     .tab[aria-selected="true"] { background: #3d9be0; color: #06223a; }
     a { text-underline-offset: 3px; }
   </style>
+  <link rel="stylesheet" href="tw.css" />
 </head>
 <body class="bg-[#0d1219] text-slate-100 min-h-screen antialiased">
   <main class="max-w-3xl mx-auto px-6 py-12 space-y-10">
@@ -110,6 +110,14 @@
         Un compte gratuit permet au plus 3 apps installées de cette façon en même temps.
       </p>
     </section>
+      <nav aria-label="Pages" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-slate-400 border-t border-white/10 pt-6">
+      <a href="./index.html" class="hover:text-white">Minuteur</a>
+      <a href="./methode-pomodoro.html" class="hover:text-white">Méthode Pomodoro</a>
+      <a href="./fonctionnalites.html" class="hover:text-white">Fonctions et appareils</a>
+      <a href="./install.html" class="hover:text-white">Installer sur iPhone</a>
+      <a href="./a-propos.html" class="hover:text-white">À propos</a>
+      <a href="./privacy.html" class="hover:text-white">Confidentialité</a>
+    </nav>
   </main>
   <script>
     // Tabs: the visitor's own system first

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://lh3.googleusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://lh3.googleusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="canonical" href="https://striploos.github.io/FinleyPomodoro/" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,18 +32,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['ui-rounded', '"SF Pro Rounded"', 'Nunito', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
   <script src="i18n.js"></script>
   <style>
     :root {
@@ -364,6 +352,7 @@
     }
     .breathe-active { animation: breatheCircle 10s ease-in-out infinite; }
   </style>
+  <link rel="stylesheet" href="tw.css" />
 </head>
 <body data-theme="ocean">
   <!-- Instant Skeleton Screen (pure HTML/CSS, fades out once app initializes) -->
@@ -552,6 +541,13 @@
         <p>Dans Profil, touche « Supprimer mon compte » : ton compte, tes séances et tes données locales sont effacés.</p>
       </details>
     </section>
+    <nav id="siteNav" aria-label="Pages" class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-slate-400 border-t border-white/10 pt-6">
+      <a href="./methode-pomodoro.html" class="hover:text-white">Méthode Pomodoro</a>
+      <a href="./fonctionnalites.html" class="hover:text-white">Fonctions et appareils</a>
+      <a href="./install.html" class="hover:text-white">Installer sur iPhone</a>
+      <a href="./a-propos.html" class="hover:text-white">À propos</a>
+      <a href="./privacy.html" class="hover:text-white">Confidentialité</a>
+    </nav>
   </main></div>
 
   <!-- Web Floating Bottom-Right Actions (Back to top ^ + Contact pill, Screenshot 3) -->
@@ -2784,7 +2780,7 @@
     // Web-only FAQ & Floating Contact + Back-to-top (hidden in native apps)
     const isNativeApp = !!window.FlowPomodoroDesktop?.isDesktop || !!window.Capacitor?.isNativePlatform?.();
     if (isNativeApp) {
-      document.getElementById("faqSection")?.classList.add("hidden");
+      document.getElementById("faqSection")?.classList.add("hidden"); document.getElementById("siteNav")?.classList.add("hidden");
     } else {
       document.getElementById("webFloatingActions")?.classList.remove("hidden");
       window.addEventListener("scroll", () => {
